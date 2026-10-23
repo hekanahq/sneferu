@@ -7,6 +7,7 @@ import { all, type Ctl } from './dom';
 import { gallery } from './gallery';
 import { inlineCheckout } from './inline-checkout';
 import { appBlock } from './app-block';
+import { newsletter } from './newsletter';
 import type { CartHost } from './host';
 import { variantPicker } from './variant-picker';
 
@@ -25,6 +26,7 @@ const controllers: Array<[string, Ctl]> = [
   ['gallery', gallery],
   ['inline-checkout', inlineCheckout],
   ['app-block', appBlock],
+  ['newsletter', newsletter],
 ];
 
 const started = new WeakMap<object, () => void>();
