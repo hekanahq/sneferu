@@ -49,6 +49,17 @@ const joinPurpose: Field & { frame: true } = {
   frame: true,
 };
 
+/** How many products a suggestion block shows; forwarded to the framed page as `s_limit`. */
+const productLimit: Field & { frame: true } = {
+  type: 'range',
+  label: { ar: 'عدد المنتجات', en: 'Number of products' },
+  min: 1,
+  max: 8,
+  step: 1,
+  default: 4,
+  frame: true,
+};
+
 export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
   {
     app: 'customer_subscriptions',
@@ -100,6 +111,71 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
     description: {
       ar: 'بطاقة داخل الصفحة تدعو الزائر للتسجيل كمسوّق بالعمولة أو للتقديم كشريك نجاح. تظهر فقط عند تفعيلها من لوحة التحكم.',
       en: 'A card inside the page inviting visitors to sign up as an affiliate or apply as a success partner. Appears only when it is switched on in the dashboard.',
+    },
+  },
+  {
+    app: 'flash_sales',
+    block: 'countdown',
+    path: '/hk2/app-block/flash-sales/countdown',
+    templates: ['product'],
+    context: 'product',
+    settings: { heading },
+    name: { ar: 'عدّاد العرض المحدود', en: 'Flash sale countdown' },
+    description: {
+      ar: 'يعرض سعر العرض والوقت المتبقي على انتهائه للمنتج. يظهر فقط والعرض شغال على المنتج.',
+      en: 'Shows the sale price and the time left for the product. Appears only while a sale is running on it.',
+    },
+  },
+  {
+    app: 'flash_sales',
+    block: 'sale-banner',
+    path: '/hk2/app-block/flash-sales/sale-banner',
+    templates: ['index', 'collection'],
+    context: 'none',
+    settings: { heading, limit: productLimit },
+    name: { ar: 'شريط العرض المحدود', en: 'Flash sale banner' },
+    description: {
+      ar: 'يعرض العرض الشغال حاليا والوقت المتبقي ومنتجاته. يختفي لما مفيش عرض.',
+      en: 'Shows the running sale, the time left and its products. Hidden when no sale is running.',
+    },
+  },
+  {
+    app: 'upsell',
+    block: 'frequently-bought',
+    path: '/hk2/app-block/upsell/frequently-bought',
+    templates: ['product'],
+    context: 'product',
+    settings: { heading, limit: productLimit },
+    name: { ar: 'بيتشتروا مع بعض', en: 'Frequently bought together' },
+    description: {
+      ar: 'منتجات بتتشترى مع المنتج ده، مع خصم الباقة لو التاجر عامل واحد. يظهر فقط لو فيه اقتراحات.',
+      en: 'Products bought with this one, with the bundle discount when the store has one. Appears only when there are suggestions.',
+    },
+  },
+  {
+    app: 'upsell',
+    block: 'complete-the-look',
+    path: '/hk2/app-block/upsell/complete-the-look',
+    templates: ['product'],
+    context: 'product',
+    settings: { heading, limit: productLimit },
+    name: { ar: 'كمّل الطقم', en: 'Complete the look' },
+    description: {
+      ar: 'منتجات يختارها التاجر تكمّل المنتج ده. يظهر فقط لو فيه اقتراحات.',
+      en: 'Products the store picks to go with this one. Appears only when there are suggestions.',
+    },
+  },
+  {
+    app: 'upsell',
+    block: 'cart-upsell',
+    path: '/hk2/app-block/upsell/cart-upsell',
+    templates: ['cart'],
+    context: 'none',
+    settings: { heading, limit: productLimit },
+    name: { ar: 'اقتراحات السلة', en: 'Cart suggestions' },
+    description: {
+      ar: 'منتجات مقترحة حسب اللي في السلة. يظهر فقط لو فيه اقتراحات.',
+      en: 'Products suggested from what is in the cart. Appears only when there are suggestions.',
     },
   },
 ] satisfies AppBlockDef[]);
