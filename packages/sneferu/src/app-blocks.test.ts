@@ -69,3 +69,31 @@ describe('a theme that names an app block', () => {
     }
   });
 });
+
+describe('join us blocks', () => {
+  const banner = appBlockSectionType(findAppBlock('join_us', 'banner')!);
+  const card = appBlockSectionType(findAppBlock('join_us', 'card')!);
+
+  it('every theme gets a banner and a card section without a re-publish', () => {
+    const after = withDefaults(own(), registry);
+    expect(banner).toBe('app-join-us-banner');
+    expect(after.sections[banner]).toBeDefined();
+    expect(after.sections[card]).toBeDefined();
+  });
+
+  it('the banner can sit in the announcement and footer groups and and on pages; the card on pages', () => {
+    const art = withDefaults(own(), registry);
+    expect(sectionAllowedOn(art.sections[banner]!, 'announcement')).toBe(true);
+    expect(sectionAllowedOn(art.sections[banner]!, 'footer')).toBe(true);
+    expect(sectionAllowedOn(art.sections[banner]!, 'index')).toBe(true);
+    expect(sectionAllowedOn(art.sections[card]!, 'product')).toBe(true);
+  });
+
+  it('prints a same-origin frame that carries the purpose', () => {
+    const art = withDefaults(own(), registry);
+    const ctx = { locale: 'ar', dir: 'rtl', currency: 'EGP', store: { name: 'م' }, settings: {}, data: {}, collections: {}, products: {}, translations: {}, fallbackTranslations: {}, assetUrl: (p: string) => p, imageUrl: (r: unknown) => String(r) } as unknown as RenderContext;
+    const r = renderPage(art as never, { template: 'index', ctx, registry, sections: [{ id: 'j', type: card, props: { purpose: 'partners' } }] } as never);
+    expect(r.html).toContain('<iframe src="/hk2/app-block/join-us/card');
+    expect(r.html).toContain('purpose=partners');
+  });
+});

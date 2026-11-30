@@ -41,6 +41,14 @@ const heading: Field = {
   default: { ar: '', en: '' },
 };
 
+const joinPurpose: Field & { frame: true } = {
+  type: 'select',
+  label: { ar: 'الغرض', en: 'Purpose' },
+  options: ['affiliate', 'partners'],
+  default: 'affiliate',
+  frame: true,
+};
+
 export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze([
   {
     app: 'customer_subscriptions',
@@ -66,6 +74,32 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze([
     description: {
       ar: 'صفحة العميل لإدارة اشتراكاته، تُفتح من رابط يصله من المتجر.',
       en: "The shopper's own subscriptions page, opened from a link the store sends.",
+    },
+  },
+  {
+    app: 'join_us',
+    block: 'banner',
+    path: '/hk2/app-block/join-us/banner',
+    templates: ['index', 'product', 'collection', 'search', 'page', '404', 'announcement', 'footer'],
+    context: 'none',
+    settings: { purpose: joinPurpose },
+    name: { ar: 'شريط دعوة للانضمام', en: 'Join us banner' },
+    description: {
+      ar: 'شريط بعرض الصفحة يدعو الزائر للتسجيل كمسوّق بالعمولة أو للتقديم كشريك نجاح. يظهر فقط عند تفعيله من لوحة التحكم.',
+      en: 'A full-width banner inviting visitors to sign up as an affiliate or apply as a success partner. Appears only when it is switched on in the dashboard.',
+    },
+  },
+  {
+    app: 'join_us',
+    block: 'card',
+    path: '/hk2/app-block/join-us/card',
+    templates: ['index', 'product', 'collection', 'search', 'page', '404'],
+    context: 'none',
+    settings: { purpose: joinPurpose },
+    name: { ar: 'بطاقة دعوة للانضمام', en: 'Join us card' },
+    description: {
+      ar: 'بطاقة داخل الصفحة تدعو الزائر للتسجيل كمسوّق بالعمولة أو للتقديم كشريك نجاح. تظهر فقط عند تفعيلها من لوحة التحكم.',
+      en: 'A card inside the page inviting visitors to sign up as an affiliate or apply as a success partner. Appears only when it is switched on in the dashboard.',
     },
   },
 ] satisfies AppBlockDef[]);
