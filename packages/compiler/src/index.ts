@@ -4,6 +4,9 @@ export { validateManifest, satisfies, type Manifest } from './manifest';
 export { validateCheckout, checkReservedSettings } from './checkout';
 export { parseTemplate } from './parser';
 export { parseExpr } from './expr';
+// Format-preserving CST (byte offsets on every node) — the substrate for source editing.
+export { parse, keywordOf, SneferuSyntaxError } from './cst';
+export type { Node, Root, Attr } from './cst';
 export { validateTemplate, propOf } from './validate';
 export { lower } from './lower';
 export { VOID_ELEMENTS } from './ast';
