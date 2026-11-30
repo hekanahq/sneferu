@@ -49,7 +49,7 @@ const joinPurpose: Field & { frame: true } = {
   frame: true,
 };
 
-export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze([
+export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
   {
     app: 'customer_subscriptions',
     block: 'subscribe',
