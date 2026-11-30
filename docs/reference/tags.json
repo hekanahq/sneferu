@@ -1667,7 +1667,9 @@
           "required": true,
           "options": [
             "customer_subscriptions",
-            "join_us"
+            "join_us",
+            "flash_sales",
+            "upsell"
           ],
           "responsive": false,
           "label": {
@@ -1683,7 +1685,12 @@
             "subscribe",
             "portal",
             "banner",
-            "card"
+            "card",
+            "countdown",
+            "sale-banner",
+            "frequently-bought",
+            "complete-the-look",
+            "cart-upsell"
           ],
           "responsive": false,
           "label": {
