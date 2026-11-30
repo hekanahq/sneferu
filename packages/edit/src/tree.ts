@@ -1,4 +1,4 @@
-import { parse, type Node, type Root } from '@hekana/prettier-plugin-sneferu';
+import { parse, type Node, type Root } from '@hekana/sneferu-compiler';
 import { parseTemplate } from '@hekana/sneferu-compiler';
 import type { Diagnostic } from '@hekana/sneferu-core';
 import { childrenOf, resolve, type NodePath } from './mutate';

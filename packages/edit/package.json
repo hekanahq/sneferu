@@ -38,8 +38,7 @@
   "license": "MIT",
   "dependencies": {
     "@hekana/sneferu-compiler": "workspace:^",
-    "@hekana/sneferu-core": "workspace:^",
-    "@hekana/prettier-plugin-sneferu": "workspace:^"
+    "@hekana/sneferu-core": "workspace:^"
   },
   "publishConfig": {
     "access": "public"
