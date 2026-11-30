@@ -35,3 +35,4 @@ export const defaultOptions: Plugin['defaultOptions'] = { printWidth: 120, tabWi
 const plugin: Plugin<Node | Root> = { languages, parsers, printers, options, defaultOptions };
 export default plugin;
 export { parse } from './parse';
+export type { Node, Root, Attr } from './parse';

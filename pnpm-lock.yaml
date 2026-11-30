@@ -53,6 +53,18 @@ importers:
 
   packages/core: {}
 
+  packages/edit:
+    dependencies:
+      '@hekana/prettier-plugin-sneferu':
+        specifier: workspace:^
+        version: link:../prettier-plugin-sneferu
+      '@hekana/sneferu-compiler':
+        specifier: workspace:^
+        version: link:../compiler
+      '@hekana/sneferu-core':
+        specifier: workspace:^
+        version: link:../core
+
   packages/prettier-plugin-sneferu:
     dependencies:
       '@hekana/sneferu-compiler':
