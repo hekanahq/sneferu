@@ -1666,7 +1666,8 @@
           "type": "select",
           "required": true,
           "options": [
-            "customer_subscriptions"
+            "customer_subscriptions",
+            "join_us"
           ],
           "responsive": false,
           "label": {
@@ -1680,7 +1681,9 @@
           "required": true,
           "options": [
             "subscribe",
-            "portal"
+            "portal",
+            "banner",
+            "card"
           ],
           "responsive": false,
           "label": {
