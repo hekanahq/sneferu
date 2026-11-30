@@ -56,7 +56,7 @@ export interface MutateResult {
 const SCHEMA_OPEN = '<hk-schema>';
 const SCHEMA_CLOSE = '</hk-schema>';
 
-function childrenOf(n: Node | Root): Node[] {
+export function childrenOf(n: Node | Root): Node[] {
   switch (n.type) {
     case 'root':
     case 'element':
@@ -71,7 +71,7 @@ function childrenOf(n: Node | Root): Node[] {
   }
 }
 
-function resolve(root: Root, path: NodePath): Node | null {
+export function resolve(root: Root, path: NodePath): Node | null {
   let cur: Node | Root = root;
   for (const idx of path) {
     const kids = childrenOf(cur);
