@@ -242,6 +242,8 @@ const RE_ID = new RegExp(`^#(${ID})`);
 const RE_ATTR = new RegExp(`^\\[\\s*${ID}\\s*(?:[~|^$*]?=\\s*(?:"[^"\\\\<>{}]*"|'[^'\\\\<>{}]*'|[A-Za-z0-9_-]+)(?:\\s+[iIsS])?)?\\s*\\]`);
 const RE_NTH = /^:(nth-child|nth-last-child|nth-of-type|nth-last-of-type)\(\s*(odd|even|[+-]?[0-9]+|[+-]?[0-9]*n(?:\s*[+-]\s*[0-9]+)?)\s*\)/i;
 const RE_PSEUDO = /^(::?)([A-Za-z-]+)/;
+// `:lang(ar)` / `:lang(en-US)`: a plain BCP-47 tag only; selects on the document language, no network or layout risk.
+const RE_LANG = /^:lang\(\s*([A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2})\s*\)/i;
 const RE_FUNC = /^:(not|is|where)\(([^()]*)\)/i;
 
 /** One compound selector (no combinators). `nested` forbids :not/:is/:where inside :not/:is/:where. */
@@ -267,6 +269,11 @@ function compound(s: string, idPrefix: string, nested: boolean): string | null {
       const parts = m[2]!.split(',').map((x) => compound(x.trim(), idPrefix, true));
       if (parts.length === 0 || parts.length > 6 || parts.some((x) => x === null || x === '')) return null;
       out += `:${m[1]!.toLowerCase()}(${parts.join(',')})`;
+      i += m[0].length;
+      continue;
+    }
+    if ((m = RE_LANG.exec(rest))) {
+      out += `:lang(${m[1]!.toLowerCase()})`;
       i += m[0].length;
       continue;
     }

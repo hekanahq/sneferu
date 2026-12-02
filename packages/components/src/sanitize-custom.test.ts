@@ -151,6 +151,10 @@ describe('scoped css', () => {
   it('prefixes every selector with the scope', () => {
     expect(C('.a{color:red}')).toEqual(['.sn-t .a{color:red}']);
     expect(C('h2, .b > p , a:hover{margin:0 auto}')).toEqual(['.sn-t h2,.sn-t .b > p,.sn-t a:hover{margin:0 auto}']);
+    expect(C('.lg-en:lang(ar){display:none}')).toEqual(['.sn-t .lg-en:lang(ar){display:none}']);
+    expect(C('.lg-ar:LANG( en-US ){display:none}')).toEqual(['.sn-t .lg-ar:lang(en-us){display:none}']);
+    expect(C('.a:lang(url(x)){display:none}')).toEqual([]);
+    expect(C('.a:lang(ar,en){display:none}')).toEqual([]);
     expect(C('li:nth-child(2n+1)::before{content:"x"}')).toEqual(['.sn-t li:nth-child(2n+1)::before{content:"x"}']);
     expect(C('a[href^="https://x"]:not(.y){color:#fff}')).toEqual(['.sn-t a[href^="https://x"]:not(.y){color:#fff}']);
     expect(C('#hero{color:red}')).toEqual(['.sn-t #cx-hero{color:red}']);
