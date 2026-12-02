@@ -1,4 +1,4 @@
-import { err, LIMITS, escapeAttr, escapeText, safeToken, safeUrl, svgCase, toStr, type Diagnostic, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
+import { err, LIMITS, escapeAttr, escapeText, fieldKeyOf, safeToken, safeUrl, svgCase, toStr, type Diagnostic, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { evaluate, truthy } from './evaluate';
 import { translate } from './translate';
@@ -28,6 +28,9 @@ export interface Env {
   cssOnce?: Set<string>;
   /** Block definitions; when present, <hk-block of="…"/> renders them with the caller's env. */
   blocks?: Record<string, { ir: IRNode[] }>;
+
+  /** Emit additive `data-hk-field` for the visual inspector; off in production. */
+  inspect?: boolean;
   /** Renders a shared section group (<hk-section-group name="header" />). Set only for the layout; absent, the tag prints nothing and reports SN4013 once. */
   group?: (name: string) => string;
 }
@@ -80,7 +83,9 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
           const val = a.sink === 'url' ? safeUrl(raw) : a.sink === 'token' ? safeToken(raw) : raw;
           return ` ${svgCase(a.name)}="${escapeAttr(val)}"`;
         }).join('');
-        if (!add(`<${svgCase(n.tag)}${attrs}>`)) break;
+        const field = env.inspect && !n.attrs.some((a) => a.name === 'data-hk-field') ? fieldKeyOf(n) : null;
+        const fieldAttr = field ? ` data-hk-field="${escapeAttr(field)}"` : '';
+        if (!add(`<${svgCase(n.tag)}${attrs}${fieldAttr}>`)) break;
         if (n.void) break;
         raw(renderNodes(n.children, scope, { ...env, depth: env.depth + 1 }));
         const close = `</${svgCase(n.tag)}>`;
