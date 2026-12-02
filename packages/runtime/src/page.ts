@@ -66,6 +66,9 @@ export interface RenderOptions {
    * has no cart opener either. Off by default; hosts turn it on for store pages.
    */
   cartFallback?: boolean | { label?: string };
+  /** When true, emit additive `data-hk-field` attributes for the live visual
+   * inspector. Off by default so production storefront HTML is unchanged. */
+  inspect?: boolean;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -205,7 +208,7 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
   const mf = isObj(artifact.manifest.money) ? artifact.manifest.money.format : undefined;
   const money = isMoneyFormat(mf) ? mf : isMoneyFormat(opts.ctx.money) ? opts.ctx.money : undefined;
   const ctx: RenderContext = { ...opts.ctx, locale, dir, settings, money, translations: withOverrides(artifact, opts.ctx, opts.locale_overrides, locale) };
-  const env: Env = { ctx, registry: opts.registry, snippets: artifact.snippets, slots: {}, budget: new Budget(opts.limits), css: [], cssOnce: new Set(), controllers: new Set(), diagnostics: [], ids: { n: 0 }, depth: 0, include: 0 };
+  const env: Env = { ctx, registry: opts.registry, snippets: artifact.snippets, slots: {}, budget: new Budget(opts.limits), css: [], cssOnce: new Set(), controllers: new Set(), diagnostics: [], ids: { n: 0 }, depth: 0, include: 0, inspect: opts.inspect === true };
   const page = pageObjects(opts, artifact.manifest, locale);
   bindMenuRequest(ctx, page.request.path, locale);
   const base: Scope = { ...(opts.scope ?? {}), store: ctx.store, locale, dir, ...page };
