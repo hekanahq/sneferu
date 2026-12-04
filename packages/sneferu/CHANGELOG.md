@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.12.0
+
+### Minor Changes
+
+- acde716: App blocks. A closed registry (`APP_BLOCKS` in core) lists the apps and blocks a store can place, each with its framed path, page types, typed settings and Arabic/English names. New `<hk-app-block app block product settings>` prints a same-origin frame of the registered page and prints nothing for any pair that is not on the list. The `app-block` controller sizes the frame from the height the page reports and removes the block when the page says the app is not installed (both messages must come from the store's own origin and from that frame). `withDefaults` adds one theme-editor section per registry entry to every theme (a theme's own section of the same name wins), so existing themes can offer the block on its page types without being edited. `sneferu dev` serves a placeholder for the framed pages. `createPreviewRegistry()` gives an editor the same tags with a still box in place of the frame. A static `app`/`block` that is not on the list is refused when the theme is checked (SN2021).
+- aec6ac1: Full-width themes. `tokens.layout.contentWidth` now also accepts `"full"` (a `"<3-4 digits>px"` value works as before, and the default stays 1280px). Full emits `--hk-content-width:none` and `--hk-gutter:clamp(16px,3vw,56px)`; `hk-section` now pads its inner box with `var(--hk-gutter,16px)`, so themes can also set `--hk-gutter` themselves. The theme editor gets a new `token_container_fit` setting (`contained` or `full`, with Arabic and English labels) next to `token_container_width`; a width setting of `full` is also read as full. A `contentWidth` that is neither `full` nor a px width is now reported as warning SN3059 (it is still ignored). The VS Code theme schema allows `full`.
+- b4cc75c: Theme authoring gaps:
+
+  - `validate` warns (SN3058) when a `tokens.colors` key is not lower-case kebab-case, such as `sageSoft`, which was silently not emitted as a `--hk-color-*` variable. The message suggests the kebab-case name.
+  - SN3002 now says which path segment failed and why (for example a folder starting with `_`); the rule is unchanged and documented.
+  - `sneferu dev` shows images from the project: a relative file path in `.sneferu-dev/data.json` (next to the data file, or from the theme folder) is served under `/__dev-images/` in dev only. A sample-data image that `hk-image` would drop (`http://`, a missing file) now prints a warning naming it. `hk-image` and published themes are unchanged.
+  - Font catalogue: Scheherazade New and Aref Ruqaa, two serif families with Arabic and Latin.
+  - Default theme: the 404 page no longer overflows at 390 px (`.sf-empty` grid column, `.sf-skip` margin), vertical offsets use logical properties, and the scaffold copy (product note, footer text) is generic.
+
+### Patch Changes
+
+- Updated dependencies [acde716]
+- Updated dependencies [fb39a40]
+- Updated dependencies [a92ba07]
+- Updated dependencies [8b7206b]
+- Updated dependencies [b9ea98b]
+- Updated dependencies [af4dd7d]
+- Updated dependencies [aec6ac1]
+- Updated dependencies [b9985aa]
+- Updated dependencies [880c778]
+- Updated dependencies [091c2fb]
+- Updated dependencies [c8f2cfd]
+- Updated dependencies
+- Updated dependencies [596287e]
+- Updated dependencies [b4cc75c]
+- Updated dependencies [b28b7a1]
+  - @hekana/sneferu-core@0.12.0
+  - @hekana/sneferu-components@0.12.0
+  - @hekana/sneferu-controllers@0.12.0
+  - @hekana/sneferu-compiler@0.12.0
+  - @hekana/prettier-plugin-sneferu@0.12.0
+  - @hekana/sneferu-runtime@0.12.0
+  - @hekana/sneferu-templates-default@0.12.0
+
 ## 0.11.0
 
 ### Patch Changes

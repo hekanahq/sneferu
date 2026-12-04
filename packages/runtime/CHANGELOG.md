@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.12.0
+
+### Minor Changes
+
+- aec6ac1: Full-width themes. `tokens.layout.contentWidth` now also accepts `"full"` (a `"<3-4 digits>px"` value works as before, and the default stays 1280px). Full emits `--hk-content-width:none` and `--hk-gutter:clamp(16px,3vw,56px)`; `hk-section` now pads its inner box with `var(--hk-gutter,16px)`, so themes can also set `--hk-gutter` themselves. The theme editor gets a new `token_container_fit` setting (`contained` or `full`, with Arabic and English labels) next to `token_container_width`; a width setting of `full` is also read as full. A `contentWidth` that is neither `full` nor a px width is now reported as warning SN3059 (it is still ignored). The VS Code theme schema allows `full`.
+- 880c778: Inline text editing anchors for theme-editor previews. With `renderPage(…, { inspect: true })` every text setting printed as-is gets a `data-hk-field="<setting>"` anchor: on the element when the setting is its whole content, on a `<span data-hk-inline>` wrapper when the setting sits inside other text, on the element of a tag whose whole text is a bound prop (`hk-heading text=…`), and through snippet arguments passed straight from a setting. Attribute bindings (`src`, `href`), filtered output, product data and locale keys are not anchored, so an anchor always holds exactly the setting's text. New `textFieldKeyOf()` in core. `inspect` is off by default and the production render is byte-identical (pinned by snapshot over the default store and three example themes). Also ships the editor/preview inspector protocol (`parseEditorMessage`, `fieldKeyOf`) from 33ccacc.
+
+### Patch Changes
+
+- Compiler: a `{{ }}` or `{% %}` directive written inside an attribute value is reported as SN2020 at the attribute's own line and column, now pinned by tests (#60). Starter: the 404 page's phone layout and the right-to-left skip link are pinned by tests (#59). Runtime: `RenderOptions.inspect` anchors are additive only; a render without `inspect` is byte-identical to before (#121).
+- Updated dependencies [acde716]
+- Updated dependencies [af4dd7d]
+- Updated dependencies [aec6ac1]
+- Updated dependencies [b9985aa]
+- Updated dependencies [880c778]
+- Updated dependencies [b4cc75c]
+- Updated dependencies [b28b7a1]
+  - @hekana/sneferu-core@0.12.0
+
 ## 0.11.0
 
 ### Patch Changes
