@@ -138,6 +138,28 @@ follows the panel:
 A theme's own setting with one of these names replaces the standard one.
 `renderPage` returns the ready CSS as `tokenCss` and `fontCss`.
 
+## Editing text on the page
+
+In the theme editor's preview a merchant can click a heading or a paragraph
+and type. The preview is rendered with `inspect` on, and every place where a
+text setting is printed as-is gets a `data-hk-field="<setting>"` anchor:
+
+- an element whose whole content is the setting:
+  `<h2>{{ section.settings.title }}</h2>` becomes
+  `<h2 data-hk-field="title">…</h2>`;
+- a setting inside other text is wrapped in a span:
+  `<p>© {{ section.settings.copyright }}</p>` becomes
+  `<p>© <span data-hk-field="copyright" data-hk-inline>…</span></p>`;
+- a tag prop that is the whole text of one element, such as
+  `<hk-heading text="{{ section.settings.title }}">`;
+- a snippet argument passed straight from a setting
+  (`{% render 'button', label: block.settings.label %}`).
+
+Filtered output (`{{ section.settings.title | upcase }}`), product data, locale
+keys and attribute values (`href`, `src`) are not anchored: what is on the page
+is not the setting's text, so it is edited in the side panel instead. The live
+store never renders with `inspect`, so its HTML has none of these attributes.
+
 ## Check yourself
 
 The default store is held to this rule by a test: no static text, link or colour

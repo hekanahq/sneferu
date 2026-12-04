@@ -74,3 +74,19 @@ export function fieldKeyOf(node: IRNode): string | null {
 
   return found;
 }
+
+/**
+ * The setting an element's text *is*, for inline (on-canvas) text editing.
+ *
+ * Maps only an element whose single child is a bare setting output
+ * (`{{ section.settings.x }}` / `{{ block.settings.x }}`, no filter and no
+ * literal text around it), so the element's text content is exactly the
+ * setting's value and can be written back as typed. Attribute bindings (`src`,
+ * `href`) never map: their value is not the element's text. `keyOf` lets a
+ * renderer also resolve snippet arguments that pass a setting through.
+ */
+export function textFieldKeyOf(node: IRNode, keyOf: (e: Expr) => string | null = settingKeyOfExpr): string | null {
+  if (node.k !== 'el' || node.void) return null;
+  const only = node.children.length === 1 ? node.children[0] : undefined;
+  return only !== undefined && only.k === 'text' ? keyOf(only.e) : null;
+}

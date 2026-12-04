@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Expr, IRNode } from './ir';
-import { fieldKeyOf, settingKeyOfExpr, settingKeyOfPath } from './field-binding';
+import { fieldKeyOf, settingKeyOfExpr, settingKeyOfPath, textFieldKeyOf } from './field-binding';
 
 const path = (p: (string | number)[], from?: Expr): Expr => ({ k: 'path', p, ...(from ? { from } : {}) });
 const text = (e: Expr): IRNode => ({ k: 'text', e });
@@ -72,5 +72,25 @@ describe('fieldKeyOf', () => {
   it('returns null for non-element nodes', () => {
     expect(fieldKeyOf(text(path(['section', 'settings', 'heading'])))).toBeNull();
     expect(fieldKeyOf({ k: 'html', s: 'x' })).toBeNull();
+  });
+});
+
+describe('textFieldKeyOf', () => {
+  it('maps an element whose only child prints a setting as-is', () => {
+    expect(textFieldKeyOf(el('h2', [], [text(path(['section', 'settings', 'heading']))]))).toBe('heading');
+  });
+  it('maps the text even when an attribute binds another setting', () => {
+    const node = el('a', [{ name: 'href', parts: [path(['section', 'settings', 'link'])], sink: 'url' }], [text(path(['section', 'settings', 'label']))]);
+    expect(textFieldKeyOf(node)).toBe('label');
+  });
+  it('never maps an attribute-only binding, mixed children or a void element', () => {
+    expect(textFieldKeyOf(el('img', [{ name: 'src', parts: [path(['section', 'settings', 'image'])], sink: 'url' }]))).toBeNull();
+    expect(textFieldKeyOf(el('p', [], [{ k: 'html', s: 'Hi ' }, text(path(['section', 'settings', 'name']))]))).toBeNull();
+    expect(textFieldKeyOf({ k: 'el', tag: 'br', attrs: [], children: [], void: true })).toBeNull();
+  });
+  it('uses the resolver it is given (snippet arguments)', () => {
+    const node = el('span', [], [text(path(['label']))]);
+    expect(textFieldKeyOf(node)).toBeNull();
+    expect(textFieldKeyOf(node, (e) => (e.k === 'path' && e.p[0] === 'label' ? 'button_label' : null))).toBe('button_label');
   });
 });
