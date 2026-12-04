@@ -12,9 +12,10 @@ import { hkInlineCheckout } from './inline-checkout';
 import { hkAppBlock, hkAppBlockPreview } from './app-block';
 import { hkCustomHtml } from './custom-html';
 import { hkAnnouncement } from './announcement';
+import { hkNewsletterForm } from './newsletter';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkGrid, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkAppBlock, hkCustomHtml, hkAnnouncement, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();
@@ -48,5 +49,6 @@ export { hkVariantPicker, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, 
 export { hkSectionGroup } from './group';
 export { hkInlineCheckout, CHECKOUT_EMBED_PATH } from './inline-checkout';
 export { hkAppBlock, hkAppBlockPreview } from './app-block';
+export { hkNewsletterForm } from './newsletter';
 export { COMMERCE_STRINGS } from './strings';
 export { imagesOf, variantsOf, optionsOf, selectedVariant, qtyRules } from './product-view';
