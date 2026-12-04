@@ -119,3 +119,49 @@ and publishes.
 
 `sneferu dev` gives the sample products a `srcset` too, so you can see the
 `srcset` and `sizes` attributes while you work.
+
+## Video and maps
+
+A theme cannot write `<iframe>`. Two tags print a safe player and a map instead. Both
+load lazily: the frame waits until it is near the screen.
+
+### `hk-video`
+
+```
+<hk-video src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" label="How we pack an order" />
+<hk-video src="https://vimeo.com/76979871" aspect="4:3" />
+<hk-video src="https://cdn.example.com/intro.mp4" poster="{{ asset_url('intro.jpg') }}" />
+```
+
+`src` takes a YouTube link (`watch?v=`, `youtu.be/`, `shorts/`, `live/`, `embed/`), a Vimeo
+link (`vimeo.com/<id>`, an unlisted `vimeo.com/<id>/<hash>`, `player.vimeo.com/video/<id>`) or a
+video file (`https:` or a store path ending in `.mp4`, `.m4v`, `.webm`, `.ogg` or `.ogv`). Only
+the video's id is read from a YouTube or Vimeo link; the player address is rebuilt from it, on
+`www.youtube-nocookie.com` for YouTube and with do-not-track for Vimeo. Any other address
+prints nothing.
+
+| Prop | What it does |
+| - | - |
+| `label` | the frame's title for screen readers; default "Video" in the page's language |
+| `aspect` | `16:9` (default), `4:3`, `1:1`, `9:16` or `21:9` |
+| `poster` | cover image for a video file |
+| `autoplay` | starts muted; the browser only autoplays muted video |
+| `loop` | plays again from the start |
+
+A video file without `autoplay` uses `preload="none"`, so nothing downloads until the
+shopper presses play.
+
+### `hk-map`
+
+```
+<hk-map lat="30.0444" lng="31.2357" zoom="15" address="26 July St, Zamalek, Cairo" />
+```
+
+An OpenStreetMap frame with a marker on the point, the optional address under it and a
+link that opens the place on openstreetmap.org. No API key is needed. `lat` must be
+within 85 of zero and `lng` within 180, or the tag prints nothing. `zoom` is 1 to 19
+(default 15). `label`, `linkLabel`, `showLink` and `aspect` work as their names say.
+
+The host's Content-Security-Policy must allow these frames: `MEDIA_EMBED_HOSTS` in
+`@hekana/sneferu-core` lists them (`www.youtube-nocookie.com`, `player.vimeo.com`,
+`www.openstreetmap.org`).

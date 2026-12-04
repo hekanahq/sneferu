@@ -678,6 +678,191 @@
       ]
     },
     {
+      "name": "hk-video",
+      "category": "media",
+      "label": {
+        "en": "Video"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "src",
+          "attr": "src",
+          "type": "video",
+          "required": true,
+          "responsive": false,
+          "label": {
+            "en": "Video link"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Video title for screen readers"
+          }
+        },
+        {
+          "name": "aspect",
+          "attr": "aspect",
+          "type": "select",
+          "default": "16:9",
+          "options": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "9:16",
+            "21:9"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Aspect ratio"
+          }
+        },
+        {
+          "name": "poster",
+          "attr": "poster",
+          "type": "image",
+          "responsive": false,
+          "label": {
+            "en": "Cover image (video files)"
+          }
+        },
+        {
+          "name": "autoplay",
+          "attr": "autoplay",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Autoplay, muted"
+          }
+        },
+        {
+          "name": "loop",
+          "attr": "loop",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Loop"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-map",
+      "category": "media",
+      "label": {
+        "en": "Map"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "lat",
+          "attr": "lat",
+          "type": "number",
+          "required": true,
+          "min": -85,
+          "max": 85,
+          "responsive": false,
+          "label": {
+            "en": "Latitude"
+          }
+        },
+        {
+          "name": "lng",
+          "attr": "lng",
+          "type": "number",
+          "required": true,
+          "min": -180,
+          "max": 180,
+          "responsive": false,
+          "label": {
+            "en": "Longitude"
+          }
+        },
+        {
+          "name": "zoom",
+          "attr": "zoom",
+          "type": "number",
+          "default": 15,
+          "min": 1,
+          "max": 19,
+          "responsive": false,
+          "label": {
+            "en": "Zoom"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Map title for screen readers"
+          }
+        },
+        {
+          "name": "address",
+          "attr": "address",
+          "type": "textarea",
+          "default": "",
+          "maxLength": 300,
+          "responsive": false,
+          "label": {
+            "en": "Address"
+          }
+        },
+        {
+          "name": "linkLabel",
+          "attr": "link-label",
+          "type": "text",
+          "default": "",
+          "maxLength": 60,
+          "responsive": false,
+          "label": {
+            "en": "Map link text"
+          }
+        },
+        {
+          "name": "showLink",
+          "attr": "show-link",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Show map link"
+          }
+        },
+        {
+          "name": "aspect",
+          "attr": "aspect",
+          "type": "select",
+          "default": "16:9",
+          "options": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "9:16",
+            "21:9"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Aspect ratio"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-button",
       "category": "ui",
       "label": {

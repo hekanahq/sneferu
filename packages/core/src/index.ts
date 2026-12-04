@@ -20,5 +20,6 @@ export * from './extensions';
 export * from './migrations';
 export * from './checkout';
 export * from './app-blocks';
+export * from './embed';
 export * from './field-binding';
 export * from './editor-protocol';

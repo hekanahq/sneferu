@@ -15,9 +15,10 @@ import { hkCustomHtml } from './custom-html';
 import { hkAnnouncement } from './announcement';
 import { hkNewsletterForm } from './newsletter';
 import { hkContactForm } from './contact';
+import { hkVideo, hkMap } from './media';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkGrid, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();
@@ -41,6 +42,7 @@ export { sanitizeCustomHtml, CUSTOM_HTML_EMBED_HOSTS, type CustomHtmlOptions } f
 export { sanitizeScopedCss, CSS_Z_MAX, type ScopedCssOptions } from './sanitize-css';
 export { hkCustomHtml, CUSTOM_HTML_MAX, CUSTOM_CSS_MAX } from './custom-html';
 export { hkAnnouncement, ANNOUNCEMENT_SLOTS } from './announcement';
+export { hkVideo, hkMap, MEDIA_STRINGS, ASPECTS, coordinate, osmUrls } from './media';
 export { hkIcon, iconSvg, iconSize, iconStroke, isIconName, isMediaIcon, mediaIconHtml, FLIP_CSS, MEDIA_ICON_CSS } from './icon';
 export { ICONS, ICON_NAMES, FLIP_ICONS } from './icons';
 export { hkSearchForm, VISUALLY_HIDDEN_CSS } from './search';
