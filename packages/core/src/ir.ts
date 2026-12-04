@@ -5,7 +5,7 @@ export type Expr =
   /** `from` = property access on a lookup result, e.g. collection('x').products */
   | { k: 'path'; p: (string | number)[]; from?: Expr }
   | { k: 'lookup'; fn: LookupName; args: Expr[] }
-  | { k: 'cmp'; op: '==' | '!=' | '>' | '<' | '>=' | '<='; a: Expr; b: Expr }
+  | { k: 'cmp'; op: '==' | '!=' | '>' | '<' | '>=' | '<=' | 'contains'; a: Expr; b: Expr }
   | { k: 'and' | 'or'; a: Expr; b: Expr }
   | { k: 'not'; a: Expr }
   | { k: 'filter'; name: FilterName; input: Expr; args: Expr[] };
@@ -24,7 +24,9 @@ export type IRNode =
   | { k: 'text'; e: Expr }
   | { k: 'el'; tag: string; attrs: IRAttr[]; children: IRNode[]; void?: boolean }
   | { k: 'if'; branches: { test: Expr; body: IRNode[] }[]; else?: IRNode[] }
-  | { k: 'loop'; as: string; src: Expr; limit: number | { k: 'path'; p: (string | number)[] }; body: IRNode[] }
+  | { k: 'loop'; as: string; src: Expr; limit: number | { k: 'path'; p: (string | number)[] }; offset?: number | { k: 'path'; p: (string | number)[] }; reversed?: boolean; body: IRNode[]; else?: IRNode[] }
+  | { k: 'break' }
+  | { k: 'continue' }
   | { k: 'comp'; tag: string; props: Record<string, IRValue>; children: IRNode[] }
   | { k: 'slot'; name: string }
   | { k: 'render'; snippet: string; args: Record<string, Expr> }

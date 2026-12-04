@@ -57,6 +57,7 @@ class P {
   cmp(): Expr {
     const a = this.primary();
     if (this.is('op')) { const op = this.eat('op').v as '=='; return { k: 'cmp', op, a, b: this.primary() }; }
+    if (this.is('id', 'contains')) { this.eat(); return { k: 'cmp', op: 'contains', a, b: this.primary() }; }
     return a;
   }
   primary(): Expr {
@@ -135,16 +136,61 @@ export function parseExpr(src: string): { expr?: Expr; error?: string } {
   }
 }
 
-export function parseFor(src: string): { as: string; src: Expr; limit?: number; limitExpr?: Expr } | { error: string } {
-  const m = /^([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.+?)(?:\s+limit:\s*(\S+))?$/.exec(src.trim());
-  if (!m) return { error: "expected 'name in expression [limit:n]'" };
-  const r = parseExpr(m[2]!);
-  if (!r.expr) return { error: r.error ?? 'invalid expression' };
-  if (m[3] !== undefined) {
-    if (/^\d+$/.test(m[3])) return { as: m[1]!, src: r.expr, limit: Number(m[3]) };
-    const p = /^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)*$/.test(m[3]) ? m[3].split('.') : [];
-    if (!isSettingPath(p)) return { error: 'limit must be a whole number or a setting (section.settings.x, block.settings.x or settings.x)' };
-    return { as: m[1]!, src: r.expr, limitExpr: { k: 'path', p } };
+export interface ForHead { as: string; src: Expr; limit?: number; limitExpr?: Expr; offset?: number; offsetExpr?: Expr; reversed?: boolean }
+
+const FOR_USAGE = "expected 'name in expression [limit: n] [offset: n] [reversed]'";
+const MODIFIER_AT = /^(?:(?:limit|offset)\s*:|reversed(?![A-Za-z0-9_.-]))/;
+
+/** Split a for header into its variable, list expression and modifier text. */
+export function splitForHead(src: string): { as: string; expr: string; tail: string } | undefined {
+  const m = /^([A-Za-z_][A-Za-z0-9_]*)\s+in\s+([\s\S]+)$/.exec(src.trim());
+  if (!m) return undefined;
+  const rest = m[2]!;
+  let cut = rest.length;
+  let quote = '';
+  for (let k = 0; k < rest.length; k++) {
+    const c = rest[k]!;
+    if (quote) { if (c === quote) quote = ''; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (k > 0 && /\s/.test(rest[k - 1]!) && MODIFIER_AT.test(rest.slice(k))) { cut = k; break; }
   }
-  return { as: m[1]!, src: r.expr };
+  return { as: m[1]!, expr: rest.slice(0, cut).trim(), tail: rest.slice(cut).trim() };
+}
+
+/** The header of `{% for x in list limit: 4 offset: 2 reversed %}`. */
+export function parseFor(src: string): ForHead | { error: string } {
+  const h = splitForHead(src);
+  if (!h) return { error: FOR_USAGE };
+  const r = parseExpr(h.expr);
+  if (!r.expr) return { error: r.error ?? 'invalid expression' };
+  const head: ForHead = { as: h.as, src: r.expr };
+  let tail = h.tail;
+  const seen = new Set<string>();
+  while (tail) {
+    const mm = /^(limit|offset)\s*:\s*(\S+)\s*/.exec(tail);
+    if (mm) {
+      const name = mm[1] as 'limit' | 'offset';
+      if (seen.has(name)) return { error: `'${name}' is given twice` };
+      seen.add(name);
+      const v = mm[2]!;
+      if (/^\d+$/.test(v)) head[name] = Number(v);
+      else {
+        const p = /^[A-Za-z_][A-Za-z0-9_-]*(\.[A-Za-z_][A-Za-z0-9_-]*)*$/.test(v) ? v.split('.') : [];
+        if (!isSettingPath(p)) return { error: `${name} must be a whole number or a setting (section.settings.x, block.settings.x or settings.x)` };
+        head[name === 'limit' ? 'limitExpr' : 'offsetExpr'] = { k: 'path', p };
+      }
+      tail = tail.slice(mm[0].length).trim();
+      continue;
+    }
+    const rv = /^reversed\s*/.exec(tail);
+    if (rv) {
+      if (seen.has('reversed')) return { error: "'reversed' is given twice" };
+      seen.add('reversed');
+      head.reversed = true;
+      tail = tail.slice(rv[0].length).trim();
+      continue;
+    }
+    return { error: `unexpected '${tail.split(/\s+/)[0]}'; ${FOR_USAGE}` };
+  }
+  return { as: head.as, src: head.src, limit: head.limit, limitExpr: head.limitExpr, offset: head.offset, offsetExpr: head.offsetExpr, reversed: head.reversed };
 }

@@ -3,10 +3,10 @@
  * (so parentheses and literals stay as written) and is checked against the
  * compiler: a rewrite that would parse to anything else is thrown away.
  */
-import { parseExpr, parseFor, splitArgs } from '@hekana/sneferu-compiler';
+import { parseExpr, parseFor, splitArgs, splitForHead, splitWhen } from '@hekana/sneferu-compiler';
 
 type Tok = { k: 'id' | 'str' | 'num' | 'op' | 'punc'; v: string; q?: '"' | "'" };
-const KEYWORDS = new Set(['and', 'or', 'not']);
+const KEYWORDS = new Set(['and', 'or', 'not', 'contains']);
 
 function tokenize(src: string): Tok[] | undefined {
   const out: Tok[] = [];
@@ -71,12 +71,21 @@ export function formatExpr(src: string, quote: QuotePref): string {
 /** Body of a `{% … %}` directive (without the delimiters), normalised when it is safe. */
 export function formatDirective(src: string, kw: string, quote: QuotePref): string {
   const arg = src.slice(kw.length).trim();
-  if (kw === 'if' || kw === 'elsif') return arg ? `${kw} ${formatExpr(arg, quote)}` : src;
-  if (kw === 'else' || kw === 'endif' || kw === 'endfor') return arg ? src : kw;
+  if (kw === 'if' || kw === 'elsif' || kw === 'unless' || kw === 'case') return arg ? `${kw} ${formatExpr(arg, quote)}` : src;
+  if (kw === 'else' || kw === 'endif' || kw === 'endfor' || kw === 'endunless' || kw === 'endcase' || kw === 'break' || kw === 'continue') return arg ? src : kw;
+  if (kw === 'when') {
+    const values = splitWhen(arg);
+    if (values.length === 0) return src;
+    const out = `when ${values.map((v) => formatExpr(v, quote)).join(', ')}`;
+    return same(splitWhen(out.slice(5)).map((v) => parseExpr(v)), values.map((v) => parseExpr(v))) ? out : src;
+  }
   if (kw === 'for') {
-    const m = /^([A-Za-z_][A-Za-z0-9_]*)\s+in\s+(.+?)(?:\s+limit:\s*(\S+))?$/.exec(arg);
-    if (!m) return src;
-    const out = `for ${m[1]} in ${formatExpr(m[2]!, quote)}${m[3] !== undefined ? ` limit: ${m[3]}` : ''}`;
+    const h = splitForHead(arg);
+    if (!h) return src;
+    const mods = [...h.tail.matchAll(/(limit|offset)\s*:\s*(\S+)|reversed/g)].map((m) => ({ k: m[1] ?? 'reversed', v: m[2] }));
+    const order = ['limit', 'offset', 'reversed'];
+    mods.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
+    const out = `for ${h.as} in ${formatExpr(h.expr, quote)}${mods.map((m) => (m.k === 'reversed' ? ' reversed' : ` ${m.k}: ${m.v}`)).join('')}`;
     return same(parseFor(out.slice(4)), parseFor(arg)) ? out : src;
   }
   if (kw === 'render') {

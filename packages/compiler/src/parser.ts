@@ -7,8 +7,28 @@ import { normalizeWhitespace } from './whitespace';
 type Frame =
   | { kind: 'root'; body: AstNode[] }
   | { kind: 'el'; node: Extract<AstNode, { t: 'el' }>; body: AstNode[] }
-  | { kind: 'if'; node: Extract<AstNode, { t: 'if' }>; body: AstNode[]; sawElse?: boolean }
-  | { kind: 'for'; node: Extract<AstNode, { t: 'for' }>; body: AstNode[] };
+  | { kind: 'if'; flavor: 'if' | 'unless' | 'case'; node: Extract<AstNode, { t: 'if' }>; body: AstNode[]; sawElse?: boolean; sawWhen?: boolean; subject?: Expr }
+  | { kind: 'for'; node: Extract<AstNode, { t: 'for' }>; body: AstNode[]; sawElse?: boolean };
+
+export const DIRECTIVES = 'if, elsif, else, endif, unless, endunless, case, when, endcase, for, endfor, break, continue, render (and comment/raw blocks)';
+
+/** The values of a `{% when a, 'b' or c %}` clause: split on commas and `or` outside quotes. */
+export function splitWhen(s: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let quote = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i]!;
+    if (quote) { cur += ch; if (ch === quote) quote = ''; continue; }
+    if (ch === "'" || ch === '"') { quote = ch; cur += ch; continue; }
+    if (ch === ',') { out.push(cur); cur = ''; continue; }
+    const m = /^\s+or\s+/.exec(s.slice(i));
+    if (m && cur.trim() !== '') { out.push(cur); cur = ''; i += m[0].length - 1; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim()).filter(Boolean);
+}
 
 /** Split on commas that are not inside quotes or parentheses. */
 export function splitArgs(s: string): string[] {
@@ -110,54 +130,100 @@ export function parseTemplate(src: string, file: string): { nodes: AstNode[]; sc
         break;
       }
       case 'dir': {
-        const kw = tok.src.split(/\s+/)[0];
-        const arg = tok.src.slice((kw ?? '').length).trim();
-        if ((kw === 'if' || kw === 'for') && tooDeep(tok.loc)) { skip = 1; break; }
-        if (kw === 'if') {
-          const e = expr(arg, tok.loc);
-          const node: Extract<AstNode, { t: 'if' }> = { t: 'if', branches: [{ test: e ?? { k: 'lit', v: false }, body: [] }], loc: tok.loc };
-          push(node);
-          stack.push({ kind: 'if', node, body: node.branches[0]!.body });
-        } else if (kw === 'elsif' || kw === 'else') {
-          const f = top();
-          if (f.kind !== 'if') { diagnostics.push(err('SN1102', `{% ${kw} %} outside {% if %}`, at(tok.loc))); break; }
-          if (f.sawElse) { diagnostics.push(err('SN1109', kw === 'else' ? 'duplicate {% else %}' : '{% elsif %} after {% else %}', at(tok.loc))); break; }
-          if (kw === 'elsif') {
+          const kw = tok.src.split(/\s+/)[0] ?? '';
+          const arg = tok.src.slice(kw.length).trim();
+          if ((kw === 'if' || kw === 'unless' || kw === 'case' || kw === 'for') && tooDeep(tok.loc)) { skip = 1; break; }
+          const falseTest = (): Expr => ({ k: 'lit', v: false });
+          if (kw === 'if' || kw === 'unless') {
             const e = expr(arg, tok.loc);
-            const b = { test: e ?? ({ k: 'lit', v: false } as Expr), body: [] as AstNode[] };
-            f.node.branches.push(b); f.body = b.body;
-          } else { f.node.else = []; f.body = f.node.else; f.sawElse = true; }
-        } else if (kw === 'endif' || kw === 'endfor') {
-          const want = kw === 'endif' ? 'if' : 'for';
-          const f = top();
-          if (f.kind !== want) { diagnostics.push(err('SN1102', `{% ${kw} %} without matching {% ${want} %}`, at(tok.loc))); break; }
-          stack.pop();
-        } else if (kw === 'for') {
-          const h = parseFor(arg);
-          if ('error' in h) { diagnostics.push(err('SN1105', `invalid for: ${h.error}`, at(tok.loc))); break; }
-          const node: Extract<AstNode, { t: 'for' }> = { t: 'for', as: h.as, src: h.src, ...(h.limit !== undefined ? { limit: h.limit } : {}), ...(h.limitExpr ? { limitExpr: h.limitExpr } : {}), body: [], loc: tok.loc };
-          push(node);
-          stack.push({ kind: 'for', node, body: node.body });
-        } else if (kw === 'render') {
-          const m = /^'([a-z0-9-]+)'\s*(?:,\s*(.*))?$/.exec(arg);
-          if (!m) { diagnostics.push(err('SN1105', "expected {% render 'name', key: expr %}", at(tok.loc))); break; }
-          const args: Record<string, Expr> = {};
-          for (const pair of splitArgs(m[2] ?? '')) {
-            const pm = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$/.exec(pair);
-            const e = pm ? expr(pm[2]!, tok.loc) : undefined;
-            if (pm && e) args[pm[1]!] = e;
-            else if (!pm) diagnostics.push(err('SN1105', `invalid render argument '${pair}'`, at(tok.loc)));
+            const test: Expr = e ? (kw === 'unless' ? { k: 'not', a: e } : e) : falseTest();
+            const node: Extract<AstNode, { t: 'if' }> = { t: 'if', branches: [{ test, body: [] }], loc: tok.loc };
+            push(node);
+            stack.push({ kind: 'if', flavor: kw, node, body: node.branches[0]!.body });
+          } else if (kw === 'case') {
+            const subject = expr(arg, tok.loc);
+            const node: Extract<AstNode, { t: 'if' }> = { t: 'if', branches: [], loc: tok.loc };
+            push(node);
+            stack.push({ kind: 'if', flavor: 'case', node, body: [], ...(subject ? { subject } : {}) });
+          } else if (kw === 'when') {
+            const f = top();
+            if (f.kind !== 'if' || f.flavor !== 'case') { diagnostics.push(err('SN1102', '{% when %} outside {% case %}', at(tok.loc))); break; }
+            if (f.sawElse) { diagnostics.push(err('SN1109', '{% when %} after {% else %}', at(tok.loc))); break; }
+            if (!f.sawWhen) {
+              f.sawWhen = true;
+              if (f.body.some((x) => x.t !== 'text' || x.v.trim() !== '')) diagnostics.push(err('SN1111', 'content between {% case %} and the first {% when %} is never shown', at(f.node.loc)));
+            }
+            const values = splitWhen(arg);
+            if (values.length === 0) { diagnostics.push(err('SN1105', "expected {% when value %} or {% when 'a', 'b' %}", at(tok.loc))); }
+            const tests = values.map((v) => expr(v, tok.loc)).filter((x): x is Expr => !!x).map((v): Expr => ({ k: 'cmp', op: '==', a: f.subject ?? { k: 'lit', v: null }, b: v }));
+            const test = tests.length === 0 ? falseTest() : tests.reduce((a, b): Expr => ({ k: 'or', a, b }));
+            const b = { test, body: [] as AstNode[] };
+            f.node.branches.push(b);
+            f.body = b.body;
+          } else if (kw === 'elsif' || kw === 'else') {
+            const f = top();
+            if (f.kind === 'for' && kw === 'else') {
+              if (f.sawElse) { diagnostics.push(err('SN1109', 'duplicate {% else %}', at(tok.loc))); break; }
+              f.node.else = [];
+              f.body = f.node.else;
+              f.sawElse = true;
+              break;
+            }
+            if (f.kind !== 'if') { diagnostics.push(err('SN1102', `{% ${kw} %} outside {% if %}${kw === 'else' ? ', {% unless %}, {% case %} or {% for %}' : ''}`, at(tok.loc))); break; }
+            if (kw === 'elsif' && f.flavor === 'case') { diagnostics.push(err('SN1102', '{% elsif %} inside {% case %}: use {% when %}', at(tok.loc))); break; }
+            if (f.sawElse) { diagnostics.push(err('SN1109', kw === 'else' ? 'duplicate {% else %}' : '{% elsif %} after {% else %}', at(tok.loc))); break; }
+            if (kw === 'elsif') {
+              const e = expr(arg, tok.loc);
+              const b = { test: e ?? falseTest(), body: [] as AstNode[] };
+              f.node.branches.push(b);
+              f.body = b.body;
+            } else {
+              f.node.else = [];
+              f.body = f.node.else;
+              f.sawElse = true;
+            }
+          } else if (kw === 'endif' || kw === 'endunless' || kw === 'endcase' || kw === 'endfor') {
+            const want = kw.slice(3);
+            const f = top();
+            if ((f.kind === 'if' ? f.flavor : f.kind) !== want) { diagnostics.push(err('SN1102', `{% ${kw} %} without matching {% ${want} %}`, at(tok.loc))); break; }
+            if (f.kind === 'if' && f.flavor === 'case' && f.node.branches.length === 0) {
+              if (f.node.else) { f.node.branches.push({ test: { k: 'lit', v: true }, body: f.node.else }); delete f.node.else; } else f.node.branches.push({ test: falseTest(), body: [] });
+            }
+            stack.pop();
+          } else if (kw === 'for') {
+            const h = parseFor(arg);
+            if ('error' in h) { diagnostics.push(err('SN1105', `invalid for: ${h.error}`, at(tok.loc))); break; }
+            const node: Extract<AstNode, { t: 'for' }> = {
+              t: 'for', as: h.as, src: h.src,
+              ...(h.limit !== undefined ? { limit: h.limit } : {}), ...(h.limitExpr ? { limitExpr: h.limitExpr } : {}),
+              ...(h.offset !== undefined ? { offset: h.offset } : {}), ...(h.offsetExpr ? { offsetExpr: h.offsetExpr } : {}),
+              ...(h.reversed ? { reversed: true } : {}), body: [], loc: tok.loc,
+            };
+            push(node);
+            stack.push({ kind: 'for', node, body: node.body });
+          } else if (kw === 'break' || kw === 'continue') {
+            if (arg) diagnostics.push(err('SN1105', `{% ${kw} %} takes no arguments`, at(tok.loc)));
+            if (!stack.some((fr) => fr.kind === 'for' && !fr.sawElse)) { diagnostics.push(err('SN1112', `{% ${kw} %} outside {% for %}`, at(tok.loc))); break; }
+            push({ t: kw, loc: tok.loc });
+          } else if (kw === 'render') {
+            const m = /^'([a-z0-9-]+)'\s*(?:,\s*(.*))?$/.exec(arg);
+            if (!m) { diagnostics.push(err('SN1105', "expected {% render 'name', key: expr %}", at(tok.loc))); break; }
+            const args: Record<string, Expr> = {};
+            for (const pair of splitArgs(m[2] ?? '')) {
+              const pm = /^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.+)$/.exec(pair);
+              const e = pm ? expr(pm[2]!, tok.loc) : undefined;
+              if (pm && e) args[pm[1]!] = e; else if (!pm) diagnostics.push(err('SN1105', `invalid render argument '${pair}'`, at(tok.loc)));
+            }
+            push({ t: 'render', snippet: m[1]!, args, loc: tok.loc });
+          } else {
+            diagnostics.push(err('SN1106', `unknown directive {% ${kw} %}; directives are ${DIRECTIVES}`, at(tok.loc)));
           }
-          push({ t: 'render', snippet: m[1]!, args, loc: tok.loc });
-        } else {
-          diagnostics.push(err('SN1106', `unknown directive {% ${kw} %}`, at(tok.loc)));
+          break;
         }
-        break;
-      }
     }
   }
   for (const f of stack.slice(1)) {
-    if (f.kind === 'if' || f.kind === 'for') diagnostics.push(err('SN1101', `{% ${f.kind} %} is never closed`, at(f.node.loc)));
+    if (f.kind === 'if' || f.kind === 'for') diagnostics.push(err('SN1101', `{% ${f.kind === 'if' ? f.flavor : f.kind} %} is never closed`, at(f.node.loc)));
     else if (f.kind === 'el') diagnostics.push(err('SN1101', `<${f.node.tag}> is never closed`, at(f.node.loc)));
   }
   // indentation and line breaks HTML would not render are not part of the IR

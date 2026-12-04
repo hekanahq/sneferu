@@ -90,7 +90,7 @@ function rendersOf(nodes: IRNode[], out = new Set<string>()): Set<string> {
   for (const n of nodes) {
     if (n.k === 'render') out.add(n.snippet);
     else if (n.k === 'el' || n.k === 'comp') rendersOf(n.children, out);
-    else if (n.k === 'loop') rendersOf(n.body, out);
+    else if (n.k === 'loop') { rendersOf(n.body, out); if (n.else) rendersOf(n.else, out); }
     else if (n.k === 'if') { for (const b of n.branches) rendersOf(b.body, out); if (n.else) rendersOf(n.else, out); }
   }
   return out;
@@ -278,7 +278,7 @@ function placedGroups(layout: IRNode[], out = new Set<GroupName>()): Set<GroupNa
       if (n.tag === 'hk-section-group') { const v = n.props.name; if (v && v.k === 'static' && isGroupName(v.v)) out.add(v.v); }
       placedGroups(n.children, out);
     } else if (n.k === 'el') placedGroups(n.children, out);
-    else if (n.k === 'loop') placedGroups(n.body, out);
+    else if (n.k === 'loop') { placedGroups(n.body, out); if (n.else) placedGroups(n.else, out); }
     else if (n.k === 'if') { for (const b of n.branches) placedGroups(b.body, out); if (n.else) placedGroups(n.else, out); }
   }
   return out;

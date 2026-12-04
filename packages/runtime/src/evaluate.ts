@@ -80,6 +80,7 @@ function run(e: Expr, scope: Scope, ctx: RenderContext): unknown {
     case 'cmp': {
       const a = evaluate(e.a, scope, ctx);
       const b = evaluate(e.b, scope, ctx);
+      if (e.op === 'contains') return typeof a === 'string' ? (typeof b === 'string' || typeof b === 'number' || typeof b === 'boolean') && a.includes(String(b)) : Array.isArray(a) ? a.includes(b) : false;
       if (e.op === '==') return a === b;
       if (e.op === '!=') return a !== b;
       if (typeof a !== 'number' || typeof b !== 'number') return false;

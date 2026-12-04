@@ -5,23 +5,26 @@
  * formatter never guesses what a broken file meant.
  */
 import { VOID_ELEMENTS } from './ast';
+import { blockEnd, isInlineComment, tagInner } from './liquid-lex';
 
 export interface Attr { name: string; value: string | null; quote: '"' | "'" | '' }
 interface Base { start: number; end: number }
 export type Node =
   | (Base & { type: 'text'; value: string })
   | (Base & { type: 'comment'; value: string })
+  | (Base & { type: 'raw'; value: string })
   | (Base & { type: 'interp'; src: string })
   | (Base & { type: 'directive'; kw: string; src: string })
   | (Base & { type: 'schema'; json: string; raw: string })
   | (Base & { type: 'element'; name: string; attrs: Attr[]; selfClosing: boolean; children: Node[]; openEnd: number; closeStart: number })
   | (Base & { type: 'if'; branches: { src: string; body: Node[] }[]; else?: { src: string; body: Node[] }; endSrc: string })
-  | (Base & { type: 'for'; src: string; body: Node[]; endSrc: string });
+  | (Base & { type: 'for'; src: string; body: Node[]; else?: { src: string; body: Node[] }; endSrc: string });
 export interface Root extends Base { type: 'root'; children: Node[]; source: string }
 
 type Tok =
   | (Base & { t: 'text'; v: string })
   | (Base & { t: 'comment'; v: string })
+  | (Base & { t: 'raw'; v: string })
   | (Base & { t: 'interp'; src: string })
   | (Base & { t: 'dir'; src: string })
   | (Base & { t: 'open'; name: string; attrs: Attr[]; selfClosing: boolean })
@@ -58,7 +61,15 @@ function lex(src: string): Tok[] {
       const isInterp = at('{{');
       const end = src.indexOf(isInterp ? '}}' : '%}', i + 2);
       if (end === -1) fail(`unterminated ${isInterp ? '{{' : '{%'}`);
-      const inner = src.slice(i + 2, end).trim();
+      const inner = tagInner(src.slice(i + 2, end));
+      if (!isInterp && (inner === 'comment' || inner === 'raw')) {
+        const block = blockEnd(src, end + 2, inner);
+        if (!block) fail(`{% ${inner} %} is never closed: add {% end${inner} %}`);
+        toks.push({ t: inner === 'raw' ? 'raw' : 'comment', v: src.slice(i, block!.end), start: i, end: block!.end });
+        i = block!.end;
+        continue;
+      }
+      if (!isInterp && isInlineComment(inner)) { toks.push({ t: 'comment', v: src.slice(i, end + 2), start: i, end: end + 2 }); i = end + 2; continue; }
       toks.push(isInterp ? { t: 'interp', src: inner, start: i, end: end + 2 } : { t: 'dir', src: inner, start: i, end: end + 2 });
       i = end + 2; continue;
     }
@@ -133,6 +144,7 @@ export function parse(src: string): Root {
     switch (tok.t) {
       case 'text': top().body.push({ type: 'text', value: tok.v, start: tok.start, end: tok.end }); break;
       case 'comment': top().body.push({ type: 'comment', value: tok.v, start: tok.start, end: tok.end }); break;
+      case 'raw': top().body.push({ type: 'raw', value: tok.v, start: tok.start, end: tok.end }); break;
       case 'interp': top().body.push({ type: 'interp', src: tok.src, start: tok.start, end: tok.end }); break;
       case 'schema': top().body.push({ type: 'schema', json: tok.json, raw: tok.raw, start: tok.start, end: tok.end }); break;
       case 'open': {
@@ -151,20 +163,15 @@ export function parse(src: string): Root {
       }
       case 'dir': {
         const kw = keywordOf(tok.src);
-        if (kw === 'if') {
-          const node: Extract<Node, { type: 'if' }> = { type: 'if', branches: [{ src: tok.src, body: [] }], endSrc: '', start: tok.start, end: tok.end };
+        if (kw === 'if' || kw === 'unless' || kw === 'case') { const node: Extract<Node, { type: 'if' }> = { type: 'if', branches: [{ src: tok.src, body: [] }], endSrc: '', start: tok.start, end: tok.end };
           top().body.push(node);
           stack.push({ kind: 'if', node, body: node.branches[0]!.body });
-        } else if (kw === 'elsif' || kw === 'else') {
-          const f = top();
-          if (f.kind !== 'if') fail(`{% ${kw} %} outside {% if %}`, tok.start);
+        } else if (kw === 'else' && top().kind === 'for') { const f = top() as Extract<Frame, { kind: 'for' }>; if (f.node.else) fail('{% else %} after {% else %}', tok.start); f.node.else = { src: tok.src, body: [] }; f.body = f.node.else.body; } else if (kw === 'elsif' || kw === 'else' || kw === 'when') { const f = top(); if (f.kind !== 'if') fail(`{% ${kw} %} outside {% ${kw === 'when' ? 'case' : 'if'} %}`, tok.start);
           const n = (f as Extract<Frame, { kind: 'if' }>).node;
           if (n.else) fail(`{% ${kw} %} after {% else %}`, tok.start);
-          if (kw === 'elsif') { const b = { src: tok.src, body: [] as Node[] }; n.branches.push(b); f.body = b.body; }
+          if (kw === 'elsif' || kw === 'when') { const b = { src: tok.src, body: [] as Node[] }; n.branches.push(b); f.body = b.body; }
           else { n.else = { src: tok.src, body: [] }; f.body = n.else.body; }
-        } else if (kw === 'endif' || kw === 'endfor') {
-          const f = top();
-          if (f.kind !== (kw === 'endif' ? 'if' : 'for')) fail(`{% ${kw} %} has no matching opening tag`, tok.start);
+        } else if (kw === 'endif' || kw === 'endunless' || kw === 'endcase' || kw === 'endfor') { const f = top(); if (f.kind !== (kw === 'endfor' ? 'for' : 'if')) fail(`{% ${kw} %} has no matching opening tag`, tok.start);
           const n = (f as Extract<Frame, { kind: 'if' | 'for' }>).node;
           n.endSrc = tok.src; n.end = tok.end;
           stack.pop();

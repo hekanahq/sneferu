@@ -134,6 +134,7 @@ function printNode(n: Node, ctx: WsContext, c: Ctx): Doc {
   switch (n.type) {
     case 'text': return n.value;
     case 'comment': return verbatim(n.value);
+    case 'raw': return verbatim(n.value);
     case 'interp': return `{{ ${formatExpr(n.src, c.quote)} }}`;
     case 'directive': return `{% ${formatDirective(n.src, n.kw, c.quote)} %}`;
     case 'schema': {
@@ -148,12 +149,12 @@ function printNode(n: Node, ctx: WsContext, c: Ctx): Doc {
       parts.push(`{% ${formatDirective(n.endSrc, keywordOf(n.endSrc), c.quote)} %}`);
       return group(parts);
     }
-    case 'for':
-      return group([
-        `{% ${formatDirective(n.src, 'for', c.quote)} %}`,
-        wrapList(printList(n.body, ctx, false, c)),
-        `{% ${formatDirective(n.endSrc, keywordOf(n.endSrc), c.quote)} %}`,
-      ]);
+    case 'for': return group([
+      `{% ${formatDirective(n.src, 'for', c.quote)} %}`,
+      wrapList(printList(n.body, ctx, false, c)),
+      ...(n.else ? [`{% ${formatDirective(n.else.src, 'else', c.quote)} %}`, wrapList(printList(n.else.body, ctx, false, c))] : []),
+      `{% ${formatDirective(n.endSrc, keywordOf(n.endSrc), c.quote)} %}`,
+    ]);
     case 'element': {
       const open = printOpenTag(n, c);
       if (n.selfClosing || VOID_ELEMENTS.has(n.name.toLowerCase())) return open;

@@ -117,6 +117,47 @@
    "{% endif %}"
   ]
  },
+ "unless": {
+  "prefix": [
+   "unless",
+   "{% unless"
+  ],
+  "description": "{% unless %} … {% endunless %}",
+  "body": [
+   "{% unless ${1:condition} %}",
+   "\t$0",
+   "{% endunless %}"
+  ]
+ },
+ "case": {
+  "prefix": [
+   "case",
+   "{% case"
+  ],
+  "description": "{% case %} {% when %} … {% endcase %}",
+  "body": [
+   "{% case ${1:value} %}",
+   "\t{% when ${2:'a'} %}",
+   "\t\t$3",
+   "\t{% else %}",
+   "\t\t$0",
+   "{% endcase %}"
+  ]
+ },
+ "for else": {
+  "prefix": [
+   "forelse",
+   "{% for else"
+  ],
+  "description": "{% for %} … {% else %} (empty list) … {% endfor %}",
+  "body": [
+   "{% for ${1:product} in ${2:collection('${3:featured}').products} %}",
+   "\t$4",
+   "{% else %}",
+   "\t$0",
+   "{% endfor %}"
+  ]
+ },
  "for": {
   "prefix": [
    "for",

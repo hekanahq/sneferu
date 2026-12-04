@@ -20,14 +20,17 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN1003 | Unterminated tag or attribute value | Close the quote or the `>`. |
 | SN1004 | `<hk-schema>` has no closing `</hk-schema>` | Add the closing tag. |
 | SN1101 | An element, `{% if %}` or `{% for %}` is never closed | Add the matching closing tag or `{% endif %}` / `{% endfor %}`. |
-| SN1102 | `{% elsif %}` / `{% else %}` outside `{% if %}`, or `{% endif %}` / `{% endfor %}` without a matching opener | Check nesting of directives. |
+| SN1102 | `{% elsif %}` / `{% else %}` / `{% when %}` outside their block (`{% elsif %}` in a `{% case %}`), or `{% endif %}` / `{% endunless %}` / `{% endcase %}` / `{% endfor %}` without a matching opener | Check nesting of directives. |
 | SN1103 | A closing tag closes a different element than the innermost open one | Close inner elements first. |
 | SN1104 | A closing tag has no matching opening tag | Remove it or add the opener. |
-| SN1105 | Invalid expression, `for` header or `render` argument | Check the grammar in language.md; `for` is `x in expr [limit:n]` (or `limit: section.settings.x`), `render` is `'name', key: expr`. `collection()` takes a handle or a collection setting; `collections()` takes no arguments. |
-| SN1106 | Unknown directive | Use `if`, `elsif`, `else`, `endif`, `for`, `endfor`, `render`. |
+| SN1105 | Invalid expression, `for` header or `render` argument | Check the grammar in language.md; `for` is `x in expr [limit: n] [offset: n] [reversed]` (or `limit: section.settings.x`), `render` is `'name', key: expr`. `collection()` takes a handle or a collection setting; `collections()` takes no arguments. |
+| SN1106 | Unknown directive | Use `if`, `elsif`, `else`, `endif`, `unless`, `endunless`, `case`, `when`, `endcase`, `for`, `endfor`, `break`, `continue`, `render`, or a `comment` / `raw` block. |
 | SN1107 | `<hk-schema>` is not valid JSON | Fix the JSON (double quotes, no trailing commas). |
 | SN1108 | Elements and `{% if %}` / `{% for %}` nested deeper than 64 levels; the deeper part is not compiled | Flatten the markup or move parts into snippets. |
-| SN1109 | A second `{% else %}`, or `{% elsif %}` after `{% else %}` | Keep one `{% else %}`, last in the `{% if %}`. |
+| SN1109 | A second `{% else %}`, or `{% elsif %}` / `{% when %}` after `{% else %}` | Keep one `{% else %}`, last in the `{% if %}`, `{% unless %}`, `{% case %}` or `{% for %}`. |
+| SN1110 | `{% comment %}` or `{% raw %}` is never closed | Add `{% endcomment %}` or `{% endraw %}`. |
+| SN1111 | Content between `{% case %}` and its first `{% when %}` | Move it inside a `{% when %}`; it is never shown. |
+| SN1112 | `{% break %}` or `{% continue %}` outside a `{% for %}` (or in its `{% else %}`) | Put it inside the loop body. |
 
 ## SN2xxx Template validation
 
@@ -40,6 +43,7 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN2005 | A required property is missing | Add the property. |
 | SN2006 | The tag does not accept this child | Use an allowed child element. |
 | SN2007 | Loop limit outside 1..250 | Use a limit between 1 and 250. |
+| SN2022 | Loop `offset` above 1,000 | Use an offset between 0 and 1,000. |
 | SN2008 | `{% render %}` names a snippet that does not exist | Create `snippets/<name>.snf` or fix the name. |
 | SN2009 | `style` attribute contains `{{ }}` | Use a class, a token or a component prop. |
 | SN2010 | Unsafe static URL in a URL attribute (`href`, any `*:href` such as `xlink:href`, `src`, `poster`, `action`, `formaction`) | Only `https:`, `mailto:`, `tel:` or relative URLs are allowed; plain `http:`, protocol-relative `//…` and anything containing `\` are rejected. |
@@ -182,3 +186,6 @@ The runtime re-checks a compiled artifact before rendering. These indicate a cor
 | SN9015 | The artifact's structure is malformed (missing or wrong-typed manifest, sections, schemas, fields, …), or rendering failed unexpectedly; the page is not rendered | Rebuild with `sneferu build`; report the message if it persists. |
 | SN9016 | A template, section, block or snippet in the artifact places `<hk-section-group>`; only the layout may. The artifact is rejected | Rebuild with `sneferu build` (the compiler reports SN2018). |
 | SN9017 | A `collection()`, `product()` or `menu()` lookup in the artifact does not have exactly one argument that is a string or a setting path (`section.settings.x`, `block.settings.x`, `settings.x`). The artifact is rejected | Rebuild with `sneferu build` (the compiler reports SN1105). |
+| SN9018 | A `break` or `continue` node outside a loop in the artifact | Compiler bug or hand-edited artifact; recompile the theme. |
+| SN9019 | A loop `offset` that is not a whole number 0..1000 or a setting path, or a `reversed` that is not a boolean | Recompile the theme. |
+| SN9020 | A comparison with an operator the runtime does not know | Recompile the theme. |

@@ -2,7 +2,8 @@ import { err, type Diagnostic } from './diagnostics';
 import { FILTERS, LIMITS, LOOKUPS } from './version';
 import { checkRawHtml, isAllowedElement, isForbiddenAttribute, isUrlAttribute } from './policy';
 
-const KINDS = new Set(['html', 'text', 'el', 'if', 'loop', 'comp', 'slot', 'render', 't']);
+const KINDS = new Set(['html', 'text', 'el', 'if', 'loop', 'break', 'continue', 'comp', 'slot', 'render', 't']);
+const CMP_OPS = new Set(['==', '!=', '>', '<', '>=', '<=', 'contains']);
 const EXPR_KINDS = new Set(['lit', 'path', 'lookup', 'cmp', 'and', 'or', 'not', 'filter']);
 const FILTER_SET = new Set<string>(FILTERS);
 const LOOKUP_SET = new Set<string>(LOOKUPS);
@@ -17,6 +18,10 @@ const validLimit = (l: unknown): boolean => {
   const e = l as Record<string, unknown>;
   return e.k === 'path' && e.from === undefined && Array.isArray(e.p) && e.p.length >= 2 && LIMIT_ROOTS.has(e.p[0] as string)
     && e.p.every((x) => typeof x === 'string' || (typeof x === 'number' && Number.isInteger(x) && x >= 0));
+};
+const validOffset = (l: unknown): boolean => {
+  if (typeof l === 'number') return Number.isInteger(l) && l >= 0 && l <= LIMITS.loopMax * 4;
+  return validLimit(l);
 };
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
@@ -67,7 +72,8 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
         else if (HANDLE_LOOKUPS.has(String(e.fn)) && !validHandleArgs(e.args)) out.push(err('SN9017', `${String(e.fn)}() needs one handle: a string or a setting path`));
         exprs(e.args, d + 1); break;
       case 'filter': if (!FILTER_SET.has(String(e.name))) out.push(err('SN9003', `unknown filter ${String(e.name)}`)); expr(e.input, d + 1); exprs(e.args, d + 1); break;
-      case 'cmp': case 'and': case 'or': expr(e.a, d + 1); expr(e.b, d + 1); break;
+      case 'cmp': if (!CMP_OPS.has(String(e.op))) out.push(err('SN9020', `unknown comparison ${String(e.op)}`)); expr(e.a, d + 1); expr(e.b, d + 1); break;
+      case 'and': case 'or': expr(e.a, d + 1); expr(e.b, d + 1); break;
       case 'not': expr(e.a, d + 1); break;
       default: break;
     }
@@ -88,7 +94,7 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
     if (name === 'style' && a.parts.some((p) => typeof p !== 'string')) out.push(err('SN9012', 'style attribute must be static'));
     a.parts.forEach((p) => typeof p !== 'string' && expr(p, d + 1));
   };
-  const walk = (list: unknown, d: number): void => {
+  const walk = (list: unknown, d: number, inLoop = false): void => {
     if (tooDeep(d)) return;
     if (!Array.isArray(list)) { out.push(err('SN9008', 'children must be an array')); return; }
     for (const n of list) {
@@ -104,22 +110,27 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
         case 'el':
           if (typeof n.tag !== 'string' || !TAG_RE.test(n.tag) || !isAllowedElement(n.tag)) out.push(err('SN9011', `element not allowed: ${String(n.tag)}`));
           if (!Array.isArray(n.attrs)) out.push(err('SN9008', 'el attrs must be an array')); else n.attrs.forEach((a) => attr(a, d + 1));
-          walk(n.children, d + 1); break;
+          walk(n.children, d + 1, inLoop); break;
         case 'if':
           if (!Array.isArray(n.branches)) out.push(err('SN9008', 'if branches must be an array'));
           else n.branches.forEach((b: unknown) => {
             if (!isObj(b)) { out.push(err('SN9008', 'invalid if branch')); return; }
-            expr(b.test, d + 1); walk(b.body, d + 1);
+            expr(b.test, d + 1); walk(b.body, d + 1, inLoop);
           });
           if (n.else !== undefined) walk(n.else, d + 1);
           break;
         case 'loop':
           if (!validLimit(n.limit)) out.push(err('SN9004', `loop limit ${String(JSON.stringify(n.limit) ?? n.limit).slice(0, 60)}: expected 1..${LIMITS.loopMax} or a section, block or theme setting`));
-          expr(n.src, d + 1); walk(n.body, d + 1); break;
+          if (n.offset !== undefined && !validOffset(n.offset)) out.push(err('SN9019', `loop offset ${String(JSON.stringify(n.offset) ?? n.offset).slice(0, 60)}: expected 0..${LIMITS.loopMax * 4} or a section, block or theme setting`));
+          if (n.reversed !== undefined && typeof n.reversed !== 'boolean') out.push(err('SN9019', 'loop reversed must be a boolean'));
+          expr(n.src, d + 1); walk(n.body, d + 1, true); if (n.else !== undefined) walk(n.else, d + 1, inLoop); break;
+        case 'break': case 'continue':
+          if (!inLoop) out.push(err('SN9018', `${String(n.k)} outside a loop`));
+          break;
         case 'comp':
           if (!knownTags.has(String(n.tag))) out.push(err('SN9002', `unknown component ${String(n.tag)}`));
           if (!isObj(n.props)) out.push(err('SN9007', 'comp props must be an object')); else Object.values(n.props).forEach((v) => value(v, d + 1));
-          walk(n.children, d + 1); break;
+          walk(n.children, d + 1, inLoop); break;
         case 'render':
           if (!isObj(n.args)) out.push(err('SN9008', 'render args must be an object')); else Object.values(n.args).forEach((x) => expr(x, d + 1));
           break;

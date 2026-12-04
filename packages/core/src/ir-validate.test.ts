@@ -161,3 +161,28 @@ describe('element allow-list and raw html (C1, C3)', () => {
     expect(look('t', [{ k: 'lit', v: 'a' }, { k: 'lit', v: 'b' }])).toEqual([]);
   });
 });
+
+describe('validateIR: loop extras', () => {
+  const loop = (extra: Record<string, unknown>, body: unknown[] = []) => ({ k: 'loop', as: 'p', src: { k: 'path', p: ['store', 'items'] }, limit: 10, body, ...extra });
+  const codes = (ir: unknown) => validateIR(ir, tags).map((d) => d.code);
+  it('accepts offset, reversed, else, break and continue inside a loop', () => {
+    expect(codes([loop({ offset: 2, reversed: true, else: [{ k: 'html', s: 'none' }] }, [{ k: 'break' }, { k: 'continue' }])])).toEqual([]);
+    expect(codes([loop({ offset: { k: 'path', p: ['section', 'settings', 'skip'] } })])).toEqual([]);
+  });
+  it('rejects break and continue outside a loop, and inside the else of one (SN9018)', () => {
+    expect(codes([{ k: 'break' }])).toEqual(['SN9018']);
+    expect(codes([{ k: 'if', branches: [{ test: { k: 'lit', v: true }, body: [{ k: 'continue' }] }] }])).toEqual(['SN9018']);
+    expect(codes([loop({ else: [{ k: 'break' }] })])).toEqual(['SN9018']);
+  });
+  it('rejects a bad offset or reversed (SN9019)', () => {
+    expect(codes([loop({ offset: -1 })])).toEqual(['SN9019']);
+    expect(codes([loop({ offset: 1.5 })])).toEqual(['SN9019']);
+    expect(codes([loop({ offset: 5000 })])).toEqual(['SN9019']);
+    expect(codes([loop({ reversed: 'yes' })])).toEqual(['SN9019']);
+  });
+  it('knows the contains operator and rejects unknown ones (SN9020)', () => {
+    const cmp = (op: string) => [{ k: 'text', e: { k: 'cmp', op, a: { k: 'lit', v: 'a' }, b: { k: 'lit', v: 'a' } } }];
+    expect(codes(cmp('contains'))).toEqual([]);
+    expect(codes(cmp('~='))).toEqual(['SN9020']);
+  });
+});

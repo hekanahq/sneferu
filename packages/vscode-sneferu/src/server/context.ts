@@ -122,7 +122,7 @@ export function splitPath(path: string): string[] {
 /** Loop variables visible at offset: `{% for x in expr %}` blocks still open there, innermost last. */
 export function loopVars(text: string, offset: number): { name: string; src: string }[] {
   const stack: { name: string; src: string }[] = [];
-  const re = /\{%-?\s*(for\s+([a-zA-Z_]\w*)\s+in\s+([^%]*?)(?:\s+limit\s*:\s*\d+)?\s*|endfor\s*)-?%\}/g;
+  const re = /\{%-?\s*(for\s+([a-zA-Z_]\w*)\s+in\s+([^%]*?)(?:\s+(?:limit|offset)\s*:\s*[\w.]+|\s+reversed)*\s*|endfor\s*)-?%\}/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) && m.index < offset) {
     if (m[2]) stack.push({ name: m[2], src: m[3]!.trim() });
