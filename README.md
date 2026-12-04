@@ -19,7 +19,7 @@ Node.js 20 or newer.
 
 Or install it once with `npm i -g @hekana/sneferu` for the `sneferu` and `snf` commands.
 
-Commands: `init`, `dev`, `preview`, `validate`, `build`, `format` (`--check` for CI), `login`,
+Commands: `init`, `dev`, `preview`, `validate` (`--checks` adds the theme checks), `check` (`--json`, `--sarif`), `build`, `format` (`--check` for CI), `login`,
 `logout`, `whoami`, `push` (with a developer key; `--dev-store` publishes on your dev store),
 `upgrade` (alias `update`: moves Sneferu in a project to the newest version).
 
@@ -44,6 +44,7 @@ developer. Reserved slugs: `starter`, `hekana`, `default`, `admin`, `official`, 
 | [`@hekana/sneferu-components`](https://www.npmjs.com/package/@hekana/sneferu-components) | The built-in `hk-*` components and icons |
 | [`@hekana/sneferu-controllers`](https://www.npmjs.com/package/@hekana/sneferu-controllers) | Variant picker, add to cart and cart drawer, with no theme JavaScript |
 | [`@hekana/sneferu-templates-default`](https://www.npmjs.com/package/@hekana/sneferu-templates-default) | The default theme `init` starts from |
+| [`@hekana/sneferu-check`](packages/check) | The theme checks, shared by the CLI and the editor |
 | [`@hekana/prettier-plugin-sneferu`](https://www.npmjs.com/package/@hekana/prettier-plugin-sneferu) | Prettier plugin for `.snf` / `.sneferu` files |
 
 ## Example themes
@@ -123,6 +124,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 26. [Upgrading Sneferu](docs/guide/26-upgrading-sneferu.mdx): `sneferu upgrade`, `--dry-run`, `--json`, rollback, and the new-version notice (how to turn it off)
 27. [Design tokens](docs/guide/27-design-tokens.mdx): spacing, type, shadows, borders, containers, breakpoints, button and card styles, the CSS variables, `token()` and the editor settings
 28. [Flexible sections](docs/guide/28-flexible-sections.mdx): setting groups, style presets, nested blocks, responsive values, spacing and alignment settings, `visible_if` with and/or
+29. [Theme checks](docs/guide/29-theme-checks.mdx): `sneferu check` with text, JSON and SARIF output, `.sneferu-check.json`, inline disable comments, and every check with its fix
 
 ## Reference
 

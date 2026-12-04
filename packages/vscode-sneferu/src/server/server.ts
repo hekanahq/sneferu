@@ -13,7 +13,7 @@ import { hover } from './hover';
 import { definition, links } from './navigation';
 import { checkTheme, type Problem } from './diagnostics';
 import { formatDocument } from './format';
-import { findThemeRoot, indexTheme, type ThemeIndex } from './theme';
+import { findThemeRoot, indexTheme, type ThemeIndex } from '@hekana/sneferu-check';
 import { checkUrl, diagnosticUrl, type LangData } from './types';
 import { codeDoc } from './docs';
 import { isTemplateFile } from '@hekana/sneferu-core';

@@ -10,7 +10,7 @@ import { hover } from './hover';
 import { definition, links } from './navigation';
 import { checkTheme } from './diagnostics';
 import { formatDocument } from './format';
-import { indexTheme } from './theme';
+import { indexTheme, checkTheme as cliCheck } from '@hekana/sneferu-check';
 import { closingTagFor, contextAt, tagPair } from './context';
 import { formatText } from '../../../sneferu/src/commands/format';
 import type { Env } from './model';
@@ -287,5 +287,26 @@ describe('editing helpers', () => {
   it('context: expression inside an attribute value', () => {
     const c = contextAt('<hk-heading text="{{ section.', 29);
     expect(c).toMatchObject({ k: 'expr', inAttr: { tag: 'hk-heading', attr: 'text' } });
+  });
+});
+
+describe('the editor and the CLI report the same checks', () => {
+  const themes = [STARTER, join(repo, 'packages/templates-default/theme'), ...readdirSync(join(repo, 'examples/themes')).slice(0, 6).map((d) => join(repo, 'examples/themes', d))];
+  for (const root of themes) {
+    it(`${root.split('/').slice(-2).join('/')}`, () => {
+      const editor = checkTheme(root, new Map()).problems.filter((p) => p.source === 'sneferu-check').map((p) => `${p.rel} ${p.code} ${p.severity} ${p.message}`).sort();
+      const cli = cliCheck(root).findings.map((f) => `${f.file} ${f.check} ${f.severity} ${f.message}`).sort();
+      expect(editor).toEqual(cli);
+    });
+  }
+  it('the editor honours .sneferu-check.json and inline comments', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'snf-same-'));
+    cpSync(STARTER, dir, { recursive: true });
+    writeFileSync(join(dir, 'sections', 'extra.snf'), '<!-- sneferu-check-disable-next-line ImgAltText -->\n<img src="a" width="1" height="1">\n<img src="b" width="1" height="1">');
+    const alts = (d: string) => checkTheme(d, new Map()).problems.filter((p) => p.code === 'ImgAltText' && p.rel === 'sections/extra.snf');
+    expect(alts(dir)).toHaveLength(1);
+    writeFileSync(join(dir, '.sneferu-check.json'), JSON.stringify({ checks: { ImgAltText: 'off' } }));
+    expect(alts(dir)).toHaveLength(0);
+    rmSync(dir, { recursive: true, force: true });
   });
 });

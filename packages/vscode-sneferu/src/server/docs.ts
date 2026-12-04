@@ -1,4 +1,4 @@
-import type { SchemaField } from './theme';
+import type { SchemaField } from '@hekana/sneferu-check';
 import { diagnosticUrl, tagUrl, DOCS, type LangData, type PropDoc, type TagDoc } from './types';
 
 const fmt = (v: unknown) => (typeof v === 'string' ? `"${v}"` : JSON.stringify(v));

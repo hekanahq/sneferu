@@ -30,6 +30,22 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.5)(happy-dom@20.14.6)
 
+  packages/check:
+    dependencies:
+      '@hekana/sneferu-compiler':
+        specifier: workspace:^
+        version: link:../compiler
+      '@hekana/sneferu-core':
+        specifier: workspace:^
+        version: link:../core
+      jsonc-parser:
+        specifier: ^3.3.1
+        version: 3.3.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.9.0
+        version: 22.20.5
+
   packages/compiler:
     dependencies:
       '@hekana/sneferu-core':
@@ -86,6 +102,9 @@ importers:
       '@hekana/prettier-plugin-sneferu':
         specifier: workspace:^
         version: link:../prettier-plugin-sneferu
+      '@hekana/sneferu-check':
+        specifier: workspace:^
+        version: link:../check
       '@hekana/sneferu-compiler':
         specifier: workspace:^
         version: link:../compiler
@@ -137,6 +156,9 @@ importers:
       '@hekana/sneferu':
         specifier: workspace:^
         version: link:../sneferu
+      '@hekana/sneferu-check':
+        specifier: workspace:^
+        version: link:../check
       '@hekana/sneferu-compiler':
         specifier: workspace:^
         version: link:../compiler

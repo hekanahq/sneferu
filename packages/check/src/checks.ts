@@ -1,26 +1,16 @@
 import { parseTemplate } from '@hekana/sneferu-compiler';
 import { isTemplateFile } from '@hekana/sneferu-core';
 import { parseTree, findNodeAtLocation, type Node as JsonNode } from 'jsonc-parser';
-import { kindOf, schemaOf, settingsOf, type ThemeIndex } from './theme';
+import { kindOf, schemaOf, settingsOf, type ThemeIndex } from './theme-index';
 
 /**
  * Theme checks: problems the compiler accepts but a reviewer would flag, in the
  * spirit of Shopify's Theme Check. Each has a stable name (the diagnostic code),
  * documented on hekana.dev/guide/vscode.
  */
-export const CHECKS = {
-  UnusedSetting: 'A setting declared in a schema (or theme.json) that no template reads.',
-  UndefinedSetting: 'A template reads section.settings.x or block.settings.x that its schema does not declare.',
-  TranslationKeyExists: "t('key') or 'key' | t names a key the default locale does not have.",
-  MatchingTranslations: 'A key is in one locale file and missing from another (ar and en).',
-  MissingLocaleFile: 'theme.json lists a locale with no locales/<code>.json.',
-  ImgAltText: '<hk-image> or <img> without an alt attribute (alt="" marks a decorative image).',
-  SchemaLabelEnglish: 'A schema name or label with no English text (Arabic only, or { ar } without en).',
-  AssetSize: 'An asset over the size budget (default 500 KB; the compiler rejects 2 MB).',
-  MissingAsset: "asset_url('file') names a file that is not in assets/.",
-  OrphanedSnippet: 'A snippet no template renders.',
-} as const;
-export type CheckName = keyof typeof CHECKS;
+import { CATALOG, type CheckName } from './catalog';
+export type { CheckName };
+
 
 export interface Finding {
   check: CheckName;
@@ -81,9 +71,8 @@ function schemaLabels(json: string, base: number, rel: string, out: Finding[], w
   }
 }
 
-export interface CheckOptions { disabled?: string[]; assetSizeWarnKb?: number }
 
-export function runChecks(theme: ThemeIndex, opts: CheckOptions = {}): Finding[] {
+export function runBaseChecks(theme: ThemeIndex, opts: { assetSizeWarnKb?: number } = {}): Finding[] {
   const out: Finding[] = [];
   const templates = theme.files.filter((p) => isTemplateFile(p));
   const texts = new Map(templates.map((p) => [p, theme.text(p) ?? '']));
@@ -180,6 +169,5 @@ export function runChecks(theme: ThemeIndex, opts: CheckOptions = {}): Finding[]
   const rendered = new Set([...all.matchAll(/\{%-?\s*render\s+['"]([\w./-]+)['"]/g)].map((m) => m[1]!));
   for (const s of theme.snippets) if (!rendered.has(s)) out.push({ check: 'OrphanedSnippet', severity: 'hint', message: `snippet "${s}" is never rendered`, rel: theme.fileOf('snippets', s), line: 1, col: 1 });
 
-  const off = new Set(opts.disabled ?? []);
-  return out.filter((f) => !off.has(f.check));
+  return out;
 }

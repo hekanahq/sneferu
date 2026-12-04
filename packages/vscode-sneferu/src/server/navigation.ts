@@ -1,7 +1,7 @@
 import { contextAt, exprContext, wordAt } from './context';
 import { stringAt } from './hover';
 import { membersOf, typeOf, type Env } from './model';
-import { kindOf, schemaOf } from './theme';
+import { kindOf, schemaOf } from '@hekana/sneferu-check';
 
 /** A place in a theme file: theme-relative path and a character range. */
 export interface Target { rel: string; offset: number; length: number }
