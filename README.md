@@ -20,7 +20,11 @@ Node.js 20 or newer.
 Or install it once with `npm i -g @hekana/sneferu` for the `sneferu` and `snf` commands.
 
 Commands: `init`, `dev`, `validate`, `build`, `format` (`--check` for CI), `login`,
-`logout`, `whoami`, `push` (with a developer key; `--dev-store` publishes on your dev store).
+`logout`, `whoami`, `push` (with a developer key; `--dev-store` publishes on your dev store),
+`upgrade` (alias `update`: moves Sneferu in a project to the newest version).
+
+`snf` is available once Sneferu is installed in your project or globally (`npm i -g @hekana/sneferu`);
+use `npx sneferu` for one-off runs, not `npx snf`.
 
 To push you need a Hekana account (create one at https://dashboard.hekana.com/signup), then
 sign in at https://hekana.dev/login and turn on developer access at https://hekana.dev/account
@@ -114,6 +118,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 21. [Updating a theme: migrations](docs/guide/21-updating-a-theme-migrations.mdx): `migrations/*.json` renames and removals, and `applyMigrations` for hosts
 22. [Build themes with AI agents](docs/guide/22-build-with-ai-agents.mdx): the `AGENTS.md` that `init` writes, `llms.txt`, and prompts to start from
 23. [Checkout branding](docs/guide/23-checkout-branding.mdx): the `checkout` block in `theme.json`: colours, font, radius, button shape, logo, header and footer and a trust note for Hekana's own checkout
+24. [Upgrading Sneferu](docs/guide/24-upgrading-sneferu.mdx): `sneferu upgrade`, `--dry-run`, `--json`, rollback, and the new-version notice (how to turn it off)
 
 ## Reference
 

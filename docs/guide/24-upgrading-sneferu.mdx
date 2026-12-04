@@ -1,0 +1,70 @@
+# 24. Upgrading Sneferu
+
+`sneferu upgrade` moves every Sneferu package in a theme project to the newest version, installs it, checks the theme, and puts everything back if something fails. `sneferu update` does the same.
+
+```bash
+sneferu upgrade --dry-run   # show the plan, change nothing
+sneferu upgrade             # ask, then upgrade
+sneferu upgrade --yes       # no question (needed in scripts and CI)
+```
+
+Run it in the folder with your theme's `package.json`. If your theme has no `package.json`, you run Sneferu with `npx sneferu` and always get the version the registry serves, so there is nothing to upgrade.
+
+## What it does
+
+1. Reads `package.json` and finds every Sneferu dependency in `dependencies` and `devDependencies`: `@hekana/sneferu`, the other `@hekana/sneferu-*` packages, `@hekana/prettier-plugin-sneferu`, `sneferu` and `create-sneferu`.
+2. Asks the npm registry for the version on the `latest` dist-tag. A registry set in the project or user `.npmrc` is used, including a scoped `@hekana:registry=` line and its auth token.
+3. Prints a table of each package's current and target version, then the release notes between the two versions (from GitHub Releases for `hekanahq/sneferu`, or the changelog), cut to about 15 lines with a link to the rest.
+4. Asks for confirmation. When the shell is not interactive (CI, a pipe) it refuses to go on without `--yes`.
+5. Rewrites `package.json` so every Sneferu package is on the same version. Each one keeps its range style: `^0.12.0` becomes `^0.13.0`, `~0.12.0` becomes `~0.13.0`, and an exact `0.12.0` stays exact. Entries such as `workspace:^` or `file:` are left alone and listed as skipped.
+6. Runs the package manager's install. It is picked from the lockfile: `pnpm-lock.yaml`, `yarn.lock`, `bun.lock` or `bun.lockb`, `package-lock.json`. With no lockfile it reads the `packageManager` field, then falls back to npm.
+7. Runs `sneferu validate` on the theme with the new version and reports the result.
+
+If the install or the check fails, `package.json` and the lockfile are restored from a backup taken before anything changed, and the command says so and exits with 1. Nothing is left half upgraded.
+
+When you are already on the newest version it prints one line and exits 0:
+
+```text
+Sneferu is already up to date (0.13.0).
+```
+
+If the registry cannot be reached it prints what failed and exits 1.
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `--to <version>` | Go to this exact version instead of the newest. Can move backwards. |
+| `--tag <tag>` | Use another dist-tag, for example `next`, instead of `latest`. |
+| `--dry-run` | Print the table and the release notes, change nothing. |
+| `--yes` | Skip the confirmation. |
+| `--json` | Print one JSON document and nothing else (the install output goes to stderr). Needs `--yes` to upgrade. |
+
+`--json` has the fields `ok`, `status` (`up-to-date`, `dry-run`, `upgraded`, `cancelled` or `failed`), `target`, `packageManager`, `packages` (name, section, from, to, range, newRange), `skipped`, `notes`, `check`, `rolledBack` and, on failure, `error`.
+
+## The new-version notice
+
+After a command finishes, Sneferu may print one line:
+
+```text
+Sneferu 0.13.0 is available (you have 0.12.0). Run: sneferu upgrade
+```
+
+It uses the name you ran, so `snf dev` suggests `snf upgrade`. The check runs in the background, at most once every 24 hours, with a 1.5 second limit, and its answer is cached in `~/.config/sneferu/update-check.json` (`$XDG_CONFIG_HOME/sneferu/` when that is set, `%APPDATA%\sneferu\` on Windows). A slow or missing network never delays or fails a command.
+
+It is skipped when:
+
+- the `CI` environment variable is set;
+- `NO_UPDATE_NOTIFIER` or `SNEFERU_NO_UPDATE_CHECK` is set;
+- you pass `--no-update-check`;
+- output is not a terminal, or you pass `--json`.
+
+To turn it off for good, add `export SNEFERU_NO_UPDATE_CHECK=1` to your shell profile. To turn it off for one command, add `--no-update-check`.
+
+## The short name
+
+`snf` is available once Sneferu is installed in your project or globally (`npm i -g @hekana/sneferu`); use `npx sneferu` for one-off runs, not `npx snf`. The npm package called `snf` is someone else's code, not Sneferu.
+
+## Starting a new theme
+
+`npm create sneferu my-theme` always scaffolds with the newest release: `create-sneferu` is published together with `@hekana/sneferu` and depends on exactly the same version.

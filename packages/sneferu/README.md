@@ -28,6 +28,11 @@ Requires Node.js 20 or newer. Install it globally with `npm i -g sneferu` for th
 | `validate <dir>` | Check the theme and report diagnostics |
 | `build <dir>` | Compile to `dist/<id>-<version>.sneferu.json` |
 | `push <dir>` | Upload the theme source to Hekana |
+| `upgrade` (alias `update`) | Move every Sneferu package in this project to the newest version; `--dry-run`, `--yes`, `--to`, `--tag`, `--json` |
+
+A one-line notice appears when a newer version is out. Turn it off with `--no-update-check` or `SNEFERU_NO_UPDATE_CHECK=1`. See the [upgrade guide](https://github.com/hekanahq/sneferu/blob/main/docs/guide/24-upgrading-sneferu.mdx).
+
+`snf` is available once Sneferu is installed in your project or globally (`npm i -g @hekana/sneferu`); use `npx sneferu` for one-off runs, not `npx snf`.
 
 ## Docs
 
