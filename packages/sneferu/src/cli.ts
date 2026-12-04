@@ -11,6 +11,7 @@ import { runLogout } from './commands/logout';
 import { runWhoami } from './commands/whoami';
 import { runFormat } from './commands/format';
 import { runUpgrade } from './commands/upgrade';
+import { runDelete, runList, runOpen, runShare } from './commands/themes';
 import { cliName } from './update/cli-name';
 import { startUpdateCheck } from './update/notifier';
 import { updateHelpText } from './update/help';
@@ -90,6 +91,20 @@ program.command('logout').description('revoke the saved developer key and delete
 program.command('whoami').description('show the account, key and dev store the CLI uses')
   .action(async () => { const r = await runWhoami(); (r.ok ? console.log : console.error)(r.output); process.exitCode = r.ok ? 0 : 1; });
 
+const printResult = (r: { ok: boolean; output: string }) => { if (r.output) (r.ok ? console.log : console.error)(r.output); process.exitCode = r.ok ? 0 : 1; };
+program.command('list').alias('ls').argument('[theme]', 'only this theme').option('--json', 'print JSON')
+  .description('your themes on Hekana, their versions and review status (developer key)')
+  .action(async (theme: string | undefined, o: { json?: boolean }) => printResult(await runList({ ...(theme ? { slug: theme } : {}), json: o.json === true })));
+program.command('share').argument('<theme>', 'theme package').argument('[version]', 'version (default: the newest)').option('--json', 'print JSON')
+  .description('a signed, read-only preview link for a version, valid for 7 days')
+  .action(async (theme: string, version: string | undefined, o: { json?: boolean }) => printResult(await runShare(theme, { ...(version ? { version } : {}), json: o.json === true })));
+program.command('open').argument('[target]', 'store (default), account or preview', 'store').argument('[theme]', 'theme, for preview').argument('[version]', 'version, for preview')
+  .option('--print', 'print the address, do not open the browser').option('--json', 'print JSON (does not open the browser)')
+  .description('open your dev store, your account page or a preview link in the browser')
+  .action(async (target: string, theme: string | undefined, version: string | undefined, o: { print?: boolean; json?: boolean }) => printResult(await runOpen(target, { ...(theme ? { slug: theme } : {}), ...(version ? { version } : {}), print: o.print === true, json: o.json === true })));
+program.command('delete').argument('<theme>', 'theme package').argument('<version>', 'version or version id').option('--yes', 'do not ask for confirmation').option('--json', 'print JSON')
+  .description('delete a version that is still in review')
+  .action(async (theme: string, version: string, o: { yes?: boolean; json?: boolean }) => printResult(await runDelete(theme, version, { yes: o.yes === true, json: o.json === true })));
 program.command('upgrade').alias('update').argument('[dir]', 'theme project folder', '.')
   .description('update Sneferu in this project to the newest version')
   .option('--to <version>', 'upgrade to this exact version')
