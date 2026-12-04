@@ -68,6 +68,19 @@ describe('validateTemplate', () => {
       expect(e.message).toContain('{% if %}');
       expect(e.message).toMatch(/\{\{ .* \}\}/);
     });
+    it('points at the attribute with a line and a column', () => {
+      const src = '<div>\n  <a class="plan-btn {% if block.settings.featured %}is-featured{% endif %}" href="/">x</a>\n</div>';
+      const d = validateTemplate(parseTemplate(src, 'sections/plans.snf').nodes, { file: 'sections/plans.snf', registry, snippets: new Set(), kind: 'section' });
+      const e = d.find((x) => x.code === 'SN2020')!;
+      expect(e).toMatchObject({ file: 'sections/plans.snf', line: 2, col: 6 });
+    });
+    it.each([
+      '<a class="b {%- if x -%}on{%- endif -%}" href="/">x</a>',
+      '<a class="b {%if x%}on{%endif%}" href="/">x</a>',
+      '<a class="b {% unless x %}on{% endunless %}" href="/">x</a>',
+    ])('refuses whitespace-control and unspaced forms: %s', (html) => {
+      expect(run(html)).toContain('SN2020');
+    });
     it('does not mistake a lone %} for a directive', () => {
       expect(run('<div data-x="{50%}" title="a%}b"></div>')).toEqual([]);
     });
