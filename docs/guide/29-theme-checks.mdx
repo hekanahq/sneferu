@@ -1,0 +1,114 @@
+# 29. Theme checks
+
+`sneferu check` reads a theme the way a reviewer would and reports what is wrong with it: images with no description, headings out of order, text that is hard to read, touch targets that are too small, translations that are missing, blocks nobody uses and more. It does not render anything and it needs no network.
+
+The same checks run in three places, with the same results: the command line (`sneferu check`, also `snf check`), the VS Code extension (as you type, with quick fixes) and `sneferu validate --checks`.
+
+```bash
+sneferu check                  # the theme in this folder
+sneferu check my-theme --json  # machine readable
+sneferu check --sarif --output sneferu.sarif   # for GitHub code scanning
+sneferu check --list           # every check, its default level and what it finds
+```
+
+## Output
+
+By default each finding is one line, `file:line:col  level  Check  message`, followed by a count. The exit code is 1 when there is an error, 0 otherwise, and 2 when the command itself was wrong (a folder that is not a theme, an unknown check name).
+
+`--json` prints `{ theme, findings, counts, configProblems, failOn, ok }`. Every finding has `check`, `severity`, `message`, `file`, `line`, `col` and sometimes `data` (the tag, key or ratio the message talks about). `--sarif` prints SARIF 2.1.0; upload it with `github/codeql-action/upload-sarif` to see the findings on the pull request. `--output <file>` writes the report to a file instead of printing it.
+
+Options: `--only A,B` runs just those checks, `--disable A,B` skips them, `--fail-on warning` also fails on warnings, `--fail-on never` always exits 0 (reporting only), `--config <file>` reads a config from somewhere else.
+
+## Levels
+
+A finding is an `error`, a `warning`, `info` or a `hint`. Most checks start as warnings, so a new theme passes `sneferu check`; raise the ones you care about to errors in the config (below), and use `--fail-on warning` in CI to hold the line. A Theme Store submission is held to a stricter bar: see [Publishing](07-publishing.mdx).
+
+## The config file
+
+Put `.sneferu-check.json` in the theme folder. Every key is optional.
+
+```json
+{
+  "checks": {
+    "ImgAltText": "error",
+    "HeadingOrder": "error",
+    "UnusedSection": "off"
+  },
+  "ignore": {
+    "AssetSize": ["assets/vendor/**"],
+    "*": ["sections/legacy-*.snf"]
+  },
+  "assetSizeWarnKb": 300,
+  "contrast": { "min": 4.5, "pairs": [["text", "background"], ["background", "accent"]] },
+  "failOn": "warning"
+}
+```
+
+| Key | What it does |
+| - | - |
+| `checks` | A check name to `error`, `warning`, `info`, `hint` or `off`. |
+| `ignore` | A check name (or `*` for all) to a list of file globs (`*`, `**`, `?`) the check skips. |
+| `assetSizeWarnKb` | The size budget for `AssetSize`, in KB. Default 500. |
+| `contrast` | `min` is the lowest ratio (default 4.5). `pairs` lists `[foreground, background]` colour token names. Without `pairs`, `text` on `background` is checked, plus any `x-text`, `x-foreground` or `on-x` colour on top of `x`. |
+| `failOn` | `error` (default), `warning` or `never`. The `--fail-on` option wins. |
+
+A mistake in the file (an unknown check, a bad level) is printed and the rest of the file still applies.
+
+## Switching a check off in a file
+
+Write a comment in the file. In a template it is an HTML comment; in CSS it is a comment.
+
+```html
+<!-- sneferu-check-disable-next-line ImgAltText -->
+<img src="{{ asset_url('divider.svg') }}">
+
+<!-- sneferu-check-disable HeadingOrder, ImgDimensions -->
+...
+<!-- sneferu-check-enable HeadingOrder, ImgDimensions -->
+```
+
+`disable-next-line` covers the next line, `disable` covers everything until a matching `enable` (or the end of the file), and a comment with no names means every check. In CSS write `/* sneferu-check-disable TouchTarget */`. JSON files take no comments: use `ignore` in the config for them.
+
+## The checks
+
+| Check | Level | What it finds | What to do |
+| - | - | - | - |
+| `UnusedSetting` | warning | A setting declared in a schema (or theme.json) that no template reads. | Read it (section.settings.x, block.settings.x or settings.x) or delete the declaration. |
+| `UndefinedSetting` | warning | A template reads section.settings.x or block.settings.x that its schema does not declare. | Declare the setting in <hk-schema> or fix the name; today it is always empty. |
+| `TranslationKeyExists` | warning | t('key') or 'key' | t names a key the default locale does not have. | Add the key to locales/<default>.json or fix the spelling. |
+| `MatchingTranslations` | warning | A key is in one locale file and missing from another (ar and en). | Add the key to the other locale file. |
+| `MissingLocaleFile` | warning | theme.json lists a locale with no locales/<code>.json. | Create the locale file or remove the code from theme.json. |
+| `UntranslatedKey` | info | A key exists in a non-default locale but its text is empty, or is the default-language text copied over. | Translate the value. In ar.json a value with only Latin letters is reported. |
+| `ImgAltText` | warning | <hk-image> or <img> without an alt attribute (alt="" marks a decorative image). | Describe the image in alt, or write alt="" when it is decoration. |
+| `ImgDimensions` | warning | <img> without width and height, or <hk-image> with neither width and height nor aspect-ratio. | Give the image its size or a ratio so the page does not jump while it loads. |
+| `HeadingOrder` | warning | A heading that skips a level inside one file (an h1 followed by an h3). | Use the next level down, and style it with size instead of skipping a level. |
+| `ColorContrast` | warning | A pair of colour tokens (text on background and the pairs you list) is below the WCAG contrast ratio. | Darken the foreground or lighten the background until the ratio reaches 4.5. |
+| `TouchTarget` | warning | A button, link or input rule in CSS sets a height or width under 44 px. | Use at least 44 px (min-height: 44px), or pad the element up to that size. |
+| `SchemaLabelEnglish` | warning | A schema name or label with no English text (Arabic only, or { ar } without en). | Write { "en": "…", "ar": "…" }. |
+| `SettingWithoutDefault` | warning | A setting of a type that needs a value (text, number, select, colour and so on) with no default. | Add a "default" so a new section looks right before the merchant edits it. |
+| `PresetMissing` | info | A section that takes blocks and can be added from the editor, but has no presets. | Add "presets" to the schema so the editor can offer it with starting blocks. |
+| `MissingTemplate` | warning | The theme has no template for one of the seven page types. | Add templates/<type>.snf (index, product, collection, search, cart, page, 404). |
+| `MissingGroup` | warning | The theme has no groups/header.json or groups/footer.json (groups/announcement.json is optional). | Add the group file with the sections that sit in it. |
+| `UnusedBlock` | warning | A block file that no section lists in blocks.allowed. | Allow it in a section schema or delete the file. |
+| `UnusedSection` | hint | A section file that no template and no group places by default. | Place it in a template or group, or delete it. A section only the editor adds is fine: disable this check. |
+| `OrphanedSnippet` | hint | A snippet no template renders. | Render it with {% render 'name' %} or delete the file. |
+| `MissingAsset` | warning | asset_url('file') names a file that is not in assets/. | Add the file to assets/ or fix the name. |
+| `AssetSize` | warning | An asset over the size budget (default 500 KB; the compiler rejects 2 MB). | Compress it or serve a smaller file. Set assetSizeWarnKb in .sneferu-check.json to change the budget. |
+| `RemoteImageInCss` | warning | CSS that loads an image or other file from another site with url(https://…). | Put the file in assets/ and use asset_url, so the page makes no third-party request. |
+| `LoopWithoutLimit` | info | A {% for %} loop with no limit. | Add limit: N so a large catalogue cannot make the page huge. |
+| `DeprecatedTag` | warning | An obsolete HTML element (center, font, marquee and so on) or a Sneferu tag marked deprecated. | Use the replacement the message names. |
+
+### Notes on a few checks
+
+- **HeadingOrder** reads each file on its own, in the order the headings appear, for `<h1>` to `<h6>` and `<hk-heading level="h2">`. A heading whose level comes from a setting is skipped. The first heading of a file may start at any level, because sections are put together into pages by the merchant.
+- **ColorContrast** uses the WCAG 2 ratio on the hex colours in `tokens.colors`. 4.5 is the AA level for body text. It checks tokens, not every place a colour is used.
+- **TouchTarget** looks at CSS rules whose last selector part is a button, link, input, select, summary or a class with `btn` or `button` in it, and reports a `height`, `min-height`, `width` or `min-width` in px under 44. Icons inside a button (`.btn svg`) are not counted.
+- **MissingTemplate** and **MissingGroup** use the seven page types and the `header` and `footer` groups; `announcement` is only an info. See [Page types](16-page-types.mdx) and [Section groups](18-section-groups.mdx).
+- **UnusedSection** is a hint because a section the editor adds on its own is allowed to have no default place. Switch it off if that is your design.
+- **DeprecatedTag** reports obsolete HTML elements (`<center>`, `<font>`, `<marquee>` and others). It also reports any Sneferu tag that is retired in a later version, with the tag to use instead.
+- **ImgDimensions** is a warning for `<img>` and an info for `<hk-image>`, which is usually given a ratio in CSS or sized by its parent.
+- **LoopWithoutLimit** looks only at loops over products, collections, categories and search results, and not at loops in a file that paginates.
+
+## In the editor
+
+The extension runs the same checks as you type and honours `.sneferu-check.json` and the comments above. The settings `sneferu.checks.enable`, `sneferu.checks.disabled` and `sneferu.checks.assetSizeWarnKb` still work; the config file wins when both set the same thing.

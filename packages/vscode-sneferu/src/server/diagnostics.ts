@@ -1,8 +1,8 @@
 import { compileTheme, type ThemeFile } from '@hekana/sneferu-compiler';
 import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { parseTree } from 'jsonc-parser';
-import { runChecks, type CheckOptions, type Finding } from './checks';
-import { indexTheme, type Overlay, type ThemeIndex } from './theme';
+import { loadConfig, runChecks, type CheckOptions, type Finding } from '@hekana/sneferu-check';
+import { indexTheme, type Overlay, type ThemeIndex } from '@hekana/sneferu-check';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -71,7 +71,8 @@ export function checkTheme(root: string, overlay: Overlay, opts: CheckOptions & 
     problems.push({ rel, code: d.code, source: 'sneferu', severity: d.severity, message: d.message, start, end });
   }
   if (opts.checks !== false) {
-    for (const f of runChecks(theme, opts) as Finding[]) {
+    const cfg = loadConfig(root).config;
+    for (const f of runChecks(theme, { ...opts, ...cfg, disabled: opts.disabled }) as Finding[]) {
       const [start, end] = locate(theme, f.rel, f);
       problems.push({ rel: f.rel, code: f.check, source: 'sneferu-check', severity: f.severity, message: f.message, start, end, ...(f.data ? { data: f.data } : {}) });
     }

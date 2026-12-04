@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const pkg = join(here, '..');
 const src = (p) => join(pkg, '..', p, 'src', 'index.ts');
 const alias = {
-  '@hekana/sneferu-core': src('core'), '@hekana/sneferu-compiler': src('compiler'),
+  '@hekana/sneferu-core': src('core'),
+  '@hekana/sneferu-check': src('check'), '@hekana/sneferu-compiler': src('compiler'),
   '@hekana/sneferu-runtime': src('runtime'), '@hekana/sneferu-components': src('components'),
   '@hekana/prettier-plugin-sneferu': src('prettier-plugin-sneferu'),
 };

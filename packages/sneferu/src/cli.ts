@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 import { formatTemplateList, runInit } from './commands/init';
 import { runValidate } from './commands/validate';
+import { runCheck } from './commands/check';
 import { runBuild } from './commands/build';
 import { runDev } from './commands/dev';
 import { runPreview } from './commands/preview';
@@ -32,7 +33,21 @@ program.command('init').argument('[dir]', 'folder to create', 'my-theme').option
     } catch (e) { console.error(`✖ ${(e as Error).message}`); process.exitCode = 2; }
   });
 program.command('validate').argument('[dir]', 'theme folder', '.')
-  .action((dir: string) => { const r = runValidate(dir); console.log(r.output); process.exitCode = r.ok ? 0 : 1; });
+  .option('--checks', 'also run the theme checks (see sneferu check); their errors fail the command')
+  .action((dir: string, o: { checks?: boolean }) => { const r = runValidate(dir, { checks: o.checks === true }); console.log(r.output); process.exitCode = r.ok ? 0 : 1; });
+program.command('check').argument('[dir]', 'theme folder', '.')
+  .description('theme checks: accessibility, structure, translations and performance (config: .sneferu-check.json)')
+  .option('--json', 'print the report as JSON')
+  .option('--sarif', 'print the report as SARIF 2.1.0 (GitHub code scanning)')
+  .option('--output <file>', 'write the report to a file')
+  .option('--config <file>', 'config file (default: .sneferu-check.json in the theme folder)')
+  .option('--fail-on <level>', 'exit 1 at this level: error (default), warning or never')
+  .option('--only <checks>', 'run only these checks (comma separated)')
+  .option('--disable <checks>', 'skip these checks (comma separated)')
+  .option('--list', 'list the checks and exit')
+  .action((dir: string, o: { json?: boolean; sarif?: boolean; output?: string; config?: string; failOn?: string; only?: string; disable?: string; list?: boolean }) => {
+    const r = runCheck(dir, o); if (r.output) console.log(r.output); process.exitCode = r.exitCode;
+  });
 program.command('build').argument('[dir]', 'theme folder', '.').option('--out <dir>', 'output folder', 'dist')
   .action((dir: string, o: { out: string }) => { const r = runBuild(dir, o.out); console.log(r.output); process.exitCode = r.ok ? 0 : 1; });
 program.command('format').argument('[dir]', 'theme folder', '.').option('--check', 'only check; exit 1 if a file is not formatted (for CI)')

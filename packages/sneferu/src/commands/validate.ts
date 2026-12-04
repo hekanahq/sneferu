@@ -3,8 +3,20 @@ import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { loadTheme } from '../load';
 import { compileWithScripts } from '../bundle-scripts';
 import { loadFixtures } from '../fixtures';
+import { checkTheme, formatText } from '@hekana/sneferu-check';
 
-export function runValidate(dir: string): { ok: boolean; output: string } {
+export function runValidate(dir: string, opts: { checks?: boolean } = {}): { ok: boolean; output: string } {
+  const base = validateTheme(dir);
+  if (!opts.checks) return base;
+  try {
+    const report = checkTheme(dir);
+    return { ok: base.ok && report.counts.error === 0, output: `${base.output}\n${formatText(report)}` };
+  } catch (e) {
+    return { ok: false, output: `${base.output}\nerror ${(e as Error).message}` };
+  }
+}
+
+function validateTheme(dir: string): { ok: boolean; output: string } {
   let files;
   try { files = loadTheme(dir); } catch (e) { return { ok: false, output: `error ${(e as Error).message}` }; }
   const { artifact, all: diagnostics } = compileWithScripts(files, createDefaultRegistry());

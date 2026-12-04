@@ -2,7 +2,7 @@ import { CompletionItemKind, InsertTextFormat, MarkupKind, type CompletionItem }
 import { ALLOWED_ELEMENTS } from '@hekana/sneferu-core';
 import { contextAt, exprContext } from './context';
 import { membersOf, topLevel, typeOf, type Env } from './model';
-import { kindOf } from './theme';
+import { kindOf } from '@hekana/sneferu-check';
 import { tagUrl, type LangData, type PropDoc, type TagDoc } from './types';
 import { fieldDoc, propDoc, tagDoc } from './docs';
 

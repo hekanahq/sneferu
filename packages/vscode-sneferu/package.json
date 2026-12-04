@@ -214,6 +214,7 @@
   "devDependencies": {
     "@hekana/prettier-plugin-sneferu": "workspace:^",
     "@hekana/sneferu": "workspace:^",
+    "@hekana/sneferu-check": "workspace:^",
     "@hekana/sneferu-compiler": "workspace:^",
     "@hekana/sneferu-components": "workspace:^",
     "@hekana/sneferu-core": "workspace:^",

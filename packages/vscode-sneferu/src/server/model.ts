@@ -1,5 +1,5 @@
 import { loopVars, splitPath } from './context';
-import { kindOf, schemaOf, settingsOf, type SchemaField, type ThemeIndex } from './theme';
+import { kindOf, schemaOf, settingsOf, type SchemaField, type ThemeIndex } from '@hekana/sneferu-check';
 import type { LangData } from './types';
 
 /** A coarse type for property completion: enough to know what follows a dot. */
