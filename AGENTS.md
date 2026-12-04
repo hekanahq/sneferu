@@ -71,8 +71,8 @@ The compiler enforces most of these, and `validate` names the one you broke.
    tags of the [tag reference](https://hekana.dev/reference/tags), with only
    the props listed there (machine-readable:
    [docs/reference/tags.json](docs/reference/tags.json)). No `<script>`,
-   `<style>`, `<link>`, `<iframe>`, `<form>`, no `on*` attributes, no `{{ }}`
-   inside `style="…"`, no `style` on `hk-*` tags.
+   `<style>`, `<link>`, `<iframe>` (use `hk-video` and `hk-map`), `<form>`, no
+   `on*` attributes, no `{{ }}` inside `style="…"`, no `style` on `hk-*` tags.
 2. **No JavaScript, no form controls.** Behaviour comes from tags:
    `hk-search-form`, `hk-newsletter-form` and `hk-contact-form` (the only forms), `hk-variant-picker`, `hk-combined-listing`, `hk-add-to-cart`,
    `hk-cart-count`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`,
