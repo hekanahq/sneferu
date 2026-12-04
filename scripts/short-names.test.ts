@@ -27,8 +27,10 @@ describe('short names `sneferu` and `create-sneferu` wrap @hekana/sneferu at the
     expect(Object.keys(main.bin).sort()).toEqual(['sneferu', 'snf']);
   });
 
-  it('the CLI version string matches the package version', () => {
-    expect(readFileSync(file('packages/sneferu/src/cli.ts'), 'utf8')).toContain(`.version('${main.version}')`);
+  it('the CLI reports the package version, read from package.json rather than typed in', () => {
+    const src = readFileSync(file('packages/sneferu/src/cli.ts'), 'utf8');
+    expect(src).toContain('.version(VERSION)');
+    expect(src).not.toMatch(/\.version\('\d/);
   });
 
   it('the sync script agrees', () => {

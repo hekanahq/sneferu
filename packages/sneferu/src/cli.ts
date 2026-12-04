@@ -8,8 +8,18 @@ import { runLogin } from './commands/login';
 import { runLogout } from './commands/logout';
 import { runWhoami } from './commands/whoami';
 import { runFormat } from './commands/format';
+import { runUpgrade } from './commands/upgrade';
+import { cliName } from './update/cli-name';
+import { startUpdateCheck } from './update/notifier';
+import { updateHelpText } from './update/help';
+import { cliVersion } from './update/version';
 
-const program = new Command().name('sneferu').description('Build Hekana themes with Sneferu').version('0.12.0');
+const NAME = cliName();
+const VERSION = cliVersion();
+const finishUpdateCheck = startUpdateCheck({ currentVersion: VERSION });
+const program = new Command().name(NAME).description('Build Hekana themes with Sneferu').version(VERSION)
+  .option('--no-update-check', 'do not check for a newer Sneferu version')
+  .addHelpText('after', updateHelpText(NAME));
 program.command('init').argument('[dir]', 'folder to create', 'my-theme').option('--force', 'write into a non-empty folder')
   .option('--template <name>', 'what to scaffold: starter (default), arcade, console, esports, creator, license, bento', 'starter')
   .option('--list', 'list the templates and exit')
@@ -56,8 +66,23 @@ program.command('logout').description('revoke the saved developer key and delete
 program.command('whoami').description('show the account, key and dev store the CLI uses')
   .action(async () => { const r = await runWhoami(); (r.ok ? console.log : console.error)(r.output); process.exitCode = r.ok ? 0 : 1; });
 
+program.command('upgrade').alias('update').argument('[dir]', 'theme project folder', '.')
+  .description('update Sneferu in this project to the newest version')
+  .option('--to <version>', 'upgrade to this exact version')
+  .option('--tag <tag>', 'use this npm dist-tag instead of latest (for example next)')
+  .option('--dry-run', 'show what would change, change nothing')
+  .option('--yes', 'do not ask for confirmation')
+  .option('--json', 'print the result as JSON')
+  .action(async (dir: string, o: { to?: string; tag?: string; dryRun?: boolean; yes?: boolean; json?: boolean }) => {
+    const r = await runUpgrade({ dir, ...o }, { cliName: NAME });
+    if (o.json) console.log(r.output);
+    process.exitCode = r.exitCode;
+  });
+
 try {
   await program.parseAsync(process.argv);
+  const notice = await finishUpdateCheck();
+  if (notice) console.error(notice);
 } catch (e) {
   console.error(`✖ ${(e as Error)?.message ?? String(e)}`);
   process.exitCode = 2;
