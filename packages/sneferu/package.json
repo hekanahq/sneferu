@@ -17,16 +17,17 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@hekana/sneferu-compiler": "workspace:^",
-    "@hekana/sneferu-runtime": "workspace:^",
-    "@hekana/sneferu-components": "workspace:^",
-    "@hekana/sneferu-core": "workspace:^",
     "@hekana/prettier-plugin-sneferu": "workspace:^",
-    "prettier": "^3.6.2",
-    "commander": "^12.1.0",
-    "chokidar": "^4.0.1",
+    "@hekana/sneferu-compiler": "workspace:^",
+    "@hekana/sneferu-components": "workspace:^",
+    "@hekana/sneferu-controllers": "workspace:^",
+    "@hekana/sneferu-core": "workspace:^",
+    "@hekana/sneferu-runtime": "workspace:^",
     "@hekana/sneferu-templates-default": "workspace:^",
-    "@hekana/sneferu-controllers": "workspace:^"
+    "chokidar": "^4.0.1",
+    "commander": "^12.1.0",
+    "prettier": "^3.6.2",
+    "yaml": "^2"
   },
   "devDependencies": {
     "@types/node": "^22.9.0"

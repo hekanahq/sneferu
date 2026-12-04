@@ -51,6 +51,8 @@ const handleOf = (raw: string): string | undefined => {
 export function resolveDevRoute(opts: {
   path: string; query: URLSearchParams; locale: Locale; defaultLocale: Locale;
   products: Record<string, unknown>; collections: Record<string, { title?: string; products: unknown[] }>;
+  /** pages from theme fixtures; they win over the built-in sample pages */
+  pages?: Record<string, ThemeContentPage>;
 }): DevRoute {
   const { path, query, locale } = opts;
   const here = (p: string) => devUrl(p, locale, opts.defaultLocale);
@@ -102,7 +104,7 @@ export function resolveDevRoute(opts: {
   m = /^\/pages\/([^/]+)\/?$/.exec(path);
   if (m) {
     const h = handleOf(m[1]!);
-    const page = h !== undefined && Object.hasOwn(PAGES, h) ? PAGES[h]![locale] : undefined;
+    const page = h !== undefined && opts.pages && Object.hasOwn(opts.pages, h) ? opts.pages[h] : h !== undefined && Object.hasOwn(PAGES, h) ? PAGES[h]![locale] : undefined;
     return page ? { template: alt('page'), status: 200, scope: { page: { ...page, url: here(`/pages/${page.handle}`) } }, path } : missing();
   }
   return missing();

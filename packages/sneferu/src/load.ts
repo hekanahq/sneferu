@@ -8,7 +8,7 @@ const TOOLING = new Set(['package.json', 'package-lock.json', 'pnpm-lock.yaml', 
 /** Project files at the top of a theme folder: notes, licence, changelog, AI agent instructions. Never part of the theme, never pushed. */
 const PROJECT_FILE = /^(readme|license|licence|changelog|agents|claude)(\.(md|txt))?$/i;
 /** A top-level docs/ folder (tutorial text and screenshots) is never part of the theme either. */
-const PROJECT_DIR = new Set(['docs']);
+const PROJECT_DIR = new Set(['docs', 'fixtures']);
 /** Reads a theme folder. `exclude` lists folders (e.g. the resolved --out) that are never read. */
 export function loadTheme(dir: string, opts: { exclude?: string[] } = {}): ThemeFile[] {
   const out: ThemeFile[] = [];

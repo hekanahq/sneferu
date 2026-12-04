@@ -166,6 +166,7 @@ export interface SampleData {
   products?: Record<string, unknown>;
   /** Menus by handle, `{ title, items: [{ title, url, children? }] }`; they replace the sample `main` / `footer`. */
   menus?: Record<string, { handle: string; title: string; items: { title: string; url: string }[] }>;
+  pages?: Record<string, { handle: string; title: string; body_html: string; url: string }>;
 }
 
 const obj = (v: unknown): Record<string, unknown> | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined);
@@ -221,13 +222,17 @@ export function completeProduct(handle: string, raw: unknown): Record<string, un
   return p;
 }
 
-export function withSampleData(ctx: RenderContext, data: SampleData): RenderContext {
+export type SampleKind = 'products' | 'collections' | 'menus';
+
+/** `replace` lists kinds whose built-in sample catalogue is dropped in favour of `data` (theme fixtures). */
+export function withSampleData(ctx: RenderContext, data: SampleData, replace: ReadonlySet<SampleKind> = new Set()): RenderContext {
   const products = Object.fromEntries(Object.entries(data.products ?? {}).map(([h, p]) => [h, completeProduct(h, p)]));
   return {
     ...ctx,
     store: { ...ctx.store, ...(data.store ?? {}) },
-    collections: { ...ctx.collections, ...(data.collections ?? {}) },
-    products: { ...ctx.products, ...products },
-    menus: { ...(ctx.menus ?? {}), ...(data.menus ?? {}) },
+    collections: { ...(replace.has('collections') ? {} : ctx.collections), ...(data.collections ?? {}) },
+    ...(replace.has('collections') ? { categories: Object.entries(data.collections ?? {}).map(([h, c]) => ({ handle: h, title: c.title ?? h, url: ctx.url?.(`/category/${h}`) ?? `/category/${h}`, image: (c.products[0] as { image?: { url: string } | null } | undefined)?.image ?? null, count: c.products.length, parent: null, children: [] })) } : {}),
+    products: { ...(replace.has('products') ? {} : ctx.products), ...products },
+    menus: { ...(replace.has('menus') ? {} : ctx.menus ?? {}), ...(data.menus ?? {}) },
   };
 }

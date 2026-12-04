@@ -9,6 +9,7 @@ import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { loadTheme } from '../load';
 import { DEV_IMAGE_ROUTE, DEV_IMAGE_TYPES, localizeDevImages, resolveDevImage } from '../dev-images';
 import { pickSampleData, sampleContext, withSampleData } from '../sample-data';
+import { fixtureSampleData, loadFixtures, mergeSample } from '../fixtures';
 import { appBlockPlaceholder, checkoutEmbedPlaceholder, devPage } from '../dev-page';
 import { controllersBundle, devHostScript } from '../dev-controllers';
 import { RELATED_COLLECTION, plainNotFound, relatedProducts, resolveDevRoute, splitLocale } from '../dev-routes';
@@ -56,7 +57,9 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   const clients = new Set<ServerResponse>();
   const warned = new Set<string>();
   const warnOnce = (m: string) => { if (!warned.has(m)) { warned.add(m); console.warn(`Sneferu dev: ${m}`); } };
+  let fx = loadFixtures(root);
   const compile = () => {
+    fx = loadFixtures(root);
     try {
       const r = compileTheme(loadTheme(root), registry);
       artifact = r.artifact;
@@ -105,8 +108,13 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
       // an unprefixed link follows the language of the page you came from (cookie), else the theme's default
       const locale = pickLocale(explicit ?? cookie ?? null, artifact.manifest);
       const sample = readSampleData(dataPath);
+      if (fx.issues.length) { res.writeHead(500, { 'content-type': 'text/html; charset=utf-8' }).end(errorPage(fx.issues.map((i) => i.text).join('\n'))); return; }
       if (sample.error) { res.writeHead(500, { 'content-type': 'text/html; charset=utf-8' }).end(errorPage(`sample data: ${sample.error}`)); return; }
-      let ctx = withSampleData(sampleContext(locale, artifact.locales, artifact.manifest.defaultLocale, { responsive: true, devLinks: true }), pickSampleData(dataPath ? localizeDevImages(sample.raw, { root, dataDir: dirname(dataPath) }, warnOnce) : sample.raw, locale));
+      const override = pickSampleData(dataPath ? localizeDevImages(sample.raw, { root, dataDir: dirname(dataPath) }, warnOnce) : sample.raw, locale);
+      const fromFixtures = fx.fixtures ? localizeDevImages(fixtureSampleData(fx.fixtures, locale, artifact.manifest.defaultLocale), { root, dataDir: fx.dir ?? root }, warnOnce) as ReturnType<typeof fixtureSampleData> : {};
+      const merged = mergeSample(fromFixtures, override);
+      const replace = new Set((['products', 'collections', 'menus'] as const).filter((k) => fromFixtures[k] !== undefined));
+      let ctx = withSampleData(sampleContext(locale, artifact.locales, artifact.manifest.defaultLocale, { responsive: true, devLinks: true }), merged, replace);
       let template = 'index';
       let status = 200;
       let scope: Record<string, unknown> = {};
@@ -114,7 +122,7 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
       if (url.pathname.startsWith('/__template/')) {
         try { template = decodeURIComponent(url.pathname.slice('/__template/'.length)); } catch { template = ''; }
       } else {
-        const route = resolveDevRoute({ path: split.path, query: url.searchParams, locale, defaultLocale: artifact.manifest.defaultLocale, products: ctx.products, collections: ctx.collections });
+        const route = resolveDevRoute({ path: split.path, query: url.searchParams, locale, defaultLocale: artifact.manifest.defaultLocale, products: ctx.products, collections: ctx.collections, ...(merged.pages ? { pages: merged.pages } : {}) });
         if (plainNotFound(route, artifact.templates)) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('404 Not found'); return; }
         ({ template, status, scope, path } = route);
         // like the host: on a product page `collection('related')` is the product's category minus itself
