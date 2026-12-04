@@ -139,7 +139,7 @@ describe.skipIf(!browser || !playwright)('inspector in a browser', () => {
       const frame = page.frames().find((f: { url(): string }) => f.url().includes('/?locale=en'));
       expect(await frame.evaluate('document.documentElement.dir')).toBe('ltr');
       await page.click('[data-loc="ar"]');
-      await page.waitForFunction(() => document.querySelector('iframe')!.contentDocument!.documentElement.dir === 'rtl');
+      await page.waitForFunction("document.querySelector('iframe').contentDocument.documentElement.dir === 'rtl'");
       await page.waitForSelector('.bx i');
       await page.locator('#stage .ov').first().click({ position: { x: 300, y: 120 } });
       await page.waitForSelector('#panel h3');
