@@ -29,6 +29,16 @@ export type CartText =
   | 'add_failed'
   | 'close';
 
+/** What hk-contact-form sends; the same fields and limits as Hekana's store contact endpoint. */
+export interface ContactMessage {
+  name: string;
+  email: string;
+  phone?: string;
+  orderNumber?: string;
+  subject: string;
+  message: string;
+}
+
 export interface CartHost {
   locale: 'ar' | 'en';
   currency: string;
@@ -41,6 +51,8 @@ export interface CartHost {
   checkoutUrl: string;
   /** Adds an email to the store's newsletter list. Optional: a host without it makes the signup form report a failure. */
   subscribeEmail?(email: string): Promise<{ ok: boolean; message?: string }>;
+  /** Sends a shopper's message to the store (Hekana: POST /storefront/:storeSlug/support/messages). Optional: without it the contact form shows its failure text. */
+  sendContactMessage?(message: ContactMessage): Promise<{ ok: boolean; message?: string }>;
   t(key: CartText): string;
 }
 
