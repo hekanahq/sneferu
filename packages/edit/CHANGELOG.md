@@ -1,0 +1,37 @@
+# @hekana/sneferu-edit
+
+## 0.12.0
+
+### Minor Changes
+
+- 596287e: Add `@hekana/sneferu-edit` — a source-preserving mutation API (`mutate(source, ops)`) that
+  turns structured edits (set-text, set-attr, set-schema, insert-node, remove-node) into
+  surgical splices on the original `.snf` source, keeping comments, formatting, expressions,
+  loops and conditionals byte-intact. This is the primitive behind visual-to-source editing in
+  Hekana Studio. Also export the `Node`/`Root`/`Attr` CST types from the prettier plugin so the
+  editor can address nodes.
+- 7e10412: Add the reverse direction to `@hekana/sneferu-edit`: `toTree(source)` (an addressable node
+  tree with source ranges for the visual hierarchy), `locate(source, path)` (a visual selection
+  → its source span), and `pathAt(source, offset)` (a code-editor cursor → the node to select).
+  Together with `mutate`, this closes the code↔visual round-trip: `locate ∘ pathAt` is identity
+  on node starts, so a selection made in either editor is directly applicable in the other.
+
+### Patch Changes
+
+- 8b7206b: Move the format-preserving CST parser into `@hekana/sneferu-compiler` (exports `parse`,
+  `keywordOf`, `SneferuSyntaxError`, `Node`, `Root`, `Attr`). Parsing belongs with the compiler,
+  and it lets `@hekana/sneferu-edit` depend only on the compiler — no prettier-plugin dependency
+  (important for consumers that vendor the engine without the formatter/prettier). The prettier
+  plugin re-exports the parser from the compiler, so its API and behaviour are unchanged.
+- Updated dependencies [acde716]
+- Updated dependencies [8b7206b]
+- Updated dependencies [b9ea98b]
+- Updated dependencies [af4dd7d]
+- Updated dependencies [aec6ac1]
+- Updated dependencies [b9985aa]
+- Updated dependencies [880c778]
+- Updated dependencies
+- Updated dependencies [b4cc75c]
+- Updated dependencies [b28b7a1]
+  - @hekana/sneferu-core@0.12.0
+  - @hekana/sneferu-compiler@0.12.0
