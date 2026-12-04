@@ -16,9 +16,11 @@ import { hkAnnouncement } from './announcement';
 import { hkNewsletterForm } from './newsletter';
 import { hkContactForm } from './contact';
 import { hkVideo, hkMap } from './media';
+import { hkCountdown } from './countdown';
+import { hkCarousel } from './carousel';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkGrid, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkCountdown, hkCarousel, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();
@@ -43,6 +45,8 @@ export { sanitizeScopedCss, CSS_Z_MAX, type ScopedCssOptions } from './sanitize-
 export { hkCustomHtml, CUSTOM_HTML_MAX, CUSTOM_CSS_MAX } from './custom-html';
 export { hkAnnouncement, ANNOUNCEMENT_SLOTS } from './announcement';
 export { hkVideo, hkMap, MEDIA_STRINGS, ASPECTS, coordinate, osmUrls } from './media';
+export { hkCountdown, countdownEnd, COUNTDOWN_STRINGS } from './countdown';
+export { hkCarousel, CAROUSEL_STRINGS, CAROUSEL_CSS } from './carousel';
 export { hkIcon, iconSvg, iconSize, iconStroke, isIconName, isMediaIcon, mediaIconHtml, FLIP_CSS, MEDIA_ICON_CSS } from './icon';
 export { ICONS, ICON_NAMES, FLIP_ICONS } from './icons';
 export { hkSearchForm, VISUALLY_HIDDEN_CSS } from './search';
