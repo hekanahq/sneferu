@@ -1,0 +1,109 @@
+# 24. Theme fixtures
+
+A fixture is sample store data that ships with your theme: products, collections, menus, pages, the store name and logo, in Arabic and English. `sneferu dev` renders your theme with it, so every page has something real to show before you have a store.
+
+New themes get a ready-made set. `sneferu init` writes it to `fixtures/`: 12 products (several with variants, one sold out), 3 collections (`featured`, `new`, `sale`), a `main` and a `footer` menu, and the `about`, `contact` and `faq` pages. Images are small SVG files in `fixtures/images/`, so nothing is fetched from the internet.
+
+The `fixtures/` folder is for development only. It is never part of the built or pushed theme.
+
+## Files
+
+```
+fixtures/
+  store.json
+  products.json
+  collections.json
+  menus.json
+  pages.json
+  images/
+```
+
+Each file is JSON or YAML (`.json`, `.yaml`, `.yml`). Every kind is optional.
+
+Each file holds one block per locale, or one block shared by both:
+
+```json
+{
+  "ar": { "mug": { "title": "كوب سيراميك", "price": 18900 } },
+  "en": { "mug": { "title": "Ceramic mug", "price": 18900 } }
+}
+```
+
+You can also split by locale with `products.ar.json` and `products.en.json`. A locale file wins over the shared file.
+
+When a kind is present, it replaces the built-in sample catalogue for that kind. Leave a kind out and the built-in sample data is used for it.
+
+## Schema
+
+Prices are whole numbers in piastres (minor units): `12900` is 129.00 EGP. Handles are letters, digits, `-` and `_`. Images are a path (relative to `fixtures/`, or to the theme root) or `{ "url": "...", "alt": "..." }`. URLs start with `/` or `https://`.
+
+### store
+
+| Field | Type | Notes |
+| - | - | - |
+| `name` | text, required | Shown as `store.name`. |
+| `logo` | image | Shown as `store.logo`. |
+| `tagline`, `email`, `phone` | text | |
+
+### products (keyed by handle)
+
+| Field | Type | Notes |
+| - | - | - |
+| `title` | text, required | |
+| `price` | piastres | Required unless there are `variants`. |
+| `compare_at` | piastres or `null` | The struck-through price. |
+| `image`, `images` | image, list of images | `image` defaults to the first of `images`. |
+| `description`, `excerpt` | text | `description` is HTML. |
+| `tags` | list of text | |
+| `category` | collection handle | Sets `product.category`. |
+| `kind` | `physical` or `digital` | Default `physical`. |
+| `available` | true or false | `false` marks every variant sold out. |
+| `options` | `[{ "name", "values": [...] }]` | |
+| `variants` | list | See below. |
+
+A variant has `title` and `price` (required), `compare_at`, `available`, `options` (one value per product option, in order), `image` and `sku`.
+
+### collections (keyed by handle)
+
+| Field | Type | Notes |
+| - | - | - |
+| `title` | text, required | |
+| `description`, `image` | text, image | |
+| `products` | list of product handles, required | Order is display order. Every handle must exist in `products`. |
+
+### menus (keyed by handle)
+
+`{ "title": "...", "items": [ { "title": "...", "url": "/products", "children": [ ... ] } ] }`. Items nest up to three levels. Use `main` for the header and `footer` for the footer. Root-relative URLs follow the page language in the dev server.
+
+### pages (keyed by handle)
+
+`{ "title": "...", "body_html": "<p>...</p>" }`. A page is served at `/pages/<handle>`.
+
+## Errors
+
+Fixtures are checked by `sneferu validate`, and by `sneferu dev` whenever a file changes (a broken fixture shows an error page naming the file). Each error names the file, the path inside it and a code:
+
+```
+fixtures/products.json en.products.mug.price error SN6004 must be a whole number of piastres (minor units, 12900 is 129.00), got "12"
+```
+
+| Code | Meaning |
+| - | - |
+| SN6001 | Wrong shape: an object or list was expected. |
+| SN6002 | A required field is missing or empty. |
+| SN6003 | Wrong type for a text or true/false field. |
+| SN6004 | A price is not a whole, non-negative number of piastres. |
+| SN6005 | An image is not a path or `{ "url" }`. |
+| SN6006 | A handle has characters that are not allowed. |
+| SN6007 | Unknown field or locale. |
+| SN6008 | `kind` is not `physical` or `digital`. |
+| SN6009 | A variant has a different number of `options` than the product declares. |
+| SN6010 | A menu URL does not start with `/`, `https://`, `#`, `mailto:` or `tel:`. |
+| SN6011 | A menu nests deeper than three levels. |
+| SN6012 | A collection lists a product that does not exist. |
+| SN6013 | A fixture file cannot be read or parsed. |
+| SN6014 | A file in `fixtures/` is not a fixture (kinds are store, products, collections, menus, pages). |
+
+## Overriding with data.json
+
+`.sneferu-dev/data.json` still works. It is applied on top of the fixtures, key by key: a product, collection or menu in `data.json` replaces the fixture with the same handle, and the store fields are merged. Use it for private experiments you do not want in the theme folder.

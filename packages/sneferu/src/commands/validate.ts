@@ -2,14 +2,17 @@ import { formatDiagnostic } from '@hekana/sneferu-core';
 import { compileTheme } from '@hekana/sneferu-compiler';
 import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { loadTheme } from '../load';
+import { loadFixtures } from '../fixtures';
 
 export function runValidate(dir: string): { ok: boolean; output: string } {
   let files;
   try { files = loadTheme(dir); } catch (e) { return { ok: false, output: `error ${(e as Error).message}` }; }
   const { artifact, diagnostics } = compileTheme(files, createDefaultRegistry());
-  const errors = diagnostics.filter((d) => d.severity === 'error').length;
-  const warnings = diagnostics.length - errors;
-  const lines = diagnostics.map(formatDiagnostic);
-  lines.push(artifact ? `✔ theme ${artifact.manifest.id}@${artifact.manifest.version} is valid${warnings ? ` (${warnings} warning${warnings > 1 ? 's' : ''})` : ''}` : `✖ ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`);
-  return { ok: !!artifact, output: lines.join('\n') };
+  const fx = loadFixtures(dir);
+  const diagErrors = diagnostics.filter((d) => d.severity === 'error').length;
+  const errors = diagErrors + fx.issues.length;
+  const warnings = diagnostics.length - diagErrors;
+  const lines = [...diagnostics.map(formatDiagnostic), ...fx.issues.map((i) => i.text)];
+  lines.push(artifact && fx.issues.length === 0 ? `✔ theme ${artifact.manifest.id}@${artifact.manifest.version} is valid${warnings ? ` (${warnings} warning${warnings > 1 ? 's' : ''})` : ''}` : `✖ ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}`);
+  return { ok: !!artifact && fx.issues.length === 0, output: lines.join('\n') };
 }
