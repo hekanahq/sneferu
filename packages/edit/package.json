@@ -1,6 +1,6 @@
 {
   "name": "@hekana/sneferu-edit",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Source-preserving mutation API for Sneferu theme files — the primitive behind visual-to-source editing (Hekana Studio).",
   "type": "module",
   "sideEffects": false,
