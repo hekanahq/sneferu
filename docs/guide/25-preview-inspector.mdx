@@ -1,0 +1,48 @@
+# 25. The preview inspector
+
+`sneferu dev` also serves a visual inspector. Open it while the dev server runs:
+
+```
+npx sneferu dev            # then open http://127.0.0.1:4100/__inspector
+snf preview                # the same server, with the inspector address printed
+```
+
+![The inspector with the desktop and mobile views side by side](../images/inspector-overview.png)
+
+The inspector is a separate page. Your theme is shown in frames that load the normal dev pages, so nothing from the toolbar or the panel is ever part of the theme's output, and a file change reloads the frames as usual.
+
+## What it shows
+
+- **Desktop and mobile**, side by side or one at a time (the Desktop, Mobile and Both buttons). The frames are as wide as the real viewport, so your media queries and `hk-responsive` settings behave as on a phone and on a laptop. Widths are 1440 and 390, or `tokens.breakpoints.desktop` and `tokens.breakpoints.mobile` from `theme.json` when the theme declares them. Larger views are scaled down to fit.
+- **Arabic and English.** The language buttons flip `dir` and the locale and render the page again. Links you follow inside a frame keep both frames on the same page.
+- **Section boundaries.** The Sections button draws each section and block with its name and type.
+- **Details on hover and click.** Hover a section or block to see its settings, with the labels from your schema and the current values. Click to pin it. The panel also lists the CSS custom properties (design tokens) in effect on that element, with colour swatches.
+- **Sample data.** The page is rendered from your [fixtures](24-theme-fixtures.mdx); the panel says whether fixtures, the built-in samples or `.sneferu-dev/data.json` are in use, and lists any fixture errors.
+
+![A section selected: its settings and the tokens in effect](../images/inspector-section-selected.png)
+
+The address box takes any page path (`/products/cotton-tee`, `/pages/faq`, `/search?q=mug`). The inspector keeps the page, language and view in its own address, so you can bookmark a state.
+
+## Screenshots
+
+Screenshots use Playwright, which is optional: Sneferu does not depend on it. Install it in your theme folder when you want screenshots:
+
+```
+npm i -D playwright-core
+npx playwright-core install chromium
+```
+
+If a Chrome or Chromium is already installed, set `SNEFERU_BROWSER` to its path instead of downloading one. Without Playwright the inspector works, and the screenshot buttons and command print what to install.
+
+- **Save PNG** saves a full-page PNG of each visible view, in the current language.
+- **Save all four** writes desktop and mobile, Arabic and English, to `.sneferu-dev/screenshots/`: `desktop-ar.png`, `desktop-en.png`, `mobile-ar.png` and `mobile-en.png`.
+- From the command line, the same four files go to any folder, and the command exits when done:
+
+```
+snf preview --screenshots out/
+snf preview --screenshots out/ --path /products/cotton-tee
+```
+
+## Safety
+
+The inspector answers only on `localhost`. Its data and screenshot endpoints need a random per-run token that only the inspector page knows, so other web pages cannot call them.

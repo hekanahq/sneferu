@@ -10,6 +10,10 @@ import { loadTheme } from '../load';
 import { DEV_IMAGE_ROUTE, DEV_IMAGE_TYPES, localizeDevImages, resolveDevImage } from '../dev-images';
 import { pickSampleData, sampleContext, withSampleData } from '../sample-data';
 import { fixtureSampleData, loadFixtures, mergeSample } from '../fixtures';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { inspectorData, previewWidths } from '../inspector-data';
+import { inspectorPage } from '../inspector-page';
+import { captureShots, writeShots } from '../preview-shots';
 import { appBlockPlaceholder, checkoutEmbedPlaceholder, devPage } from '../dev-page';
 import { controllersBundle, devHostScript } from '../dev-controllers';
 import { RELATED_COLLECTION, plainNotFound, relatedProducts, resolveDevRoute, splitLocale } from '../dev-routes';
@@ -58,6 +62,8 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   const warned = new Set<string>();
   const warnOnce = (m: string) => { if (!warned.has(m)) { warned.add(m); console.warn(`Sneferu dev: ${m}`); } };
   let fx = loadFixtures(root);
+  const token = randomBytes(18).toString('hex');
+  let boundPort = port;
   const compile = () => {
     fx = loadFixtures(root);
     try {
@@ -69,6 +75,52 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   compile();
   const themeCss = () => (existsSync(join(root, 'assets')) ? readdirSync(join(root, 'assets')).filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(root, 'assets', f), 'utf8')).join('\n') : '');
   const errorPage = (msg: string) => `<!doctype html><meta charset="utf-8"><title>Sneferu: errors</title><pre style="padding:24px;font:14px/1.5 monospace;white-space:pre-wrap">${escapeText(msg)}</pre><script>new EventSource('/__events').onmessage=e=>{if(e.data==='reload')location.reload()}</script>`;
+
+  const sampleOverride = () => dataPath !== undefined;
+  const loopback = (req: { headers: { host?: string } }) => /^(127\.0\.0\.1|localhost|\[::1\]):\d+$/.test(req.headers.host ?? '');
+  const authed = (req: { headers: Record<string, string | string[] | undefined> }) => {
+    const got = Buffer.from(String(req.headers['x-sneferu-token'] ?? ''));
+    const want = Buffer.from(token);
+    return got.length === want.length && timingSafeEqual(got, want);
+  };
+  const json = (res: ServerResponse, status: number, body: unknown) => res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }).end(JSON.stringify(body));
+  const localeOf = (v: string | null, fallback: 'ar' | 'en'): 'ar' | 'en' => (v === 'ar' || v === 'en' ? v : fallback);
+  const safePath = (v: string | null): string => (v && /^\/(?!\/)[^\s\\<>"']*$/.test(v) && !v.startsWith('/__') ? v : '/');
+  const inspector = async (req: import('node:http').IncomingMessage, res: ServerResponse, url: URL, rawPath: string): Promise<void> => {
+    if (!artifact) { json(res, 500, { error: problems }); return; }
+    const def = artifact.manifest.defaultLocale;
+    if (!loopback(req)) { json(res, 403, { error: 'the inspector only answers on localhost' }); return; }
+    if (rawPath === '/__inspector' && req.method === 'GET') {
+      const widths = previewWidths(artifact.manifest).widths;
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+        .end(inspectorPage({ token, themeId: artifact.manifest.id, path: safePath(url.searchParams.get('path')), locale: localeOf(url.searchParams.get('locale'), def), locales: artifact.manifest.locales, widths }));
+      return;
+    }
+    if (!authed(req)) { json(res, 403, { error: 'missing or wrong inspector token' }); return; }
+    if (rawPath === '/__inspector/data' && req.method === 'GET') {
+      const t = url.searchParams.get('template') ?? 'index';
+      const locale = localeOf(url.searchParams.get('locale'), def);
+      json(res, 200, inspectorData(artifact, { template: /^[a-z0-9_.-]{1,60}$/i.test(t) ? t : 'index', locale, fixtures: fx, override: sampleOverride() }));
+      return;
+    }
+    if (req.method !== 'POST') { json(res, 405, { error: 'method not allowed' }); return; }
+    const base = `http://127.0.0.1:${boundPort}`;
+    const path = safePath(url.searchParams.get('path'));
+    if (rawPath === '/__inspector/screenshot') {
+      const width = Math.min(3000, Math.max(200, parseInt(url.searchParams.get('width') ?? '', 10) || 1440));
+      const locale = localeOf(url.searchParams.get('locale'), def);
+      const [png] = await captureShots({ root, base, path, shots: [{ locale, width, kind: 'desktop' }] });
+      res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' }).end(Buffer.from(png!));
+      return;
+    }
+    if (rawPath === '/__inspector/screenshots') {
+      const dir = join(root, '.sneferu-dev', 'screenshots');
+      const files = await writeShots({ root, base, path, widths: previewWidths(artifact.manifest).widths, dir });
+      json(res, 200, { dir, files });
+      return;
+    }
+    json(res, 404, { error: 'not found' });
+  };
 
   const server = createServer((req, res) => {
     try {
@@ -102,6 +154,10 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
       }
       if (!artifact) { res.writeHead(500, { 'content-type': 'text/html; charset=utf-8' }).end(errorPage(problems)); return; }
       if (rawPath === '/favicon.ico') { res.writeHead(404).end(); return; }
+      if (rawPath === '/__inspector' || rawPath.startsWith('/__inspector/')) {
+        void inspector(req, res, url, rawPath).catch((e: Error) => { if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: e.message })); });
+        return;
+      }
       const split = splitLocale(url.pathname);
       const cookie = /(?:^|;\s*)sn_locale=(ar|en)\b/.exec(req.headers.cookie ?? '')?.[1];
       const explicit = url.searchParams.get('locale') ?? split.locale;
@@ -136,7 +192,7 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
       const r = renderPage(artifact, { template, ctx, registry, scope, request: { path }, localization: { alternateUrl } });
       const body = r.html || `<pre style="padding:24px;white-space:pre-wrap">${escapeText(r.diagnostics.map(formatDiagnostic).join('\n') || 'empty page')}</pre>`;
       res.writeHead(status, { 'content-type': 'text/html; charset=utf-8', ...(explicit ? { 'set-cookie': `sn_locale=${locale}; Path=/; SameSite=Lax` } : {}) })
-        .end(devPage(artifact, { body, locale, css: r.css, themeCss: themeCss(), reloadScript: true, ...(r.controllers.length ? { hostScript: devHostScript(locale) } : {}) }));
+        .end(devPage(artifact, { body, locale, css: r.css, themeCss: themeCss(), reloadScript: !url.searchParams.has('__shot'), template, ...(r.controllers.length ? { hostScript: devHostScript(locale) } : {}) }));
     } catch (e) {
       if (!res.headersSent) res.writeHead(500, { 'content-type': 'text/html; charset=utf-8' });
       res.end(errorPage((e as Error).message));
@@ -150,9 +206,10 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   await new Promise<void>((ok) => server.listen(port, '127.0.0.1', ok));
   const addr = server.address();
   const actual = typeof addr === 'object' && addr ? addr.port : port;
+  boundPort = actual;
   const other = artifact?.manifest.locales.filter((l) => l !== artifact?.manifest.defaultLocale) ?? [];
   const hint = artifact ? `  (${[artifact.manifest.defaultLocale, ...other.map((l) => `/?locale=${l}`)].join(' · ')})` : '';
-  console.log(`Sneferu dev → http://127.0.0.1:${actual}${hint}${dataPath ? `\nSample data: ${dataPath}` : ''}${artifact ? '' : '\n' + problems}`);
+  console.log(`Sneferu dev → http://127.0.0.1:${actual}${hint}${dataPath ? `\nSample data: ${dataPath}` : ''}${artifact ? `\nInspector → http://127.0.0.1:${actual}/__inspector` : ''}${artifact ? '' : '\n' + problems}`);
   return { server, close: () => { clearTimeout(timer); void watcher.close(); for (const c of clients) c.end(); server.close(); } };
 }
 

@@ -3,6 +3,7 @@ import { formatTemplateList, runInit } from './commands/init';
 import { runValidate } from './commands/validate';
 import { runBuild } from './commands/build';
 import { runDev } from './commands/dev';
+import { runPreview } from './commands/preview';
 import { runPush } from './commands/push';
 import { runLogin } from './commands/login';
 import { runLogout } from './commands/logout';
@@ -40,6 +41,14 @@ program.command('format').argument('[dir]', 'theme folder', '.').option('--check
 program.command('dev').argument('[dir]', 'theme folder', '.').option('--port <n>', 'port', '4100')
   .option('--data <file>', 'sample data JSON (default: .sneferu-dev/data.json when it exists)')
   .action(async (dir: string, o: { port: string; data?: string }) => { await runDev(dir, Number(o.port), { data: o.data }); });
+program.command('preview').argument('[dir]', 'theme folder', '.').option('--port <n>', 'port', '4100')
+  .option('--data <file>', 'sample data JSON (default: .sneferu-dev/data.json when it exists)')
+  .option('--screenshots <dir>', 'write desktop and mobile PNGs in Arabic and English to this folder, then exit')
+  .option('--path <path>', 'page to capture with --screenshots', '/')
+  .description('dev server with the visual inspector at /__inspector; --screenshots needs the optional playwright-core')
+  .action(async (dir: string, o: { port: string; data?: string; screenshots?: string; path: string }) => {
+    try { await runPreview(dir, { port: Number(o.port), ...(o.data ? { data: o.data } : {}), ...(o.screenshots ? { screenshots: o.screenshots } : {}), path: o.path }); } catch (e) { console.error(`error ${(e as Error).message}`); process.exitCode = 1; }
+  });
 program.command('push').argument('[dir]', 'theme folder', '.')
   .requiredOption('--package <slug>', 'theme package on Hekana (must equal theme.json id)')
   .option('--dev-store', 'then install and publish the version on your dev store (developer key only)')
