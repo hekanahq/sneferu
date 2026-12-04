@@ -55,7 +55,7 @@ const RANGE = /^(\^|~|>=|<=|>|<|=)?\s*v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 /** Split "^0.12.0" into its operator and version; null for specs we will not rewrite (workspace:, file:, git, tags, wide ranges). */
 export function parseSpec(spec: string): { prefix: string; version: string } | null {
   const m = RANGE.exec(spec.trim());
-  return m ? { prefix: m[1] ?? '', version: m[2] } : null;
+  return m && m[2] ? { prefix: m[1] ?? '', version: m[2] } : null;
 }
 
 /** The same range style, pointed at a new version: ^ stays ^, ~ stays ~, an exact pin stays exact. */
@@ -118,8 +118,8 @@ function defaultCheckCommand(dir: string): { cmd: string; args: string[] } | nul
 }
 
 function table(rows: string[][]): string[] {
-  const widths = rows[0].map((_, i) => Math.max(...rows.map((r) => r[i].length)));
-  return rows.map((r) => `  ${r.map((c, i) => c.padEnd(widths[i])).join('  ').trimEnd()}`);
+  const widths = (rows[0] ?? []).map((_, i) => Math.max(...rows.map((r) => (r[i] ?? '').length)));
+  return rows.map((r) => `  ${r.map((c, i) => c.padEnd(widths[i] ?? 0)).join('  ').trimEnd()}`);
 }
 
 interface Snapshot { file: string; existed: boolean; content: Buffer | null }

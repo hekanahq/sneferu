@@ -20,8 +20,9 @@ describe('semver', () => {
   it('sorts prereleases below their release and by identifier', () => {
     const order = ['0.13.0-alpha', '0.13.0-alpha.1', '0.13.0-alpha.beta', '0.13.0-beta', '0.13.0-beta.2', '0.13.0-beta.11', '0.13.0-rc.1', '0.13.0'];
     for (let i = 0; i < order.length - 1; i++) {
-      expect(compareSemver(order[i], order[i + 1]), `${order[i]} < ${order[i + 1]}`).toBe(-1);
-      expect(compareSemver(order[i + 1], order[i])).toBe(1);
+      const [lo, hi] = [order[i]!, order[i + 1]!];
+      expect(compareSemver(lo, hi), `${lo} < ${hi}`).toBe(-1);
+      expect(compareSemver(hi, lo)).toBe(1);
     }
     expect(compareSemver('0.12.0', '0.13.0-next.1')).toBe(-1);
     expect(isNewer('0.13.0-next.1', '0.12.0')).toBe(true);

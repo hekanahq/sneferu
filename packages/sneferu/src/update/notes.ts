@@ -29,7 +29,7 @@ const inRange = (v: string, from: string, to: string) => compareSemver(v, from) 
 /** `@hekana/sneferu@0.13.0`, `v0.13.0` and `0.13.0` are the CLI's releases; tags of other packages are not. */
 function versionOfTag(tag: string): string | null {
   const m = /^(?:@hekana\/sneferu@|v)?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(tag.trim());
-  return m && parseSemver(m[1]) ? m[1] : null;
+  return m?.[1] && parseSemver(m[1]) ? m[1] : null;
 }
 
 /** Sections of a changesets CHANGELOG ("## 0.13.0" headings) strictly after `from`, up to and including `to`. */
@@ -39,7 +39,7 @@ export function changelogBetween(md: string, from: string, to: string): string {
   for (const line of md.split(/\r?\n/)) {
     const h = /^##\s+(\S+)/.exec(line);
     if (h) {
-      const v = versionOfTag(h[1]);
+      const v = versionOfTag(h[1] ?? '');
       keep = v !== null && inRange(v, from, to);
       if (keep) out.push(`${v}`);
       continue;
@@ -79,7 +79,8 @@ export async function fetchReleaseNotes(from: string, to: string, o: { fetch?: F
       picked.sort((a, b) => compareSemver(b.v, a.v));
       if (picked.length) {
         const text = picked.map(({ v, r }) => `${v}\n${r.body ?? ''}`).join('\n');
-        const url = picked.length === 1 && picked[0].r.html_url ? picked[0].r.html_url : `${RELEASES_URL}`;
+        const only = picked.length === 1 ? picked[0]?.r.html_url : undefined;
+        const url = only ?? RELEASES_URL;
         return { text, url };
       }
     }
