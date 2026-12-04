@@ -45,5 +45,13 @@
   "bugs": {
     "url": "https://github.com/hekanahq/sneferu/issues"
   },
-  "author": "Hekana"
+  "author": "Hekana",
+  "peerDependencies": {
+    "playwright-core": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright-core": {
+      "optional": true
+    }
+  }
 }
