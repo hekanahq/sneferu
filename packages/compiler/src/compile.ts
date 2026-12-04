@@ -1,6 +1,7 @@
 import { IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
 import { checkFiles, IMAGE_ASSET, type ThemeFile } from './files';
 import { checkSchemaExtras, type SchemaExtrasContext } from './schema-extras';
+import { validateThemeScripts, type GzipSize, type ThemeScriptsSummary } from './scripts';
 import { validateManifest, type Manifest } from './manifest';
 import { parseTemplate } from './parser';
 import { validateTemplate } from './validate';
@@ -38,6 +39,8 @@ export interface Artifact {
   /** Present when the SDK's built-in default store filled something in: which templates and groups, the `hk-` sections it added, and their CSS. */
   defaults?: { templates: string[]; groups: GroupName[]; sections: string[]; css: string };
   assets: { path: string; size: number; hash: string }[];
+  /** Present when the theme loads scripts with `<hk-script>`: what it loads and how big it is. */
+  scripts?: ThemeScriptsSummary;
   /** Valid `migrations/*.json` files, oldest first. Absent when the theme has none. */
   migrations?: Migration[];
   hash: string;
@@ -118,6 +121,8 @@ export interface CompileOptions {
    * a bare theme. The files can be replaced (tests).
    */
   defaults?: boolean | ThemeFile[];
+  /** Sync gzip size of a script file. Pass node's zlib so the 100 KB script budget is exact; without it the raw size is held to four times the budget. */
+  gzipSize?: GzipSize;
 }
 
 export function compileTheme(files: ThemeFile[], registry: TagRegistry, options: CompileOptions = {}): { artifact?: Artifact; diagnostics: Diagnostic[] } {
@@ -227,7 +232,7 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   }
   const assets = files.filter((f) => f.path.startsWith('assets/')).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).map((f) => ({ path: f.path, size: f.bytes.byteLength, hash: hash64(Array.from(f.bytes, (b) => String.fromCharCode(b)).join('')) }));
 
-  for (const a of assets) if (!/\.css$/.test(a.path) && !IMAGE_ASSET.test(a.path)) diagnostics.push(warn('SN3034', `asset '${a.path}' is not served on the store (only images are)`, { file: a.path }));
+  for (const a of assets) if (!/\.(css|js)$/.test(a.path) && !IMAGE_ASSET.test(a.path)) diagnostics.push(warn('SN3034', `asset '${a.path}' is not served on the store (only images and scripts loaded by <hk-script> are)`, { file: a.path }));
   for (const [name, b] of Object.entries(sections)) for (const t of b.schema.blocks?.allowed ?? []) if (!Object.hasOwn(blocks, t)) diagnostics.push(err('SN3042', `section '${name}' allows block '${t}', which is not in blocks/`, { file: fileOf(`sections/${name}`) }));
   for (const [name, b] of Object.entries(blocks)) for (const t of b.schema.blocks?.allowed ?? []) if (!Object.hasOwn(blocks, t)) diagnostics.push(err('SN3042', `block '${name}' allows block '${t}', which is not in blocks/`, { file: fileOf(`blocks/${name}`) }));
 
@@ -241,9 +246,23 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
     sections: new Set(Object.keys(sections)), blocks: new Set(Object.keys(blocks)),
   }, diagnostics) : [];
 
+  const scripts = validateThemeScripts({
+    files,
+    sources: [
+      { file: layoutFile, ir: layout },
+      ...Object.entries(templates).map(([k, ir]) => ({ file: fileOf(`templates/${k}`), ir })),
+      ...Object.entries(sections).map(([k, b]) => ({ file: fileOf(`sections/${k}`), ir: b.ir })),
+      ...Object.entries(blocks).map(([k, b]) => ({ file: fileOf(`blocks/${k}`), ir: b.ir })),
+      ...Object.entries(snippets).map(([k, ir]) => ({ file: fileOf(`snippets/${k}`), ir })),
+    ],
+    allowedScriptHosts: mv.manifest?.allowedScriptHosts ?? [],
+    ...(mv.manifest?.scriptBudgetKb !== undefined ? { scriptBudgetKb: mv.manifest.scriptBudgetKb } : {}),
+    ...(options.gzipSize ? { gzipSize: options.gzipSize } : {}),
+  }, diagnostics);
+
   if (hasErrors(diagnostics) || !mv.manifest) return { diagnostics };
   const manifest = { ...mv.manifest, settings: { ...tokenSettings(mv.manifest.tokens), ...mv.manifest.settings } };
-  let body: Omit<Artifact, 'hash'> = { schema: 'sneferu/artifact@1' as const, irVersion: IR_VERSION, engineVersion: ENGINE_VERSION, manifest, layout, templates, sections, blocks, snippets, templateSections, groups, locales, localeKeys: [], assets, ...(migrations.length ? { migrations } : {}) };
+  let body: Omit<Artifact, 'hash'> = { schema: 'sneferu/artifact@1' as const, irVersion: IR_VERSION, engineVersion: ENGINE_VERSION, manifest, layout, templates, sections, blocks, snippets, templateSections, groups, locales, localeKeys: [], assets, ...(scripts ? { scripts } : {}), ...(migrations.length ? { migrations } : {}) };
   if (options.defaults !== false) {
     const frag = fragmentOf(registry, Array.isArray(options.defaults) ? options.defaults : DEFAULT_THEME_FILES);
     if (frag) body = applyDefaults(body, frag);

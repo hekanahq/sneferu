@@ -272,13 +272,13 @@ describe('compileTheme', () => {
   });
   it('warns (SN3034) for assets the store does not serve, never for images', () => {
     const bin = (path: string): ThemeFile => ({ path, bytes: new Uint8Array([1, 2, 3]) });
-    const files = [...base(), bin('assets/app.js'), bin('assets/f.woff2'), bin('assets/f.ttf'), bin('assets/favicon.ico'), bin('assets/a.png'), bin('assets/b.svg'), f('assets/a.css', 'a{}')];
+    const files = [...base(), bin('assets/f.woff2'), bin('assets/f.ttf'), bin('assets/favicon.ico'), bin('assets/a.png'), bin('assets/b.svg'), f('assets/a.css', 'a{}')];
     const { artifact, diagnostics } = compileTheme(files, reg);
     expect(artifact).toBeDefined();
     const w = diagnostics.filter((d) => d.code === 'SN3034');
-    expect(w.map((d) => d.file)).toEqual(['assets/app.js', 'assets/f.ttf', 'assets/f.woff2', 'assets/favicon.ico']);
+    expect(w.map((d) => d.file)).toEqual(['assets/f.ttf', 'assets/f.woff2', 'assets/favicon.ico']);
     expect(w.every((d) => d.severity === 'warning')).toBe(true);
-    expect(w[0]!.message).toBe("asset 'assets/app.js' is not served on the store (only images are)");
+    expect(w[0]!.message).toBe("asset 'assets/f.ttf' is not served on the store (only images and scripts loaded by <hk-script> are)");
   });
   it('exports IMAGE_ASSET for the image types the store serves', () => {
     for (const ok of ['a.png', 'a.jpeg', 'a.webp', 'a.avif', 'a.gif', 'a.svg']) expect(IMAGE_ASSET.test(ok), ok).toBe(true);

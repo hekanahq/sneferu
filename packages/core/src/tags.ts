@@ -20,6 +20,10 @@ export interface TagRenderContext {
    * host's store prefix); the result has passed safeUrl.
    */
   url(path: string): string;
+  /** Resolves a theme asset (`assets/x.js` or `x.js`) to its served URL; '' when the path is unsafe. */
+  assetUrl?(path: string): string;
+  /** False when the host turned theme scripts off (checkout, safe mode, kill switch): `hk-script` then renders nothing. */
+  themeScripts?: boolean;
   /** The theme's default money format (theme.json `money.format`); absent means 'decimal'. */
   money?: 'decimal' | 'whole';
   /**

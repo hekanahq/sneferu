@@ -92,7 +92,7 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN3031 | A setting's `label` is not a string (warning) | Write the label as a string. |
 | SN3032 | `tokens.fonts` is not an object, has a key other than `heading`, `body`, `mono`, or names a font that is not in the catalogue | Use one of the catalogue families exactly as written (see [Fonts](guide/05-styling-and-responsive.mdx#fonts)). |
 | SN3033 | `money` in `theme.json` is not `{ "format": "decimal" }` or `{ "format": "whole" }` | Use one of the two formats, or remove `money` for the default. |
-| SN3034 | Warning: an asset in `assets/` is not served on the store (only images are): a `.js`, a font or an `.ico` | Remove it, or use `tokens.fonts`, `hk-icon` or inline SVG instead (see [Images and assets](guide/15-images-and-assets.mdx)). |
+| SN3034 | Warning: an asset in `assets/` is not served on the store (only images, and scripts a `<hk-script>` loads, are): a font or an `.ico` | Remove it, or use `tokens.fonts`, `hk-icon` or inline SVG instead; a script is served only when a `<hk-script>` loads it (see [Images and assets](guide/15-images-and-assets.mdx)). |
 | SN3035 | A template is not named after a page type | Use `index`, `product`, `collection`, `search`, `cart`, `page` or `404`; only `product`, `collection` and `page` take an alternate (`product.codes`). |
 | SN3036 | A `groups/<name>.json` is not valid JSON, is not `{ "sections": [ … ] }`, or is over 64 KB | Fix the file. See [Section groups](guide/18-section-groups.mdx). |
 | SN3037 | A group file lists a section that does not exist | Create the section or fix the type. |
@@ -130,6 +130,16 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN3071 | An `alignment` or `spacing` setting has a bad `default`, `options` or `axis` | Use `start`, `center` or `end`; a spacing default is a number or `{ top, end, bottom, start }`. |
 | SN3059 | Warning: `tokens.layout.contentWidth` is not `"full"` or `"<3-4 digits>px"`; it is ignored | Use `"full"` or a width such as `"1200px"` |
 | SN3058 | Warning: a key in `tokens.colors` is not lower-case letters, digits and dashes (for example `sageSoft`); it is not emitted as a `--hk-color-*` variable | Rename the key to kebab-case, such as `sage-soft`, and use `var(--hk-color-sage-soft)`. |
+| SN3080 | `allowedScriptHosts` is not a list of at most 10 `https://host` or `https://*.host` entries (http, a path, a port, an IP, `*.com` or a wildcard that is not the first label) | Use bare https origins such as `https://cdn.example.com`. |
+| SN3081 | `scriptBudgetKb` is not a number from 1 to 100 | A theme can lower the script budget, never raise it. |
+| SN3082 | `<hk-script>` `src` is not a literal string, or `load` is not `defer`, `idle`, `interaction` or `visible` | Write the path as plain text: `<hk-script src="assets/slider.js" />`. |
+| SN3083 | A script loads from a host that is not in `allowedScriptHosts`, or by http, `//` or another scheme | Add the https host to `theme.json`, or serve the file from `assets/`. |
+| SN3084 | `<hk-script>` `src` is not an `assets/*.js` file, or the file is missing | Put the file in `assets/` with a lower-case name ending in `.js`. |
+| SN3085 | A script still imports another file, or a `data:` or `blob:` URL | `sneferu build` and `sneferu push` bundle `assets/` imports; an import left in the file means it was not bundled. |
+| SN3086 | Error: the scripts the theme loads are over the gzip budget (100 KB, or the lower `scriptBudgetKb`) | Remove code, split rarely used code into a script with `load="interaction"` on another page, or drop a library. |
+| SN3087 | Warning: the scripts are over 80% of the budget | Trim before the next change tips it over. |
+| SN3088 | Warning: a `.js` file in `assets/` is not loaded by any `<hk-script>` | Load it with `<hk-script>` or delete it. |
+| SN3089 | The bundler could not bundle a script: a syntax error, an npm package, or an import outside the theme | Fix the line shown. Packages are not installed: copy the code into `assets/` or load it from an allowed host. |
 
 ## SN4xxx Rendering
 

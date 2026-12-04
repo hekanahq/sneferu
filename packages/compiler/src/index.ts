@@ -15,3 +15,4 @@ export { parseFor } from './expr';
 export { splitArgs } from './parser';
 export { IMAGE_ASSET } from './files';
 export { validateFixtures, formatFixtureProblem, FIXTURE_LOCALES, FIXTURE_KINDS, type Fixtures, type FixtureSet, type FixtureProduct, type FixtureVariant, type FixtureCollection, type FixtureMenu, type FixtureMenuItem, type FixturePage, type FixtureStore, type FixtureImage, type FixtureProblem, type FixtureLocale, type FixtureKind } from './fixtures';
+export { validateThemeScripts, scriptImports, type ThemeScriptsSummary, type GzipSize } from './scripts';

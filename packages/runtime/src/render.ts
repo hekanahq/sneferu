@@ -1,6 +1,6 @@
 import { alignmentRules, err, isResponsiveValue, LIMITS, escapeAttr, escapeText, safeToken, safeUrl, settingKeyOfExpr, svgCase, textFieldKeyOf, toStr, type Diagnostic, type Expr, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
-import { evaluate, truthy } from './evaluate';
+import { evaluate, themeAssetUrl, truthy } from './evaluate';
 import { translate } from './translate';
 import { resolveUrl } from './url';
 import { Budget } from './budget';
@@ -227,7 +227,7 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
             },
             controller: (name) => env.controllers.add(name),
             t: (key) => tr(env, key),
-            url: (path) => resolveUrl(env.ctx, path),
+            url: (path) => resolveUrl(env.ctx, path), assetUrl: (path) => themeAssetUrl(env.ctx, path), themeScripts: env.ctx.disableThemeScripts !== true,
             ...(env.ctx.money === 'whole' || env.ctx.money === 'decimal' ? { money: env.ctx.money } : {}),
             renderChildren: (part?: string) => {
               const kids = part === undefined ? n.children.filter((c) => !isPart(c))

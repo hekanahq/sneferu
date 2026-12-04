@@ -41,5 +41,7 @@ export interface RenderContext {
    * over a value given here; absent means 'decimal' (0.2 output).
    */
   money?: 'decimal' | 'whole';
+  /** When true no `hk-script` is rendered and the theme root is marked `data-hk-scripts="off"`. Hosts set it on checkout, payment and login pages, in safe mode and under the admin kill switch. */
+  disableThemeScripts?: boolean;
 }
 export type Scope = Record<string, unknown>;
