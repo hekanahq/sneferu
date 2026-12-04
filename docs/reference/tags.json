@@ -44,6 +44,16 @@
           }
         },
         {
+          "name": "scheme",
+          "attr": "scheme",
+          "type": "text",
+          "maxLength": 32,
+          "responsive": false,
+          "label": {
+            "en": "Colour scheme"
+          }
+        },
+        {
           "name": "padding",
           "attr": "padding",
           "type": "spacing",
@@ -166,6 +176,16 @@
           "responsive": true,
           "label": {
             "en": "Horizontal padding"
+          }
+        },
+        {
+          "name": "scheme",
+          "attr": "scheme",
+          "type": "text",
+          "maxLength": 32,
+          "responsive": false,
+          "label": {
+            "en": "Colour scheme"
           }
         },
         {

@@ -1,5 +1,5 @@
 import type { HkTag } from '@hekana/sneferu-core';
-import { spacingLength } from '@hekana/sneferu-core';
+import { colorSchemeClass, spacingLength } from '@hekana/sneferu-core';
 import { BP_MEDIA, colorVar, oneOf, px, responsiveCss, spacingRules } from './css';
 import { passthrough } from './attrs';
 import { backdropHtml } from './media-css';
@@ -20,6 +20,7 @@ export const hkSection: HkTag = {
     fullBleed: { type: 'boolean', label: L('بعرض الشاشة', 'Full bleed'), default: false },
     background: { type: 'color', label: L('الخلفية', 'Background') },
     paddingY: { type: 'number', label: L('المسافة الرأسية', 'Vertical padding'), min: 0, max: 240, default: 64, responsive: true },
+    scheme: { type: 'text', label: L('مجموعة الألوان', 'Colour scheme'), maxLength: 32 },
     padding: { type: 'spacing', label: L('الحشو', 'Padding'), max: 240, responsive: true },
     margin: { type: 'spacing', label: L('الهامش', 'Margin'), max: 240, responsive: true },
     backgroundImage: { type: 'image_pair', label: L('صورة الخلفية', 'Background image') },
@@ -41,6 +42,8 @@ export const hkSection: HkTag = {
     if (p.padding !== undefined) spacingRules(s, 'padding', p.padding).forEach(c.css);
     if (p.margin !== undefined) spacingRules(s, 'margin', p.margin).forEach(c.css);
     const x = passthrough(p);
+    const sc = colorSchemeClass(p.scheme);
+    if (sc) x.cls += ` ${sc}`;
     const bgl = backdropHtml(c, backdropOf(p));
     return `<section class="sn-${c.id}${bgl ? ' sn-has-bg' : ''}${x.cls}"${x.attrs}>${bgl}<div class="sn-inner">${c.renderChildren()}</div></section>`;
   },
@@ -51,6 +54,7 @@ export const hkContainer: HkTag = {
   props: {
     maxWidth: { type: 'number', label: L('أقصى عرض', 'Max width'), min: 200, max: 1920 },
     paddingX: { type: 'number', label: L('المسافة الأفقية', 'Horizontal padding'), min: 0, max: 120, default: 16, responsive: true },
+    scheme: { type: 'text', label: L('مجموعة الألوان', 'Colour scheme'), maxLength: 32 },
     padding: { type: 'spacing', label: L('الحشو', 'Padding'), max: 240, responsive: true },
     margin: { type: 'spacing', label: L('الهامش', 'Margin'), max: 240, responsive: true },
     backgroundImage: { type: 'image_pair', label: L('صورة الخلفية', 'Background image') },
@@ -71,6 +75,8 @@ export const hkContainer: HkTag = {
     if (p.padding !== undefined) spacingRules(s, 'padding', p.padding).forEach(c.css);
     if (p.margin !== undefined) spacingRules(s, 'margin', p.margin).forEach(c.css);
     const x = passthrough(p);
+    const sc = colorSchemeClass(p.scheme);
+    if (sc) x.cls += ` ${sc}`;
     const bgl = backdropHtml(c, backdropOf(p));
     return `<div class="sn-${c.id}${bgl ? ' sn-has-bg' : ''}${x.cls}"${x.attrs}>${bgl}${c.renderChildren()}</div>`;
   },

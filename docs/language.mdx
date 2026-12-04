@@ -339,6 +339,8 @@ Each field is `{ "type", "label", "default"?, "required"?, "min"?, "max"?, "step
 | `image`, `video`, `link`, `icon` | string reference | string, else default |
 | `product`, `collection`, `menu` | handle string | string, else default |
 | `spacing` | `{ top, end, bottom, start }` (px or `spacing.<key>`) | the valid sides, numbers clamped to 0 to `max`; a bare number is every side; else default |
+| `color_scheme` | the id of a `tokens.colorSchemes` entry | default if it is not one |
+| `color_scheme_group` | the editable colours of every scheme | theme setting only; unknown schemes and unreadable colours are dropped |
 | `alignment` | `start`, `center` or `end` | default if it is none of them |
 | `typography` | string | string, else default |
 

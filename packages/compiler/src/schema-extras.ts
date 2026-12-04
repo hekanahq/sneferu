@@ -1,7 +1,7 @@
 import {
   FIELD_INSPECTORS, STYLE_PRESET_SETTING, checkPresetAgainst, err, normalizeSettingGroups, stylePresetField, validateVisibleIf, warn,
   ALIGNMENTS, coerceSpacing, coerceFocal, coerceImagePair, overlayProblem, isResponsiveValue,
-  type Diagnostic, type FieldSchema, type SettingGroup, type StylePreset,
+  type ColorScheme, type Diagnostic, type FieldSchema, type SettingGroup, type StylePreset,
 } from '@hekana/sneferu-core';
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -11,6 +11,8 @@ export interface SchemaExtrasContext {
   presets: Readonly<Record<string, StylePreset>>;
   /** The paths `token()` and `visible_if` accept. */
   tokenPaths: ReadonlySet<string>;
+  /** The theme's colour schemes (`tokens.colorSchemes`), for `color_scheme` settings. */
+  schemes?: Readonly<Record<string, ColorScheme>>;
 }
 
 /** What a `<hk-schema>` (or `theme.json`) adds beyond `settings`: its groups, the style presets it takes, and its settings with `style_preset` added. */
@@ -95,6 +97,17 @@ export function checkSchemaExtras(raw: Record<string, unknown>, settingsIn: Fiel
       diagnostics.push(...(legacy ? found.map((d) => ({ ...d, severity: 'warning' as const })) : found));
     }
 
+    if (type === 'color_scheme') {
+      const ids = Object.keys(cx.schemes ?? {});
+      if (ids.length === 0) {
+        diagnostics.push(err('SN3097', `${where}: a color_scheme setting needs tokens.colorSchemes in theme.json, and it has none`, at));
+      } else {
+        const d = f.default;
+        if (d !== undefined && !ids.includes(String(d))) diagnostics.push(err('SN3097', `${where}: default '${String(d).slice(0, 40)}' is not a colour scheme (${ids.join(', ')})`, at));
+        settings = { ...settings, [k]: { ...(f as object), options: ids, optionLabels: Object.fromEntries(ids.map((i) => [i, cx.schemes![i]!.label])), default: d ?? ids[0] } as never };
+        out.settings = settings;
+      }
+    }
     if (type === 'alignment') {
       if (f.options !== undefined) diagnostics.push(err('SN3071', `${where}: an alignment setting has fixed options (${ALIGNMENTS.join(', ')}); remove options`, at));
       if (f.axis !== undefined && f.axis !== 'inline' && f.axis !== 'block') diagnostics.push(err('SN3071', `${where}: axis must be "inline" or "block"`, at));
