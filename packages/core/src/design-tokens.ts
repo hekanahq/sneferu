@@ -458,3 +458,48 @@ export function applyBreakpoints(css: string, bps: Readonly<Record<BreakpointNam
     .replaceAll(`@media (max-width:${DEFAULT_BREAKPOINTS.mobile - 1}px)`, `@media (max-width:${bps.mobile - 1}px)`)
     .replaceAll(`@media (min-width:${DEFAULT_BREAKPOINTS.desktop}px)`, `@media (min-width:${bps.desktop}px)`);
 }
+
+/**
+ * The value a token has for this theme and these editor settings, as `visible_if`
+ * reads it. Colours and design tokens give their normalised text (`"16px"`,
+ * `"#B45309"`, `"600"`); `radius.md` and `layout.contentWidth` give the
+ * theme's value or the default. Returns `undefined` for a path that is not a token.
+ */
+export function tokenValue(path: unknown, tokens?: unknown, settings?: Record<string, unknown>): string | undefined {
+  if (typeof path !== 'string') return undefined;
+  const s = settings ?? {};
+  const color = /^colors\.([a-z][a-z0-9-]*)$/.exec(path);
+  if (color) {
+    const own = s[`token_color_${color[1]!.replace(/-/g, '_')}`];
+    const declared = get(tokens, ['colors', color[1]!]);
+    const v = typeof own === 'string' && own !== '' ? own : declared;
+    return typeof v === 'string' ? v : undefined;
+  }
+  const radius = /^radius\.(sm|md|lg)$/.exec(path);
+  if (radius) {
+    const base = normalizeTokenValue({ kind: 'length' }, s.token_radius) ?? normalizeTokenValue({ kind: 'length' }, get(tokens, ['radius', 'md'])) ?? '8px';
+    const n = lengthToPx(base) ?? 8;
+    return radius[1] === 'md' ? base : radius[1] === 'sm' ? `${Math.round(n / 2)}px` : `${Math.round(n * 1.5)}px`;
+  }
+  if (path === 'layout.contentWidth') {
+    const v = get(tokens, ['layout', 'contentWidth']);
+    return typeof v === 'string' ? v : '1200px';
+  }
+  const leaf = designTokenLeaves(tokens).find((l) => l.path === path);
+  if (!leaf) return undefined;
+  return (leaf.kind === 'breakpoint' ? `${resolveBreakpoints(tokens, s)[path.split('.')[1] as BreakpointName]}px` : undefined)
+    ?? normalizeTokenValue(leaf, s[leaf.setting]) ?? normalizeTokenValue(leaf, get(tokens, path.split('.'))) ?? normalizeTokenValue(leaf, leaf.default);
+}
+
+/** The groups the token settings are filed under in the editor, with their labels. A theme can override one in `settingGroups`. */
+export const TOKEN_SETTING_GROUPS: Readonly<Record<string, { label: { ar: string; en: string }; description?: { ar: string; en: string }; collapsed: boolean }>> = {
+  colors: { label: L('الألوان', 'Colours'), collapsed: false },
+  typography: { label: L('الخطوط', 'Typography'), description: L('الخط وأحجام النص وأوزانه وارتفاع الأسطر', 'Fonts, text sizes, weights and line heights'), collapsed: true },
+  shape: { label: L('الشكل', 'Shape'), collapsed: true },
+  layout: { label: L('التخطيط', 'Layout'), description: L('المسافات وعرض المحتوى ونقاط التوقف', 'Spacing, content width and breakpoints'), collapsed: true },
+  spacing: { label: L('المسافات', 'Spacing'), description: L('مقياس المسافات الذي تستخدمه الأقسام', 'The spacing scale the sections use'), collapsed: true },
+  shadows: { label: L('الظلال', 'Shadows'), collapsed: true },
+  borders: { label: L('الحدود', 'Borders'), collapsed: true },
+  buttons: { label: L('الأزرار', 'Buttons'), description: L('أنماط الأزرار: أساسي وثانوي ومحدد ورابط', 'Button styles: primary, secondary, outline and link'), collapsed: true },
+  cards: { label: L('البطاقات', 'Cards'), collapsed: true },
+};

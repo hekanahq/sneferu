@@ -1,4 +1,6 @@
 export const ENGINE_VERSION = '2.0.0';
+/** How many levels of blocks a block or section can hold: section > block > block. Deeper default blocks are SN3029. */
+export const MAX_BLOCK_DEPTH = 2;
 export const IR_VERSION = 'sneferu/ir@1';
 export const MANIFEST_SCHEMA = 'sneferu/manifest@1';
 export const LIMITS = {

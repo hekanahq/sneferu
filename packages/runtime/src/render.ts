@@ -1,4 +1,4 @@
-import { err, LIMITS, escapeAttr, escapeText, safeToken, safeUrl, settingKeyOfExpr, svgCase, textFieldKeyOf, toStr, type Diagnostic, type Expr, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
+import { alignmentRules, err, isResponsiveValue, LIMITS, escapeAttr, escapeText, safeToken, safeUrl, settingKeyOfExpr, svgCase, textFieldKeyOf, toStr, type Diagnostic, type Expr, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { evaluate, truthy } from './evaluate';
 import { translate } from './translate';
@@ -60,6 +60,12 @@ function resolveValue(v: IRValue, scope: Scope, env: Env): unknown {
   for (const bp of ['base', 'tablet', 'mobile'] as const) {
     const part = v[bp];
     if (part) out[bp] = resolveValue(part, scope, env);
+  }
+  // A responsive setting ({ base, tablet, desktop, mobile }) given as the plain attribute: its own
+  // keys are the breakpoints. A `tablet-` or `mobile-` attribute on the same tag still wins.
+  if (isResponsiveValue(out.base)) {
+    const { base: whole, ...own } = out;
+    return { ...(whole as Record<string, unknown>), ...own };
   }
   return out;
 }
@@ -185,7 +191,10 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
           const def = typeof b.type === 'string' ? own(env.blocks, b.type) : undefined;
           if (!def) { env.diagnostics.push(err('SN4012', `block type '${toStr(b.type)}' is not in this theme`)); break; }
           if (env.include >= env.budget.maxInclude) { reportOnce(env, 'SN4002', 'block include depth exceeded'); break; }
-          const open = `<div data-hk-block="${escapeAttr(toStr(b.id))}">`;
+          const blockId = toStr(b.id);
+        const lay = (b as { layout?: { align?: unknown; valign?: unknown } }).layout;
+        if (lay && (lay.align !== undefined || lay.valign !== undefined) && /^[A-Za-z0-9_-]{1,64}$/.test(blockId)) alignmentRules(`[data-hk-block="${blockId}"]`, lay.align, lay.valign).forEach((rule) => env.css.push(rule));
+        const open = `<div data-hk-block="${escapeAttr(blockId)}">`;
           if (!add(open)) break;
           raw(renderNodes(def.ir, { ...scope, block: b }, { ...env, depth: env.depth + 1, include: env.include + 1 }));
           const close = '</div>';

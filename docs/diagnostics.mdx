@@ -120,6 +120,14 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN3061 | A design token value is not valid for its kind (length, weight, shadow, colour, ratio, enum) | Use the form the message names, such as `"16px"` or `600`. |
 | SN3062 | `tokens.breakpoints` do not grow: `mobile` < `tablet` < `desktop` | Raise the larger values. |
 | SN3063 | `token('<path>')` names a path that is not a token, or is not called with one argument | Use a path from the design tokens table; the message suggests the nearest one. |
+| SN3064 | `stylePresets` in `theme.json` is malformed: not an object, a bad id, or a preset without a label or settings | Write `"stylePresets": { "<id>": { "label": …, "settings": { … } } }`; see [Flexible sections](guide/28-flexible-sections.mdx). |
+| SN3065 | A schema's `stylePresets` is not a list of ids, names a preset `theme.json` does not define, or the schema already has a `style_preset` setting | List ids from `theme.json`; rename your own `style_preset`. |
+| SN3066 | A style preset sets a setting the schema does not have, or a value that setting does not accept | Remove it from the preset, or add the setting to the schema. |
+| SN3067 | `settingGroups` is malformed (error), or a setting's `group` is not declared there (warning) | Give each group a `label`; use a declared id in `group`. |
+| SN3068 | Warning: `responsive` is set on a type that has no responsive form; it is ignored | Use `number`, `range`, `select`, `spacing` or `alignment`. |
+| SN3069 | A `visible_if` has the wrong shape: an unknown key, more than one operator, an empty `and` or `in`, or it nests too deep | Use `setting` or `token` with one of `equals`, `not_equals`, `in`, `not_in`, or `and`, `or`, `not`. |
+| SN3070 | A `visible_if` names a setting or token that does not exist (a warning for the old `{ setting, equals }` form) | Fix the id, or check the setting is in the same schema. |
+| SN3071 | An `alignment` or `spacing` setting has a bad `default`, `options` or `axis` | Use `start`, `center` or `end`; a spacing default is a number or `{ top, end, bottom, start }`. |
 | SN3059 | Warning: `tokens.layout.contentWidth` is not `"full"` or `"<3-4 digits>px"`; it is ignored | Use `"full"` or a width such as `"1200px"` |
 | SN3058 | Warning: a key in `tokens.colors` is not lower-case letters, digits and dashes (for example `sageSoft`); it is not emitted as a `--hk-color-*` variable | Rename the key to kebab-case, such as `sage-soft`, and use `var(--hk-color-sage-soft)`. |
 

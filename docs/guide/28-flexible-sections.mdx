@@ -1,0 +1,259 @@
+# 28. Flexible sections
+
+Section and block schemas can group settings, apply style presets, hold other
+blocks, take values that change by screen size, offer padding and margin
+controls, align blocks, and show a setting only when something else is true.
+None of it needs JavaScript: it is all data in `<hk-schema>` and `theme.json`,
+and everything that reaches the page compiles to CSS.
+
+Every feature is optional. A schema written before them compiles and renders
+as it did.
+
+## Setting groups
+
+A long list of settings folds into labelled groups the merchant can open and
+close. Declare them under `settingGroups`, then put a setting in one with
+`group`.
+
+```html
+<hk-schema>
+{
+  "name": { "en": "Banner", "ar": "لافتة" },
+  "version": 1,
+  "settingGroups": {
+    "content": { "label": { "en": "Content", "ar": "المحتوى" } },
+    "layout": {
+      "label": { "en": "Layout", "ar": "التخطيط" },
+      "description": { "en": "Spacing and alignment", "ar": "المسافات والمحاذاة" },
+      "collapsed": true
+    }
+  },
+  "settings": {
+    "title": { "type": "text", "label": "Title", "default": "Sale", "group": "content" },
+    "padding": { "type": "spacing", "label": "Padding", "group": "layout" }
+  }
+}
+</hk-schema>
+```
+
+- `label` is required. `description` is optional. Both are a string or
+  `{ "en", "ar" }`.
+- Every group can be opened and closed; `"collapsed": true` starts it closed.
+- A setting whose `group` is not declared is a warning (`SN3067`), not an
+  error. Without `settingGroups` the old behaviour stays: `group` is a free
+  name.
+- `theme.json` takes `settingGroups` too, for the theme settings. The token
+  groups (`colors`, `typography`, `spacing`, `shadows`, `borders`, `layout`,
+  `buttons`, `cards`) are labelled for you; declare one with the same id to
+  override its label.
+
+## Style presets
+
+A style preset is a named bundle of setting values, defined once in
+`theme.json`. A section or block lists the presets it takes.
+
+```json
+{
+  "stylePresets": {
+    "dark-band": {
+      "label": { "en": "Dark band", "ar": "شريط داكن" },
+      "description": { "en": "White text on the primary colour", "ar": "نص أبيض على اللون الأساسي" },
+      "settings": { "background": "theme:primary", "align": "center", "pad": { "top": 40, "bottom": 40 } }
+    }
+  }
+}
+```
+
+```html
+<hk-schema>
+{ "name": "Banner", "version": 1, "stylePresets": ["dark-band"], "settings": { … } }
+</hk-schema>
+```
+
+The section gets a `style_preset` select (`none` plus the listed presets, each
+with its label). The value of a setting is, in this order: its default, the
+preset's value, what the merchant saved. A preset never overrides something
+the merchant set.
+
+- Every preset setting must exist in each schema that lists the preset, and
+  its value must be one that setting accepts (`SN3066`).
+- A schema that lists a preset the theme does not define is `SN3065`.
+- `style_preset` and the id `none` are reserved.
+- A preset's `settings` can set any setting of the schema, including
+  responsive, spacing and alignment settings.
+
+## Nested sections
+
+A container is a section whose schema allows blocks, and whose blocks allow
+blocks. Sections do not nest inside sections; the block model does the
+job, with the same editor, defaults and validation.
+
+```html
+<!-- sections/columns.snf -->
+<div class="cols">{% for b in section.blocks %}<hk-block of="{{ b }}" />{% endfor %}</div>
+<hk-schema>
+{ "name": "Columns", "version": 1, "blocks": { "allowed": ["column"], "max": 4 }, "settings": {} }
+</hk-schema>
+
+<!-- blocks/column.snf -->
+<div class="col">{% for b in block.blocks %}<hk-block of="{{ b }}" />{% endfor %}</div>
+<hk-schema>
+{ "name": "Column", "version": 1, "blocks": { "allowed": ["heading", "text", "button"], "max": 8 }, "settings": {} }
+</hk-schema>
+```
+
+**The depth limit is two block levels**: section > block > block. A third
+level in a template's default sections is `SN3029`; at render, blocks deeper
+than that are not rendered. A block may allow its own type, as above, to repeat
+down to the limit.
+
+## Responsive values
+
+A `number`, `range`, `select`, `spacing` or `alignment` setting with
+`"responsive": true` stores `{ "base", "tablet", "desktop", "mobile" }`
+instead of one value, and the editor shows the value per screen size.
+
+```json
+"gap": {
+  "type": "number", "label": "Gap", "min": 0, "max": 80,
+  "default": { "base": 16, "desktop": 24 }, "responsive": true
+}
+```
+
+| Key | Applies | CSS |
+|---|---|---|
+| `base` | always | the plain rule |
+| `desktop` | at the `desktop` breakpoint and wider (1280px) | `@media (min-width: …)` |
+| `tablet` | below the `tablet` breakpoint (1024px) | `@media (max-width: …)` |
+| `mobile` | below the `mobile` breakpoint (640px) | `@media (max-width: …)` |
+
+The rules are written in that order, so `mobile` wins over `tablet`. Give the
+value to a tag that takes a responsive prop and it writes the media queries:
+
+```html
+<hk-stack gap="{{ section.settings.gap }}"> … </hk-stack>
+```
+
+A saved value can leave keys out: `{ "base": 12, "tablet": 8 }`. A
+`tablet-gap` or `mobile-gap` attribute on the same tag overrides that key of
+the setting. The widths are the theme's `breakpoints` tokens (see
+[Design tokens](27-design-tokens.mdx)); the media queries of the built-in tags
+use them. `responsive` on any other type is ignored with a warning
+(`SN3068`).
+
+## Spacing controls
+
+`"type": "spacing"` is a padding or margin box with four sides. The sides are
+**logical**: `top`, `end`, `bottom` and `start`. `start` and `end` are the inline
+sides, so they swap in right-to-left without a second setting.
+
+```json
+"padding": {
+  "type": "spacing", "label": "Padding", "max": 160, "responsive": true,
+  "default": { "top": 24, "end": 16, "bottom": 24, "start": 16 }
+}
+```
+
+A side is a number of px (0 to `max`, 240 by default), a `spacing.<key>` token
+(`"spacing.4"`) or a `var(--hk-...)` reference. A bare number is every side. A
+physical key such as `left` is ignored.
+
+`hk-section` and `hk-container` take `padding` and `margin` props:
+
+```html
+<hk-section padding="{{ section.settings.padding }}" margin="{{ section.settings.margin }}"> … </hk-section>
+```
+
+They compile to `padding-block-start`, `padding-inline-end`,
+`padding-block-end` and `padding-inline-start` (and the `margin-` forms), per
+breakpoint:
+
+```css
+.sn-c1{padding-block-start:24px;padding-inline-end:16px;padding-block-end:24px;padding-inline-start:16px}
+@media (max-width:1023px){.sn-c1{padding-inline-start:8px}}
+```
+
+A malformed default is `SN3071`.
+
+## Block alignment
+
+`"type": "alignment"` is `start`, `center` or `end`. It is responsive, and
+logical: `start` is the right edge in right-to-left. `"axis"` is `"inline"`
+(along the line, the default) or `"block"` (up and down); it only tells the
+editor which icons to draw.
+
+A block schema with settings named **`align`** and **`valign`** of type
+`alignment` is aligned by its wrapper, with no template code:
+
+```html
+<hk-schema>
+{
+  "name": "Card", "version": 1,
+  "settings": {
+    "align": { "type": "alignment", "label": "Align", "default": "start", "responsive": true },
+    "valign": { "type": "alignment", "label": "Vertical align", "axis": "block", "default": "start", "responsive": true }
+  }
+}
+</hk-schema>
+```
+
+```css
+[data-hk-block="b1"]{display:flex;flex-direction:column;align-items:center;text-align:center}
+@media (min-width:1280px){[data-hk-block="b1"]{align-self:flex-end;justify-content:flex-end}}
+```
+
+`align` lines the block's content up on that edge. `valign` places the block
+inside a grid or a row, and its content inside a wrapper taller than itself.
+The values are also in the template as `block.layout.align` and
+`block.layout.valign`.
+
+## Conditional visibility
+
+`visible_if` shows a setting only when a condition holds. The old form,
+`{ "setting": "x", "equals": value }`, still works.
+
+| Form | Meaning |
+|---|---|
+| `{ "setting": "layout", "equals": "grid" }` | the setting equals a value |
+| `{ "setting": "layout", "not_equals": "list" }` | it does not |
+| `{ "setting": "layout", "in": ["grid", "masonry"] }` | it is one of the values |
+| `{ "setting": "layout", "not_in": ["list"] }` | it is none of them |
+| `{ "setting": "show_title" }` | it is on (not false, empty, `0` or an empty list) |
+| `{ "token": "buttons.primary.case", "equals": "uppercase" }` | a [design token](27-design-tokens.mdx) has a value |
+| `{ "and": [ … ] }`, `{ "or": [ … ] }`, `{ "not": { … } }` | combine conditions |
+
+A value to compare with can be a string, number, boolean or `null`, or a
+reference to another setting or a token: `{ "setting": "mobile_columns" }`,
+`{ "token": "colors.accent" }`.
+
+```json
+"columns": {
+  "type": "number", "label": "Columns", "default": 3,
+  "visible_if": { "and": [
+    { "setting": "layout", "in": ["grid", "masonry"] },
+    { "not": { "setting": "compact", "equals": true } }
+  ] }
+}
+```
+
+A number and its text compare equal (`3` and `"3"`). One condition nests at
+most 4 levels and has at most 16 tests.
+
+The condition is data. The editor and the page renderer evaluate it; a theme
+never runs code. In a template, `section.visible.<setting>` and
+`block.visible.<setting>` are `true` or `false` for every setting (`true` when
+it has no `visible_if`):
+
+```html
+{% if section.visible.button_link %}<a href="{{ section.settings.button_link }}">…</a>{% endif %}
+```
+
+A hidden setting still keeps and renders its saved value; `visible_if` does not
+discard anything.
+
+### Errors
+
+A condition in the new form that is malformed is `SN3069`; one that names a
+setting or token that does not exist is `SN3070`. The old
+`{ setting, equals }` form that names a missing setting is only a warning, so
+a theme that has one keeps compiling.

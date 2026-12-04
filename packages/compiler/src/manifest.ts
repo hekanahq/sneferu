@@ -1,6 +1,6 @@
 import { closest } from './validate';
 import { checkReservedSettings, validateCheckout } from './checkout';
-import { ENGINE_VERSION, FONTS, validateDesignTokens, err, isMoneyFormat, normalizeFieldLabels, normalizeLabel, warn, type Diagnostic, type FieldSchema, type ThemeCheckout } from '@hekana/sneferu-core';
+import { ENGINE_VERSION, FONTS, validateDesignTokens, normalizeStylePresets, normalizeSettingGroups, TOKEN_SETTING_GROUPS, type StylePreset, type SettingGroup, err, isMoneyFormat, normalizeFieldLabels, normalizeLabel, warn, type Diagnostic, type FieldSchema, type ThemeCheckout } from '@hekana/sneferu-core';
 
 const COLOR_KEY = /^[a-z][a-z0-9-]*$/;
 
@@ -14,6 +14,10 @@ export interface Manifest {
   money?: { format?: 'decimal' | 'whole' };
   /** Checkout branding (theme.json `checkout`): only valid, normalised values; absent when empty. */
   checkout?: ThemeCheckout;
+  /** Named bundles of setting values a section or block can apply (`stylePresets` in theme.json). */
+  stylePresets?: Record<string, StylePreset>;
+  /** The labelled, collapsible groups of the settings, the token groups included (`settingGroups` in theme.json). */
+  settingGroups?: Record<string, SettingGroup>;
 }
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -80,6 +84,10 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
     }
   }
   out.push(...validateDesignTokens(m.tokens, at));
+  const sp = normalizeStylePresets((m as { stylePresets?: unknown }).stylePresets, at);
+  out.push(...sp.diagnostics);
+  const sg = normalizeSettingGroups((m as { settingGroups?: unknown }).settingGroups, at);
+  out.push(...sg.diagnostics);
 
   const money = (m as { money?: unknown }).money;
   if (money !== undefined) {
@@ -94,6 +102,7 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
   out.push(...co.diagnostics);
   const settings = normalizeFieldLabels(m.settings);
   for (const k of settings.bad) out.push(warn('SN3031', `settings.${k}: label must be a string or { en } (ar is optional)`, at));
-  const { checkout: _raw, ...rest } = m as Manifest;
-  return { manifest: { ...rest, name: name!, description: description!, settings: settings.schema, ...(co.checkout ? { checkout: co.checkout } : {}) }, diagnostics: out };
+  const { checkout: _raw, stylePresets: _sp, settingGroups: _sg, ...rest } = m as Manifest;
+  const groups = { ...TOKEN_SETTING_GROUPS, ...sg.groups };
+  return { manifest: { ...rest, name: name!, description: description!, settings: settings.schema, ...(co.checkout ? { checkout: co.checkout } : {}), ...(Object.keys(sp.presets).length ? { stylePresets: sp.presets } : {}), settingGroups: groups }, diagnostics: out };
 }

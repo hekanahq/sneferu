@@ -1,12 +1,14 @@
+import { ALIGNMENTS, coerceSpacing } from './layout-values';
+import type { VisibleIf } from './visibility';
 export type FieldType =
   | 'text' | 'textarea' | 'rich_text' | 'number' | 'range' | 'boolean' | 'select' | 'color'
-  | 'image' | 'video' | 'link' | 'product' | 'collection' | 'spacing' | 'typography' | 'icon'
+  | 'image' | 'video' | 'link' | 'product' | 'collection' | 'spacing' | 'alignment' | 'typography' | 'icon'
   /** A menu handle (`main`, `footer`): what `menu(section.settings.menu)` reads. */
   | 'menu'
   /** A value bound from the page (a product, `paginate`, `localization`), not something a merchant edits. */
   | 'data';
 
-export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'typography', 'icon', 'menu', 'data'] as const;
+export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'typography', 'icon', 'menu', 'data'] as const;
 
 /**
  * What the builder's inspector needs to know per field type: the control to draw, the shape of the stored
@@ -27,6 +29,7 @@ export const FIELD_INSPECTORS: Readonly<Record<FieldType, { control: string; val
   product: { control: 'product-picker', value: 'string', editable: true, localizable: false, responsive: false },
   collection: { control: 'collection-picker', value: 'string', editable: true, localizable: false, responsive: false },
   spacing: { control: 'spacing', value: 'object', editable: true, localizable: false, responsive: true },
+  alignment: { control: 'alignment', value: 'string', editable: true, localizable: false, responsive: true },
   typography: { control: 'typography', value: 'object', editable: true, localizable: false, responsive: true },
   icon: { control: 'icon-picker', value: 'string', editable: true, localizable: false, responsive: false },
   menu: { control: 'menu-picker', value: 'string', editable: true, localizable: false, responsive: false },
@@ -41,8 +44,14 @@ export interface Field {
   required?: boolean;
   min?: number; max?: number; step?: number;
   options?: string[];
+  /** select: a label per option, for the editor. Shown instead of the raw option text. */
+  optionLabels?: Record<string, { ar: string; en: string }>;
+  /** number, range, select, spacing, alignment: the value may be `{ base, tablet, desktop, mobile }`. */
   responsive?: boolean;
-  visible_if?: { setting: string; equals: unknown };
+  /** alignment: `inline` (across the line, the default) or `block` (up and down). Both are logical, so `start` flips in right-to-left. */
+  axis?: 'inline' | 'block';
+  /** Show the setting only when this holds. `{ setting, equals }` as before, plus `not_equals`, `in`, `not_in`, `token`, `and`, `or`, `not` (see visibility.ts). */
+  visible_if?: VisibleIf;
   maxLength?: number;
   /** text, textarea, rich_text: the value may be { ar?, en? } and resolves by the page locale. */
   localized?: boolean;
@@ -53,13 +62,13 @@ export type FieldSchema = Record<string, Field>;
 /** A field as an author writes it: the label may be "Text", { en } or { ar, en }. */
 export type FieldInput = Omit<Field, 'label'> & { label: string | { en: string; ar?: string } };
 export type FieldSchemaInput = Record<string, FieldInput>;
-export type Breakpoint = 'base' | 'tablet' | 'mobile';
-export type Responsive<T> = T | { base?: T; tablet?: T; mobile?: T };
+export type Breakpoint = 'base' | 'desktop' | 'tablet' | 'mobile';
+export type Responsive<T> = T | { base?: T; desktop?: T; tablet?: T; mobile?: T };
 
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 const TOKEN = /^theme:[a-z][a-z0-9-]*$/;
 const isBp = (v: unknown): v is Record<string, unknown> =>
-  typeof v === 'object' && v !== null && Object.keys(v).every((k) => k === 'base' || k === 'tablet' || k === 'mobile');
+  typeof v === 'object' && v !== null && Object.keys(v).every((k) => k === 'base' || k === 'desktop' || k === 'tablet' || k === 'mobile');
 
 function coerceScalar(f: Field, v: unknown): unknown {
   switch (f.type) {
@@ -70,6 +79,8 @@ function coerceScalar(f: Field, v: unknown): unknown {
     }
     case 'boolean': return v === true || v === 'true' || v === 'yes' || v === 1 ? true : v === false || v === 'false' || v === 'no' || v === 0 ? false : f.default;
     case 'select': return typeof v === 'string' && (f.options ?? []).includes(v) ? v : f.default;
+    case 'alignment': return typeof v === 'string' && (ALIGNMENTS as readonly string[]).includes(v) ? v : f.default;
+    case 'spacing': return coerceSpacing(v, f.min ?? 0, f.max ?? 240) ?? f.default;
     case 'color': return typeof v === 'string' && (HEX.test(v) || TOKEN.test(v)) ? v : f.default;
     default: {
       if (typeof v !== 'string') return f.default;
@@ -105,7 +116,7 @@ export function coerceSetting(f: Field, v: unknown, locale?: Locale): unknown {
   if (v === undefined) return f.default;
   if (f.responsive && isBp(v)) {
     const out: Record<string, unknown> = {};
-    for (const bp of ['base', 'tablet', 'mobile'] as const) if (v[bp] !== undefined) out[bp] = coerceScalar(f, v[bp]);
+    for (const bp of ['base', 'desktop', 'tablet', 'mobile'] as const) if (v[bp] !== undefined) out[bp] = coerceScalar(f, v[bp]);
     return out;
   }
   return coerceScalar(f, v);
