@@ -37,6 +37,30 @@
     },
     "radius": {
       "md": "20px"
+    },
+    "typography": {
+      "sizes": {
+        "base": "16px",
+        "xl": "21px"
+      },
+      "weights": {
+        "semibold": 600
+      }
+    },
+    "shadows": {
+      "lg": "0 12px 32px rgba(31,36,51,.14)"
+    },
+    "buttons": {
+      "primary": {
+        "padding": "8px 28px",
+        "radius": "999px",
+        "weight": 600,
+        "case": "none"
+      }
+    },
+    "cards": {
+      "radius": "16px",
+      "imageRatio": "5 / 6"
     }
   }
 }

@@ -1,6 +1,6 @@
 import { closest } from './validate';
 import { checkReservedSettings, validateCheckout } from './checkout';
-import { ENGINE_VERSION, FONTS, err, isMoneyFormat, normalizeFieldLabels, normalizeLabel, warn, type Diagnostic, type FieldSchema, type ThemeCheckout } from '@hekana/sneferu-core';
+import { ENGINE_VERSION, FONTS, validateDesignTokens, err, isMoneyFormat, normalizeFieldLabels, normalizeLabel, warn, type Diagnostic, type FieldSchema, type ThemeCheckout } from '@hekana/sneferu-core';
 
 const COLOR_KEY = /^[a-z][a-z0-9-]*$/;
 
@@ -79,6 +79,8 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
       }
     }
   }
+  out.push(...validateDesignTokens(m.tokens, at));
+
   const money = (m as { money?: unknown }).money;
   if (money !== undefined) {
     const ok = typeof money === 'object' && money !== null && !Array.isArray(money)

@@ -6,6 +6,8 @@ export interface RenderContext {
   currency: string;
   store: Record<string, unknown>;
   settings: Record<string, unknown>;
+  /** The manifest `tokens`, for the `token()` lookup. Set by the page renderer. */
+  tokens?: unknown;
   data: Record<string, unknown>;
   collections: Record<string, { title?: string; products: unknown[] }>;
   products: Record<string, unknown>;

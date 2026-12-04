@@ -48,6 +48,8 @@ export function validateTemplate(
     settingsSchema?: Record<string, unknown>;
     /** theme.json `settings`. */
     themeSettings?: Record<string, unknown>;
+    /** The paths `token()` accepts in this theme (see `tokenPaths`). */
+    tokenPaths?: ReadonlySet<string>;
     /** For `kind: 'template'`: the template's name (`product`, `collection.sale`, …). */
     templateName?: string;
   },
@@ -83,6 +85,11 @@ export function validateTemplate(
     if (!e || d > LIMITS.renderDepth) return;
     switch (e.k) {
       case 'lookup':
+        if (e.fn === 'token' && opts.tokenPaths) {
+          const a = e.args[0];
+          if (e.args.length !== 1 || !a) out.push(err('SN3063', "token() takes one argument: a token path such as token('spacing.4')", at(n)));
+          else if (a.k === 'lit' && (typeof a.v !== 'string' || !opts.tokenPaths.has(a.v))) out.push(err('SN3063', `token(${JSON.stringify(a.v)}): not a token; ${closest(String(a.v), [...opts.tokenPaths]) ? `did you mean '${closest(String(a.v), [...opts.tokenPaths])}'?` : "see the token reference for the list of paths"}`, at(n)));
+        }
         if ((e.fn === 'collection' || e.fn === 'product' || e.fn === 'menu') && e.args[0]?.k === 'path') checkSetting(e.args[0].p, [e.fn], `${e.fn}(${e.args[0].p.join('.')})`, n);
         e.args.forEach((a) => exprs(a, n, d + 1)); break;
       case 'path':

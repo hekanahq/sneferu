@@ -16,6 +16,7 @@ export * from './page-types';
 export * from './context-types';
 export * from './paginate';
 export * from './tokens';
+export * from './design-tokens';
 export * from './extensions';
 export * from './migrations';
 export * from './checkout';

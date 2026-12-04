@@ -1,8 +1,9 @@
 import type { FieldSchema } from './fields';
 import { FONTS } from './fonts';
+import { designTokenSettings, type DesignTokens } from './design-tokens';
 
 /** The theme tokens a manifest declares (`theme.json` `tokens`). */
-export interface ManifestTokens {
+export interface ManifestTokens extends DesignTokens {
   colors?: Record<string, string>;
   fonts?: { heading?: string; body?: string; mono?: string };
   radius?: Record<string, string>;
@@ -49,5 +50,6 @@ export function tokenSettings(tokens: ManifestTokens | undefined): FieldSchema {
   out.token_button_style = { type: 'select', label: { ar: 'شكل الأزرار', en: 'Button style' }, options: [...TOKEN_BUTTON_STYLES], default: 'solid', group: 'buttons' };
   out.token_container_width = { type: 'range', label: { ar: 'عرض المحتوى', en: 'Content width (px)' }, min: 960, max: 1600, step: 20, default: px(t.layout?.contentWidth) ?? 1200, group: 'layout' };
   out.token_container_fit = { type: 'select', label: { ar: 'نمط عرض المحتوى', en: 'Content width mode' }, options: [...TOKEN_CONTAINER_FITS], default: t.layout?.contentWidth === 'full' ? 'full' : 'contained', group: 'layout' };
+  Object.assign(out, designTokenSettings(t));
   return out;
 }

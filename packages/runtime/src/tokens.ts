@@ -1,4 +1,4 @@
-import { escapeAttr, SPACING_SCALE, SPACING_STEPS, TOKEN_BUTTON_STYLES, TOKEN_SPACINGS } from '@hekana/sneferu-core';
+import { designTokenDeclarations, escapeAttr, SPACING_SCALE, SPACING_STEPS, TOKEN_BUTTON_STYLES, TOKEN_SPACINGS } from '@hekana/sneferu-core';
 
 const CSS_VALUE = /^[#a-zA-Z0-9.,%() -]{1,80}$/;
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -68,6 +68,7 @@ export function themeTokenCss(manifest: { id: string; tokens?: unknown }, settin
     const [bg, fg, border] = style === 'outline' ? ['transparent', accent, accent] : style === 'soft' ? [`color-mix(in srgb,${accent} 14%,transparent)`, accent, 'transparent'] : [accent, 'var(--hk-color-on-accent,var(--hk-color-background))', accent];
     decl.push(`--hk-btn-bg:${bg}`, `--hk-btn-fg:${fg}`, `--hk-btn-border:${border}`);
   }
+  decl.push(...designTokenDeclarations(tokens, s));
   for (const k of ['primary', 'secondary', 'accent', 'background', 'text']) decl.push(`--color-${k}:var(--hk-color-${k})`);
   decl.push('background:var(--hk-color-background);color:var(--hk-color-text)');
   return `[data-hk-theme="${escapeAttr(String(manifest.id))}"]{${decl.join(';')}}`;

@@ -1,0 +1,145 @@
+# 27. Design tokens
+
+Tokens are the named values of a design: a spacing scale, type sizes and weights,
+shadows, borders, container widths, breakpoints, button styles and card styles.
+A theme declares them under `tokens` in `theme.json`. Sneferu validates them,
+turns them into CSS custom properties, lets a template read them with
+`token()`, and shows them in the editor with Arabic and English labels.
+
+Every token has a default. A theme that declares none renders exactly as it did
+before, and a theme can declare as few or as many as it wants.
+
+## Declare tokens
+
+```json
+{
+  "tokens": {
+    "colors": { "primary": "#111827", "accent": "#B45309" },
+    "spacing": { "3": "16px", "4": "1.5rem", "gutter": "20px" },
+    "typography": {
+      "sizes": { "base": "16px", "lg": "1.125rem" },
+      "weights": { "semibold": 600 },
+      "lineHeights": { "normal": 1.5 }
+    },
+    "shadows": { "md": "0 4px 12px rgba(0,0,0,.1)" },
+    "borders": { "width": { "thin": "1px" }, "style": "solid", "color": "theme:primary" },
+    "containers": { "xl": "1280px" },
+    "breakpoints": { "mobile": 640, "tablet": 1024, "desktop": 1280 },
+    "buttons": {
+      "primary": { "padding": "12px 24px", "radius": "999px", "weight": 700, "case": "uppercase" },
+      "link": { "padding": "0", "radius": "0", "weight": 500, "case": "none" }
+    },
+    "cards": { "padding": "16px", "radius": "12px", "border": "thin", "shadow": "md", "imageRatio": "4 / 3" }
+  }
+}
+```
+
+## The tokens, their names and their defaults
+
+The path is the key in `theme.json` (and the argument of `token()`). The CSS
+variable is what the page gets. The setting is the id in the edit package's
+settings schema.
+
+| Path | CSS variable | Setting | Default |
+|---|---|---|---|
+| `spacing.<key>` | `--hk-space-<key>` | `token_space_<key>` | `1` 4px, `2` 8px, `3` 16px, `4` 24px, `5` 40px, `6` 64px, `7` 96px, `8` 128px |
+| `typography.sizes.<key>` | `--hk-font-size-<key>` | `token_font_size_<key>` | `xs` 12px, `sm` 14px, `base` 16px, `lg` 18px, `xl` 22px, `2xl` 28px, `3xl` 36px, `4xl` 48px |
+| `typography.weights.<key>` | `--hk-font-weight-<key>` | `token_font_weight_<key>` | `regular` 400, `medium` 500, `semibold` 600, `bold` 700 |
+| `typography.lineHeights.<key>` | `--hk-line-height-<key>` | `token_line_height_<key>` | `tight` 1.2, `snug` 1.35, `normal` 1.5, `relaxed` 1.7 |
+| `shadows.<key>` | `--hk-shadow-<key>` | `token_shadow_<key>` | `sm`, `md`, `lg` (soft black shadows) |
+| `borders.width.<key>` | `--hk-border-width-<key>` | `token_border_width_<key>` | `thin` 1px, `medium` 2px, `thick` 4px |
+| `borders.style` | `--hk-border-style` | `token_border_style` | `solid` (also `dashed`, `dotted`) |
+| `borders.color` | `--hk-border-color` | `token_border_color` | `#E5E7EB` |
+| `containers.<key>` | `--hk-container-<key>` | `token_container_<key>` | `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1200px, `2xl` 1440px |
+| `breakpoints.<mobile\|tablet\|desktop>` | `--hk-bp-<name>` | `token_bp_<name>` | 640, 1024, 1280 |
+| `buttons.<variant>.padding` | `--hk-btn-<variant>-padding` | `token_btn_<variant>_padding` | `12px 24px` (`link`: `0`) |
+| `buttons.<variant>.radius` | `--hk-btn-<variant>-radius` | `token_btn_<variant>_radius` | `8px` (`link`: `0`) |
+| `buttons.<variant>.weight` | `--hk-btn-<variant>-weight` | `token_btn_<variant>_weight` | 600 (`link`: 500) |
+| `buttons.<variant>.case` | `--hk-btn-<variant>-transform` | `token_btn_<variant>_case` | `none` (also `uppercase`, `lowercase`, `capitalize`) |
+| `cards.padding` | `--hk-card-padding` | `token_card_padding` | `16px` |
+| `cards.radius` | `--hk-card-radius` | `token_card_radius` | `8px` |
+| `cards.border` | `--hk-card-border` | `token_card_border` | `none` (or a `borders.width` key) |
+| `cards.shadow` | `--hk-card-shadow` | `token_card_shadow` | `none` (or a `shadows` key) |
+| `cards.imageRatio` | `--hk-card-image-ratio` | `token_card_image_ratio` | `1 / 1` |
+
+The button variants are `primary`, `secondary`, `outline` and `link`.
+
+Rules for the keys and values:
+
+- In the key-value maps (`spacing`, `typography.*`, `shadows`, `borders.width`,
+  `containers`) you can change a default or add your own key: lower-case
+  letters, digits and dashes, 1 to 24 characters, at most 24 keys per map.
+  `containers.width` and `containers.fit` are reserved.
+- A **length** is `"16px"`, `"1.5rem"`, `"1em"`, `"0"`, or a bare number of px.
+- A **weight** is 100 to 900 in steps of 100. A **line height** is a number from
+  0.8 to 3.
+- A **shadow** is `none` or plain `box-shadow` syntax (no `url()`, no `;`).
+- A **colour** is `#rrggbb` or `theme:<colour>` (a key of `tokens.colors`).
+- `breakpoints` must grow: `mobile < tablet < desktop`, each from 320 to 2560.
+- `cards.border` names a `borders.width` key and builds the border from the
+  width, `borders.style` and `borders.color`. `cards.shadow` names a `shadows`
+  key.
+
+`colors`, `fonts`, `radius` and `layout.contentWidth` work as before.
+
+## CSS output
+
+Each token becomes a custom property on the theme's root element, for example
+`--hk-space-4:24px`. A token the theme does not declare, and the editor has not
+changed, is not written: `token()` carries the default (see below), so the page
+is the same and existing themes produce the same CSS as before.
+
+Use the variables in your own stylesheet. Give the default as the fallback so
+the rule works whether or not the token was declared:
+
+```css
+.promo { padding: var(--hk-space-4, 24px); box-shadow: var(--hk-shadow-md); }
+.sn-btn { border-radius: var(--hk-btn-primary-radius, 8px); }
+```
+
+## Read a token in a template
+
+`token('<path>')` returns `var(--hk-...)` with the default as the fallback. It
+takes any path in the table above, plus `colors.<name>`, `radius.sm`,
+`radius.md`, `radius.lg` and `layout.contentWidth`.
+
+```html
+<hk-stack gap="{{ token('spacing.4') }}">
+  <hk-text text="{{ section.settings.title }}" color="{{ token('colors.accent') }}" />
+</hk-stack>
+```
+
+`{{ token('spacing.4') }}` renders `var(--hk-space-4,24px)`. Length props of the
+built-in tags (`gap`, `padding-y`, ...) and colour props accept it. A path that
+is not a token is a compile error (`SN3063`) with a suggestion.
+
+## Breakpoints
+
+The breakpoints are the widths the responsive props switch at. `tablet-` props
+apply below the `tablet` width, `mobile-` props below the `mobile` width. Media
+queries cannot read custom properties, so Sneferu writes your numbers into the
+media queries of the built-in tags when it renders. Rules in your own `.css`
+file are yours: write the same numbers there.
+
+```json
+"breakpoints": { "mobile": 480, "tablet": 900, "desktop": 1440 }
+```
+
+## In the editor
+
+Every token is in the edit package's settings schema (`manifest.settings`),
+under the groups `spacing`, `typography`, `shadows`, `borders`, `layout`,
+`buttons` and `cards`, with an Arabic and an English label. Lengths are edited in
+px; a theme value in `rem` or `em` is shown converted, and kept when the
+merchant does not change it. A merchant's change overrides the theme value.
+
+## Errors
+
+Every problem is an error that names the file and the path:
+
+```text
+theme.json: tokens.buttons.primary.radius: "round" is not valid; expected a length such as "16px", "1rem", "0" or a number of px
+theme.json: tokens.breakpoints: must grow: mobile (900) < tablet (800) < desktop (1280)
+```
+
+See `SN3060` to `SN3063` in the [diagnostics reference](../diagnostics.mdx).
