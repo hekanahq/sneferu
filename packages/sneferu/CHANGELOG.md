@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.13.0
+
+### Minor Changes
+
+- 8433b22: `sneferu upgrade` (alias `sneferu update`) moves every Sneferu package in a theme project to the newest version: it reads the registry (honouring `.npmrc`), shows the packages and the release notes, asks before changing anything, keeps each package's `^`, `~` or exact range, installs with the package manager the lockfile points to, runs `sneferu validate`, and restores `package.json` and the lockfile if the install or the check fails. Options: `--to`, `--tag`, `--dry-run`, `--yes`, `--json`.
+
+  The CLI now prints a one-line notice after a command when a newer version is out. It checks at most once every 24 hours with a 1.5 second limit, caches the answer in the user config folder, and stays quiet in CI, when output is not a terminal, with `--json`, with `--no-update-check`, or when `SNEFERU_NO_UPDATE_CHECK` or `NO_UPDATE_NOTIFIER` is set. The notice and the help use the command name you ran (`sneferu` or `snf`). `--version` now reads the installed package version.
+
+- 9fff043: Theme fixtures. A theme can ship sample products, collections, menus, pages and the store name and logo in a `fixtures/` folder (JSON or YAML, Arabic and English). The compiler validates them with clear errors (SN6xxx), `sneferu validate` reports them, `sneferu dev` renders them automatically, and `.sneferu-dev/data.json` still overrides them. `sneferu init` scaffolds a default set: 12 products with variants and local SVG images, 3 collections, header and footer menus, and the about, contact and FAQ pages.
+
+### Patch Changes
+
+- Updated dependencies [9fff043]
+  - @hekana/sneferu-compiler@0.13.0
+  - @hekana/prettier-plugin-sneferu@0.13.0
+  - @hekana/sneferu-components@0.13.0
+  - @hekana/sneferu-controllers@0.13.0
+  - @hekana/sneferu-core@0.13.0
+  - @hekana/sneferu-runtime@0.13.0
+  - @hekana/sneferu-templates-default@0.13.0
+
 ## 0.12.0
 
 ### Minor Changes

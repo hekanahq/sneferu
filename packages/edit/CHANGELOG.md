@@ -1,5 +1,13 @@
 # @hekana/sneferu-edit
 
+## 0.13.0
+
+### Patch Changes
+
+- Updated dependencies [9fff043]
+  - @hekana/sneferu-compiler@0.13.0
+  - @hekana/sneferu-core@0.13.0
+
 ## 0.12.0
 
 ### Minor Changes
