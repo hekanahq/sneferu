@@ -18,8 +18,78 @@
       "background": "#FFFFFF",
       "text": "#111827"
     },
-    "fonts": { "heading": "Cairo", "body": "Cairo" },
-    "radius": { "md": "8px" },
-    "layout": { "contentWidth": "1200px" }
+    "fonts": {
+      "heading": "Cairo",
+      "body": "Cairo"
+    },
+    "radius": {
+      "md": "8px"
+    },
+    "layout": {
+      "contentWidth": "1200px"
+    },
+    "spacing": {
+      "1": "4px",
+      "2": "8px",
+      "3": "16px",
+      "4": "24px",
+      "5": "40px",
+      "6": "64px"
+    },
+    "typography": {
+      "sizes": {
+        "sm": "14px",
+        "base": "16px",
+        "lg": "18px",
+        "xl": "22px"
+      },
+      "weights": {
+        "regular": "400",
+        "semibold": "600",
+        "bold": "700"
+      },
+      "lineHeights": {
+        "normal": 1.5
+      }
+    },
+    "shadows": {
+      "md": "0 6px 18px rgba(17,24,39,.14)"
+    },
+    "borders": {
+      "width": {
+        "thin": "1px"
+      },
+      "style": "solid",
+      "color": "#E5E7EB"
+    },
+    "containers": {
+      "xl": "1200px"
+    },
+    "breakpoints": {
+      "mobile": 640,
+      "tablet": 1024,
+      "desktop": 1280
+    },
+    "buttons": {
+      "primary": {
+        "padding": "10px 24px",
+        "radius": "8px",
+        "weight": 600,
+        "case": "none"
+      },
+      "outline": {
+        "padding": "10px 24px",
+        "radius": "8px",
+        "weight": 600,
+        "case": "none"
+      }
+    },
+    "cards": {
+      "padding": "8px",
+      "radius": "8px",
+      "border": "thin",
+      "shadow": "md",
+      "imageRatio": "1 / 1"
+    }
   }
 }

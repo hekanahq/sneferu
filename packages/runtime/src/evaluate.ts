@@ -1,4 +1,4 @@
-import type { Expr } from '@hekana/sneferu-core';
+import { tokenVar, type Expr } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { FILTER_IMPLS } from './filters';
 import { translate } from './translate';
@@ -42,6 +42,7 @@ function lookup(fn: string, args: unknown[], ctx: RenderContext): unknown {
     case 't': return translate(ctx, a0);
     case 'settings': return get(ctx.settings, a0);
     case 'asset_url': { const p = assetPath(args[0]); return p === '' ? '' : ctx.assetUrl(p); }
+    case 'token': return tokenVar(args[0], ctx.tokens) ?? '';
     case 'url': return resolveUrl(ctx, args[0]);
     case 'menu': return lookupMenu(ctx, args[0]);
     default: return undefined;

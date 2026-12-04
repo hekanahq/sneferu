@@ -1,4 +1,4 @@
-import { coerceSetting, err, escapeAttr, isGroupName, isMoneyFormat, parseTemplateName, safeToken, sectionAllowedOn, safeUrl, toStr, validateIR, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type LocaleOverrides, type PageNode, type SectionGroups, type TagRegistry, type ThemeLocalization, type ThemeRequest } from '@hekana/sneferu-core';
+import { applyBreakpoints, resolveBreakpoints, coerceSetting, err, escapeAttr, isGroupName, isMoneyFormat, parseTemplateName, safeToken, sectionAllowedOn, safeUrl, toStr, validateIR, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type LocaleOverrides, type PageNode, type SectionGroups, type TagRegistry, type ThemeLocalization, type ThemeRequest } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { Budget, own, renderNodes, type Env } from './render';
 import { resolveUrl } from './url';
@@ -207,7 +207,7 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
   // theme.json money.format is the theme's default; a host value is used only when the theme has none
   const mf = isObj(artifact.manifest.money) ? artifact.manifest.money.format : undefined;
   const money = isMoneyFormat(mf) ? mf : isMoneyFormat(opts.ctx.money) ? opts.ctx.money : undefined;
-  const ctx: RenderContext = { ...opts.ctx, locale, dir, settings, money, translations: withOverrides(artifact, opts.ctx, opts.locale_overrides, locale) };
+  const ctx: RenderContext = { ...opts.ctx, locale, dir, settings, money, tokens: artifact.manifest.tokens, translations: withOverrides(artifact, opts.ctx, opts.locale_overrides, locale) };
   const env: Env = { ctx, registry: opts.registry, snippets: artifact.snippets, slots: {}, budget: new Budget(opts.limits), css: [], cssOnce: new Set(), controllers: new Set(), diagnostics: [], ids: { n: 0 }, depth: 0, include: 0, inspect: opts.inspect === true };
   const page = pageObjects(opts, artifact.manifest, locale);
   bindMenuRequest(ctx, page.request.path, locale);
@@ -283,7 +283,7 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
     return `<div data-hk-cart-fallback>${renderNodes([...opener, drawer], base, { ...env, slots: {} })}</div>`;
   };
   const html = `<div data-hk-theme="${escapeAttr(artifact.manifest.id)}" dir="${escapeAttr(dir)}" lang="${escapeAttr(locale)}">${inner}${cartFallback(inner)}</div>`;
-  const css = env.css.join('\n');
+  const css = applyBreakpoints(env.css.join('\n'), resolveBreakpoints(artifact.manifest.tokens, isObj(settings) ? settings : undefined));
   const ownsPage = Array.isArray(artifact.defaults?.templates) && artifact.defaults!.templates.includes(opts.template);
   const manifestLike = artifact.manifest as { id: string; tokens?: unknown };
   return {

@@ -2,12 +2,17 @@ import { safeUrl } from '@hekana/sneferu-core';
 
 export const BP_MEDIA = { tablet: '@media (max-width:1023px)', mobile: '@media (max-width:639px)' } as const;
 
+/** A `var(--hk-...)` reference, as `token()` returns, so a length or colour prop can take a design token. */
+const TOKEN_VAR = /^var\(--hk-[a-z0-9-]+(?:,[a-z0-9 .%-]{1,40})?\)$/;
+
 export function px(v: unknown, max = 400): string | null {
+  if (typeof v === 'string' && TOKEN_VAR.test(v)) return v;
   const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
   return Number.isFinite(n) ? `${Math.max(0, Math.min(max, n))}px` : null;
 }
 export function colorVar(v: unknown): string | null {
   if (typeof v !== 'string') return null;
+  if (/^var\(--hk-color-[a-z][a-z0-9-]*\)$/.test(v)) return v;
   if (/^theme:[a-z][a-z0-9-]*$/.test(v)) return `var(--hk-color-${v.slice(6)})`;
   if (/^#[0-9a-fA-F]{3,8}$/.test(v)) return v;
   return null;

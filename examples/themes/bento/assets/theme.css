@@ -3,7 +3,7 @@
 .bt {
   --bt-tile: 28px;
   --bt-gap: 12px;
-  --bt-shadow: 0 12px 32px color-mix(in srgb, var(--hk-color-text) 14%, transparent);
+  --bt-shadow: var(--hk-shadow-lg, 0 12px 32px color-mix(in srgb, var(--hk-color-text) 14%, transparent));
   background: var(--hk-color-background);
   color: var(--hk-color-text);
   line-height: 1.5;
@@ -25,10 +25,10 @@
 
 /* Buttons, badges: navy pills */
 .sn-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: 8px var(--hk-space-4, 28px);
-  border: 2px solid var(--hk-btn-border, var(--hk-color-primary)); border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: var(--hk-btn-primary-padding, 8px 28px);
+  border: 2px solid var(--hk-btn-border, var(--hk-color-primary)); border-radius: var(--hk-btn-primary-radius, 999px);
   background: var(--hk-btn-bg, var(--hk-color-primary)); color: var(--hk-btn-fg, var(--hk-color-on-primary));
-  font-weight: 600; font-size: 16px; text-decoration: none; cursor: pointer; transition: filter .15s;
+  font-weight: var(--hk-btn-primary-weight, 600); font-size: var(--hk-font-size-base, 16px); text-transform: var(--hk-btn-primary-transform, none); text-decoration: none; cursor: pointer; transition: filter .15s;
 }
 .sn-btn:hover { filter: brightness(1.12); }
 .sn-btn:focus-visible, .bt a:focus-visible, .bt summary:focus-visible { outline: 3px solid var(--hk-color-teal); outline-offset: 2px; }
@@ -110,7 +110,7 @@ a.bt-locale.sn-locale-switch, .bt-locale { padding-inline: 8px; font-size: 14px;
 .bt-covers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .bt-cover { position: relative; }
 .bt-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
-.bt-card img { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; border-radius: 16px; display: block; margin-bottom: 6px; transition: transform .15s ease; }
+.bt-card img { width: 100%; aspect-ratio: var(--hk-card-image-ratio, 5 / 6); object-fit: cover; border-radius: var(--hk-card-radius, 16px); display: block; margin-bottom: 6px; transition: transform .15s ease; }
 .bt-card .sn-title { font-size: 13px; font-weight: 600; line-height: 1.35; }
 .bt-card .sn-price { font-size: 12px; color: var(--hk-color-muted); }
 .bt-card:hover img { transform: translateY(-2px); }
@@ -122,7 +122,7 @@ a.bt-locale.sn-locale-switch, .bt-locale { padding-inline: 8px; font-size: 14px;
 
 /* Home: perks and the teal band */
 .bt-perks { padding-block: 0 24px; }
-.bt-perks-title { margin: 0 0 12px; font-size: 21px; font-weight: 600; }
+.bt-perks-title { margin: 0 0 12px; font-size: var(--hk-font-size-xl, 21px); font-weight: var(--hk-font-weight-semibold, 600); }
 .bt-perks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--bt-gap); }
 .bt-perk { display: grid; gap: 4px; align-content: start; padding: 22px 24px; border-radius: var(--bt-tile); }
 .bt-perk-title { margin: 6px 0 0; font-size: 18px; font-weight: 600; }

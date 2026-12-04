@@ -1,4 +1,4 @@
-import { IR_VERSION, ENGINE_VERSION, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
+import { IR_VERSION, ENGINE_VERSION, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
 import { checkFiles, IMAGE_ASSET, type ThemeFile } from './files';
 import { validateManifest, type Manifest } from './manifest';
 import { parseTemplate } from './parser';
@@ -132,6 +132,7 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   const manifestTokens = isObj(manifestJson) && isObj(manifestJson.tokens) ? manifestJson.tokens : {};
   const authored: Record<string, unknown> = isObj(manifestJson) && isObj(manifestJson.settings) ? manifestJson.settings : {};
   const themeSettings: Record<string, unknown> = { ...(isObj(manifestTokens.colors) ? tokenSettings(manifestTokens as never) : {}), ...authored };
+  const knownTokenPaths = new Set(tokenPaths(manifestTokens));
   const byDir = (dir: string) => [...text.keys()].filter((p) => p.startsWith(`${dir}/`) && isTemplateFile(p)).sort();
   const nameOf = (p: string) => stripTemplateExtension(p.split('/').pop()!);
   /** The real file of `sections/hero`: `.snf` or `.sneferu`; for a missing one, the `.snf` it should be. */
@@ -146,7 +147,7 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
     const own = isObj(parsed.schema) && isObj(parsed.schema.settings) ? parsed.schema.settings : {};
     const checked = hasErrors(parsed.diagnostics) ? [] : validateTemplate(parsed.nodes, { file: path, registry, snippets: snippetNames, kind,
       ...(templateName !== undefined ? { templateName } : {}),
-      ...(kind === 'section' || kind === 'block' ? { settingsSchema: own } : {}), themeSettings });
+      ...(kind === 'section' || kind === 'block' ? { settingsSchema: own } : {}), themeSettings, tokenPaths: knownTokenPaths });
     diagnostics.push(...checked);
     const ir = lower(parsed.nodes, registry);
     // the runtime re-checks every artifact; refuse here anything it would refuse there
