@@ -81,12 +81,19 @@ describe('join us blocks', () => {
     expect(after.sections[card]).toBeDefined();
   });
 
-  it('the banner can sit in the announcement and footer groups and and on pages; the card on pages', () => {
+  it('the banner can sit in the announcement and footer groups and on pages; the card on pages only', () => {
     const art = withDefaults(own(), registry);
-    expect(sectionAllowedOn(art.sections[banner]!, 'announcement')).toBe(true);
-    expect(sectionAllowedOn(art.sections[banner]!, 'footer')).toBe(true);
-    expect(sectionAllowedOn(art.sections[banner]!, 'index')).toBe(true);
-    expect(sectionAllowedOn(art.sections[card]!, 'product')).toBe(true);
+    const b = art.sections[banner]!.schema;
+    const c = art.sections[card]!.schema;
+    expect(sectionAllowedOn(b, 'announcement')).toBe(true);
+    expect(sectionAllowedOn(b, 'footer')).toBe(true);
+    expect(sectionAllowedOn(b, 'index')).toBe(true);
+    expect(sectionAllowedOn(b, 'header')).toBe(false);
+    expect(sectionAllowedOn(b, 'cart')).toBe(false);
+    expect(sectionAllowedOn(c, 'product')).toBe(true);
+    expect(sectionAllowedOn(c, 'announcement')).toBe(false);
+    expect(sectionAllowedOn(c, 'footer')).toBe(false);
+    expect(sectionAllowedOn(c, 'cart')).toBe(false);
   });
 
   it('prints a same-origin frame that carries the purpose', () => {
