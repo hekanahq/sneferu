@@ -1,4 +1,4 @@
-import { err, isGroupName, parseTemplateName, type Diagnostic, type GroupName, type PageNode } from '@hekana/sneferu-core';
+import { MAX_BLOCK_DEPTH, err, isGroupName, parseTemplateName, type Diagnostic, type GroupName, type PageNode } from '@hekana/sneferu-core';
 import type { SectionSchema } from './compile';
 
 /** A default section as a template's `<hk-schema>` or a group file lists it, after checking. */
@@ -9,7 +9,7 @@ const ID = /^[a-z0-9][a-z0-9_-]{0,39}$/;
 export const MAX_GROUP_SECTIONS = 12;
 export const MAX_TEMPLATE_SECTIONS = 24;
 /** Section -> block -> sub-block. */
-export const MAX_BLOCK_DEPTH = 2;
+export { MAX_BLOCK_DEPTH };
 export const MAX_BLOCKS_PER_PARENT = 50;
 
 export interface EntryCheck {

@@ -42,6 +42,26 @@
           "label": {
             "en": "Vertical padding"
           }
+        },
+        {
+          "name": "padding",
+          "attr": "padding",
+          "type": "spacing",
+          "max": 240,
+          "responsive": false,
+          "label": {
+            "en": "Padding"
+          }
+        },
+        {
+          "name": "margin",
+          "attr": "margin",
+          "type": "spacing",
+          "max": 240,
+          "responsive": false,
+          "label": {
+            "en": "Margin"
+          }
         }
       ]
     },
@@ -77,6 +97,26 @@
           "responsive": true,
           "label": {
             "en": "Horizontal padding"
+          }
+        },
+        {
+          "name": "padding",
+          "attr": "padding",
+          "type": "spacing",
+          "max": 240,
+          "responsive": false,
+          "label": {
+            "en": "Padding"
+          }
+        },
+        {
+          "name": "margin",
+          "attr": "margin",
+          "type": "spacing",
+          "max": 240,
+          "responsive": false,
+          "label": {
+            "en": "Margin"
           }
         }
       ]

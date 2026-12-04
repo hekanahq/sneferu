@@ -1,4 +1,4 @@
-import { applyBreakpoints, resolveBreakpoints, coerceSetting, err, escapeAttr, isGroupName, isMoneyFormat, parseTemplateName, safeToken, sectionAllowedOn, safeUrl, toStr, validateIR, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type LocaleOverrides, type PageNode, type SectionGroups, type TagRegistry, type ThemeLocalization, type ThemeRequest } from '@hekana/sneferu-core';
+import { applyBreakpoints, resolveBreakpoints, coerceSetting, err, escapeAttr, evaluateVisibleIf, resolveStylePreset, STYLE_PRESET_SETTING, type StylePreset, MAX_BLOCK_DEPTH, isGroupName, isMoneyFormat, parseTemplateName, safeToken, sectionAllowedOn, safeUrl, toStr, validateIR, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type LocaleOverrides, type PageNode, type SectionGroups, type TagRegistry, type ThemeLocalization, type ThemeRequest } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { Budget, own, renderNodes, type Env } from './render';
 import { resolveUrl } from './url';
@@ -14,7 +14,7 @@ import { bindMenuRequest } from './menus';
 interface Schemaed { ir: IRNode[]; schema: { settings: FieldSchema } }
 interface DefaultSection { type: string; settings: Record<string, unknown>; hidden?: boolean; blocks?: DefaultSection[] }
 export interface ArtifactLike {
-  manifest: { id: string; settings?: FieldSchema; defaultLocale?: string; tokens?: unknown; money?: unknown; locales?: string[] };
+  manifest: { id: string; settings?: FieldSchema; defaultLocale?: string; tokens?: unknown; stylePresets?: Record<string, StylePreset>; money?: unknown; locales?: string[] };
   layout: IRNode[];
   templates: Record<string, IRNode[]>;
   templateSections: Record<string, DefaultSection[]>;
@@ -73,11 +73,13 @@ export interface RenderOptions {
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const TEXTY = new Set<string>(['text', 'textarea', 'rich_text']);
-export const settingsFor = (schema: FieldSchema, props: unknown, locale: 'ar' | 'en') => {
+export const settingsFor = (schema: FieldSchema, props: unknown, locale: 'ar' | 'en', presets?: Readonly<Record<string, StylePreset>>) => {
   // defaults go through coerceSetting too, so a localized { ar, en } default resolves
   // a localized text field always resolves to a string, '' when it has neither value nor default
   const out: Record<string, unknown> = {};
   for (const [k, f] of Object.entries(schema)) if (f.default !== undefined || (f.localized && TEXTY.has(f.type))) out[k] = coerceSetting(f, undefined, locale);
+  // A style preset sits between the defaults and what the merchant saved.
+  if (presets && Object.hasOwn(schema, STYLE_PRESET_SETTING)) Object.assign(out, resolveStylePreset(schema, isObj(props) && props[STYLE_PRESET_SETTING] !== undefined ? props[STYLE_PRESET_SETTING] : out[STYLE_PRESET_SETTING], presets, locale));
   if (!isObj(props)) return out;
   for (const [k, f] of Object.entries(schema)) if (Object.hasOwn(props, k) && props[k] !== undefined) out[k] = coerceSetting(f, props[k], locale);
   return out;
@@ -214,16 +216,19 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
   const base: Scope = { ...(opts.scope ?? {}), store: ctx.store, locale, dir, ...page };
 
   /** A default entry as a page node; its blocks (and theirs) keep ids `default-i-j-k`. The renderer reads two levels under a section. */
-  const seed = (e: DefaultSection, id: string, depth = 0): PageNode => ({ id, type: e.type, props: e.settings, ...(depth < 2 && Array.isArray(e.blocks) ? { children: e.blocks.filter(isObj).map((b, j) => seed(b as DefaultSection, `${id}-${j}`, depth + 1)) } : {}) });
+  const seed = (e: DefaultSection, id: string, depth = 0): PageNode => ({ id, type: e.type, props: e.settings, ...(depth < MAX_BLOCK_DEPTH && Array.isArray(e.blocks) ? { children: e.blocks.filter(isObj).map((b, j) => seed(b as DefaultSection, `${id}-${j}`, depth + 1)) } : {}) });
   const sections: PageNode[] = Array.isArray(opts.sections) ? opts.sections : (own(artifact.templateSections, opts.template) ?? []).map((s, i) => seed(s, `default-${i}`));
 
   const defaultSections = new Set<string>(Array.isArray(artifact.defaults?.sections) ? artifact.defaults!.sections.filter((x): x is string => typeof x === 'string') : []);
   let usedDefaults = false;
   const MAX_BLOCKS = 100;
   /** Blocks of a section or block: hidden ones skipped, nested blocks (one more level) under `blocks`. */
-  const toBlocks = (list: unknown, depth: number): { id: unknown; type: string; settings: Record<string, unknown>; blocks: unknown[] }[] =>
+  const presets = artifact.manifest.stylePresets;
+  const visibleOf = (schema: FieldSchema, settings: Record<string, unknown>): Record<string, boolean> => Object.fromEntries(Object.entries(schema).map(([k, f]) => [k, f.visible_if === undefined || evaluateVisibleIf(f.visible_if, { settings, tokens: artifact.manifest.tokens })]));
+  const layoutOf = (schema: FieldSchema, settings: Record<string, unknown>): Record<string, unknown> => Object.fromEntries((['align', 'valign'] as const).filter((k) => schema[k]?.type === 'alignment' && settings[k] !== undefined).map((k) => [k, settings[k]]));
+  const toBlocks = (list: unknown, depth: number): { id: unknown; type: string; settings: Record<string, unknown>; visible: Record<string, boolean>; layout: Record<string, unknown>; blocks: unknown[] }[] =>
     (Array.isArray(list) ? list : []).filter((c): c is PageNode => isObj(c) && typeof c.type === 'string' && !c.hidden).slice(0, MAX_BLOCKS)
-      .map((c) => ({ id: c.id, type: c.type, settings: settingsFor(own(artifact.blocks, c.type)?.schema.settings ?? {}, c.props, locale), blocks: depth < 2 ? toBlocks(c.children, depth + 1) : [] }));
+      .map((c) => { const bs = own(artifact.blocks, c.type)?.schema.settings ?? {}; const settings = settingsFor(bs, c.props, locale, presets); return { id: c.id, type: c.type, settings, visible: visibleOf(bs, settings), layout: layoutOf(bs, settings), blocks: depth < MAX_BLOCK_DEPTH ? toBlocks(c.children, depth + 1) : [] }; });
 
   const renderSection = (node: PageNode, idPrefix = ''): string => {
     if (!isObj(node) || typeof node.type !== 'string') { env.diagnostics.push(err('SN4011', 'page section is malformed')); return '<!-- section unavailable -->'; }
@@ -231,7 +236,8 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
     if (!def) { env.diagnostics.push(err('SN4011', `section '${node.type}' is not in this theme`)); return `<!-- section ${escapeAttr(toStr(node.id))} unavailable -->`; }
     if (defaultSections.has(node.type)) usedDefaults = true;
     const blocks = toBlocks(node.children, 1);
-    const scope: Scope = { ...base, section: { id: node.id, type: node.type, settings: settingsFor(def.schema.settings, node.props, locale), blocks } };
+    const sectionSettings = settingsFor(def.schema.settings, node.props, locale, presets);
+    const scope: Scope = { ...base, section: { id: node.id, type: node.type, settings: sectionSettings, visible: visibleOf(def.schema.settings, sectionSettings), blocks } };
     const unavailable = `<!-- section ${escapeAttr(toStr(node.id))} unavailable -->`;
     if (env.budget.exceeded) return unavailable;
     // each section renders against what is left of the page budget, so one runaway

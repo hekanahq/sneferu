@@ -122,6 +122,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 25. [Preview inspector](docs/guide/25-preview-inspector.mdx): `/__inspector` with desktop/mobile, Arabic/English, section outlines, settings and tokens, and `preview --screenshots`
 26. [Upgrading Sneferu](docs/guide/26-upgrading-sneferu.mdx): `sneferu upgrade`, `--dry-run`, `--json`, rollback, and the new-version notice (how to turn it off)
 27. [Design tokens](docs/guide/27-design-tokens.mdx): spacing, type, shadows, borders, containers, breakpoints, button and card styles, the CSS variables, `token()` and the editor settings
+28. [Flexible sections](docs/guide/28-flexible-sections.mdx): setting groups, style presets, nested blocks, responsive values, spacing and alignment settings, `visible_if` with and/or
 
 ## Reference
 

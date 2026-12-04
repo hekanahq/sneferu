@@ -1,0 +1,116 @@
+import {
+  FIELD_INSPECTORS, STYLE_PRESET_SETTING, checkPresetAgainst, err, normalizeSettingGroups, stylePresetField, validateVisibleIf, warn,
+  ALIGNMENTS, coerceSpacing, isResponsiveValue,
+  type Diagnostic, type FieldSchema, type SettingGroup, type StylePreset,
+} from '@hekana/sneferu-core';
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+export interface SchemaExtrasContext {
+  /** The theme's `stylePresets`. */
+  presets: Readonly<Record<string, StylePreset>>;
+  /** The paths `token()` and `visible_if` accept. */
+  tokenPaths: ReadonlySet<string>;
+}
+
+/** What a `<hk-schema>` (or `theme.json`) adds beyond `settings`: its groups, the style presets it takes, and its settings with `style_preset` added. */
+export interface SchemaExtras {
+  settings: FieldSchema;
+  settingGroups?: Record<string, SettingGroup>;
+  stylePresets?: string[];
+}
+
+const MAX_PRESETS_PER_SCHEMA = 16;
+
+/**
+ * Checks the schema features added after the first release and returns what
+ * they contribute. Problems that new syntax can cause are errors; a legacy
+ * setting that is merely suspicious (a `visible_if` that names a setting that
+ * is not there, `responsive` on a type that cannot be) is a warning, so an
+ * existing theme keeps compiling.
+ *
+ * SN3064 style presets, SN3065 a preset a schema asks for that the theme does
+ * not define, SN3066 a preset value the schema cannot take, SN3067 setting
+ * groups, SN3068 `responsive` on a type that has no responsive form, SN3069
+ * a malformed `visible_if`, SN3070 a `visible_if` that names a setting or
+ * token that is not there, SN3071 a spacing or alignment setting with a bad
+ * default or option.
+ */
+export function checkSchemaExtras(raw: Record<string, unknown>, settingsIn: FieldSchema, file: string, cx: SchemaExtrasContext, diagnostics: Diagnostic[]): SchemaExtras {
+  const at = { file };
+  let settings = settingsIn;
+  const out: SchemaExtras = { settings };
+
+  // Setting groups.
+  const sg = normalizeSettingGroups(raw.settingGroups, at);
+  diagnostics.push(...sg.diagnostics);
+  const declaredGroups = Object.keys(sg.groups);
+  if (declaredGroups.length > 0) out.settingGroups = sg.groups;
+
+  // Style presets this schema takes.
+  if (raw.stylePresets !== undefined) {
+    const list = raw.stylePresets;
+    if (!Array.isArray(list) || list.length === 0 || list.length > MAX_PRESETS_PER_SCHEMA || !list.every((x) => typeof x === 'string')) {
+      diagnostics.push(err('SN3065', `${file}: stylePresets must be a list of one to ${MAX_PRESETS_PER_SCHEMA} preset ids defined in theme.json`, at));
+    } else if (Object.hasOwn(settings, STYLE_PRESET_SETTING)) {
+      diagnostics.push(err('SN3065', `${file}: '${STYLE_PRESET_SETTING}' is reserved for style presets; rename that setting`, at));
+    } else {
+      const ids = [...new Set(list as string[])];
+      const known = ids.filter((id) => {
+        if (Object.hasOwn(cx.presets, id)) return true;
+        const have = Object.keys(cx.presets);
+        diagnostics.push(err('SN3065', `${file}: stylePresets names '${id.slice(0, 40)}', which theme.json does not define${have.length ? ` (it defines ${have.join(', ')})` : ' (it defines no stylePresets)'}`, at));
+        return false;
+      });
+      for (const id of known) for (const problem of checkPresetAgainst(settings, cx.presets[id]!)) {
+        diagnostics.push(err('SN3066', `${file}: style preset '${id}' ${problem}`, at));
+      }
+      if (known.length > 0) {
+        out.stylePresets = known;
+        settings = { ...settings, [STYLE_PRESET_SETTING]: stylePresetField(known, cx.presets) };
+        out.settings = settings;
+      }
+    }
+  }
+
+  // Field by field.
+  const keys = new Set(Object.keys(settings));
+  for (const [k, f] of Object.entries(settings)) {
+    if (!isObj(f)) continue;
+    const where = `${file}: setting '${k}'`;
+    const type = String((f as { type?: unknown }).type);
+
+    if (f.group !== undefined && declaredGroups.length > 0 && typeof f.group === 'string' && !declaredGroups.includes(f.group) && f.group !== 'style') {
+      diagnostics.push(warn('SN3067', `${where}: group '${f.group.slice(0, 40)}' is not in settingGroups (${declaredGroups.join(', ')})`, at));
+    }
+
+    if (f.responsive === true && !(Object.hasOwn(FIELD_INSPECTORS, type) && FIELD_INSPECTORS[type as keyof typeof FIELD_INSPECTORS].responsive)) {
+      diagnostics.push(warn('SN3068', `${where}: responsive is not available for a ${type} setting; it is ignored. Use number, range, select, spacing or alignment`, at));
+    }
+
+    if (f.visible_if !== undefined) {
+      const found = validateVisibleIf(f.visible_if, { settings: keys, tokenPaths: cx.tokenPaths, file, at: where });
+      const legacy = isObj(f.visible_if) && Object.keys(f.visible_if).length === 2 && 'setting' in f.visible_if && 'equals' in f.visible_if;
+      // A reference to a setting that is not there has always been ignored; keep a theme that has one compiling.
+      diagnostics.push(...(legacy ? found.map((d) => ({ ...d, severity: 'warning' as const })) : found));
+    }
+
+    if (type === 'alignment') {
+      if (f.options !== undefined) diagnostics.push(err('SN3071', `${where}: an alignment setting has fixed options (${ALIGNMENTS.join(', ')}); remove options`, at));
+      if (f.axis !== undefined && f.axis !== 'inline' && f.axis !== 'block') diagnostics.push(err('SN3071', `${where}: axis must be "inline" or "block"`, at));
+      const d = f.default;
+      const ok = (x: unknown) => typeof x === 'string' && (ALIGNMENTS as readonly string[]).includes(x);
+      if (d !== undefined && !(ok(d) || (f.responsive === true && isResponsiveValue(d) && Object.values(d).every(ok)))) {
+        diagnostics.push(err('SN3071', `${where}: default must be one of ${ALIGNMENTS.join(', ')}`, at));
+      }
+    }
+    if (type === 'spacing') {
+      const d = f.default;
+      const ok = (x: unknown) => coerceSpacing(x) !== undefined;
+      if (d !== undefined && !(ok(d) || (f.responsive === true && isResponsiveValue(d) && Object.values(d).every(ok)))) {
+        diagnostics.push(err('SN3071', `${where}: default must be a number or { top, end, bottom, start } with numbers 0-240 or spacing.<key> tokens`, at));
+      }
+    }
+  }
+  return out;
+}

@@ -1,5 +1,5 @@
 import type { HkTag } from '@hekana/sneferu-core';
-import { colorVar, oneOf, px, responsiveCss } from './css';
+import { colorVar, oneOf, px, responsiveCss, spacingRules } from './css';
 import { passthrough } from './attrs';
 
 const L = (ar: string, en: string) => ({ ar, en });
@@ -11,6 +11,8 @@ export const hkSection: HkTag = {
     fullBleed: { type: 'boolean', label: L('بعرض الشاشة', 'Full bleed'), default: false },
     background: { type: 'color', label: L('الخلفية', 'Background') },
     paddingY: { type: 'number', label: L('المسافة الرأسية', 'Vertical padding'), min: 0, max: 240, default: 64, responsive: true },
+    padding: { type: 'spacing', label: L('الحشو', 'Padding'), max: 240, responsive: true },
+    margin: { type: 'spacing', label: L('الهامش', 'Margin'), max: 240, responsive: true },
   },
   allowedParents: '*', allowedChildren: '*', responsive: ['paddingY'], bindable: '*', editor: editor('قسم', 'Section'),
   render(p, c) {
@@ -19,6 +21,8 @@ export const hkSection: HkTag = {
     if (bg) c.css(`${s}{background:${bg}}`);
     if (p.fullBleed !== true) c.css(`${s}>.sn-inner{max-width:var(--hk-content-width,1280px);margin-inline:auto;padding-inline:var(--hk-gutter,16px)}`);
     responsiveCss(s, 'padding-block', p.paddingY ?? 64, (v) => px(v, 240)).forEach(c.css);
+    if (p.padding !== undefined) spacingRules(s, 'padding', p.padding).forEach(c.css);
+    if (p.margin !== undefined) spacingRules(s, 'margin', p.margin).forEach(c.css);
     const x = passthrough(p);
     return `<section class="sn-${c.id}${x.cls}"${x.attrs}><div class="sn-inner">${c.renderChildren()}</div></section>`;
   },
@@ -29,6 +33,8 @@ export const hkContainer: HkTag = {
   props: {
     maxWidth: { type: 'number', label: L('أقصى عرض', 'Max width'), min: 200, max: 1920 },
     paddingX: { type: 'number', label: L('المسافة الأفقية', 'Horizontal padding'), min: 0, max: 120, default: 16, responsive: true },
+    padding: { type: 'spacing', label: L('الحشو', 'Padding'), max: 240, responsive: true },
+    margin: { type: 'spacing', label: L('الهامش', 'Margin'), max: 240, responsive: true },
   },
   allowedParents: '*', allowedChildren: '*', responsive: ['paddingX'], bindable: '*', editor: editor('حاوية', 'Container'),
   render(p, c) {
@@ -36,6 +42,8 @@ export const hkContainer: HkTag = {
     const mw = px(p.maxWidth, 1920);
     c.css(`${s}{margin-inline:auto;max-width:${mw ?? 'var(--hk-content-width,1280px)'}}`);
     responsiveCss(s, 'padding-inline', p.paddingX ?? 16, (v) => px(v, 120)).forEach(c.css);
+    if (p.padding !== undefined) spacingRules(s, 'padding', p.padding).forEach(c.css);
+    if (p.margin !== undefined) spacingRules(s, 'margin', p.margin).forEach(c.css);
     const x = passthrough(p);
     return `<div class="sn-${c.id}${x.cls}"${x.attrs}>${c.renderChildren()}</div>`;
   },

@@ -1,5 +1,6 @@
-import { IR_VERSION, ENGINE_VERSION, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
+import { IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
 import { checkFiles, IMAGE_ASSET, type ThemeFile } from './files';
+import { checkSchemaExtras, type SchemaExtrasContext } from './schema-extras';
 import { validateManifest, type Manifest } from './manifest';
 import { parseTemplate } from './parser';
 import { validateTemplate } from './validate';
@@ -15,6 +16,10 @@ export interface SectionSchema {
   name: { ar: string; en: string }; version: number; settings: FieldSchema; blocks?: { allowed: string[]; max: number }; presets?: unknown[];
   /** Where the builder offers the section: page types (`product`), exact alternates (`product.codes`) or groups (`header`). Absent: everywhere. */
   templates?: string[];
+  /** Labelled, collapsible groups the editor folds the settings into (`settingGroups` in the schema). */
+  settingGroups?: Record<string, SettingGroup>;
+  /** The theme style presets this section or block takes (`stylePresets` in the schema); it gets a `style_preset` setting. */
+  stylePresets?: string[];
 }
 /** A default section of a template (the `<hk-schema>` `sections` list), with its blocks (and their sub-blocks). */
 export interface TemplateSectionEntry { type: string; settings: Record<string, unknown>; hidden?: boolean; blocks?: TemplateSectionEntry[] }
@@ -57,7 +62,7 @@ const presetLabels = (p: unknown): unknown => {
   return name ? { ...p, name } : p;
 };
 
-function asSchema(raw: unknown, file: string, out: Diagnostic[]): SectionSchema {
+function asSchema(raw: unknown, file: string, out: Diagnostic[], cx: SchemaExtrasContext): SectionSchema {
   const s = (isObj(raw) ? raw : {}) as Partial<Record<keyof SectionSchema, unknown>>;
   // name and setting labels may be "Text", { en } or { ar, en }; the artifact always
   // carries { ar, en }, with en standing in for a missing ar
@@ -73,7 +78,8 @@ function asSchema(raw: unknown, file: string, out: Diagnostic[]): SectionSchema 
     if (!ok) out.push(err('SN3040', `<hk-schema> templates must be a list of page types (${PAGE_TYPES.join(', ')}, or an alternate such as product.codes) and groups (${GROUP_NAMES.join(', ')})`, { file }));
     else templates = [...new Set(list as string[])];
   }
-  return { name: name ?? { ar: file, en: file }, version: typeof s.version === 'number' ? s.version : 1, settings: settings.schema, ...(s.blocks ? { blocks: s.blocks as SectionSchema['blocks'] } : {}), ...(templates ? { templates } : {}), ...(s.presets ? { presets: Array.isArray(s.presets) ? s.presets.map(presetLabels) : s.presets as unknown[] } : {}) };
+  const extras = checkSchemaExtras(s as Record<string, unknown>, settings.schema, file, cx, out);
+  return { name: name ?? { ar: file, en: file }, version: typeof s.version === 'number' ? s.version : 1, settings: extras.settings, ...(extras.settingGroups ? { settingGroups: extras.settingGroups } : {}), ...(extras.stylePresets ? { stylePresets: extras.stylePresets } : {}), ...(s.blocks ? { blocks: s.blocks as SectionSchema['blocks'] } : {}), ...(templates ? { templates } : {}), ...(s.presets ? { presets: Array.isArray(s.presets) ? s.presets.map(presetLabels) : s.presets as unknown[] } : {}) };
 }
 
 /** Snippet names a tree renders, in order of first appearance. */
@@ -133,6 +139,8 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   const authored: Record<string, unknown> = isObj(manifestJson) && isObj(manifestJson.settings) ? manifestJson.settings : {};
   const themeSettings: Record<string, unknown> = { ...(isObj(manifestTokens.colors) ? tokenSettings(manifestTokens as never) : {}), ...authored };
   const knownTokenPaths = new Set(tokenPaths(manifestTokens));
+  const schemaCx: SchemaExtrasContext = { presets: mv.manifest?.stylePresets ?? {}, tokenPaths: knownTokenPaths };
+  if (mv.manifest) checkSchemaExtras({ settingGroups: isObj(manifestJson) ? manifestJson.settingGroups : undefined }, mv.manifest.settings, 'theme.json', schemaCx, diagnostics);
   const byDir = (dir: string) => [...text.keys()].filter((p) => p.startsWith(`${dir}/`) && isTemplateFile(p)).sort();
   const nameOf = (p: string) => stripTemplateExtension(p.split('/').pop()!);
   /** The real file of `sections/hero`: `.snf` or `.sneferu`; for a missing one, the `.snf` it should be. */
@@ -159,9 +167,9 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   if (!text.has(layoutFile)) diagnostics.push(err('SN3023', `${layoutFile} is missing`));
   const layout = text.has(layoutFile) ? compileOne(layoutFile, 'layout').ir : [];
   const sections: Artifact['sections'] = {};
-  for (const p of byDir('sections')) { const c = compileOne(p, 'section'); sections[nameOf(p)] = { ir: c.ir, schema: asSchema(c.schema, p, diagnostics) }; }
+  for (const p of byDir('sections')) { const c = compileOne(p, 'section'); sections[nameOf(p)] = { ir: c.ir, schema: asSchema(c.schema, p, diagnostics, schemaCx) }; }
   const blocks: Artifact['blocks'] = {};
-  for (const p of byDir('blocks')) { const c = compileOne(p, 'block'); blocks[nameOf(p)] = { ir: c.ir, schema: asSchema(c.schema, p, diagnostics) }; }
+  for (const p of byDir('blocks')) { const c = compileOne(p, 'block'); blocks[nameOf(p)] = { ir: c.ir, schema: asSchema(c.schema, p, diagnostics, schemaCx) }; }
   const snippets: Artifact['snippets'] = {};
   for (const p of byDir('snippets')) snippets[nameOf(p)] = compileOne(p, 'snippet').ir;
   for (const c of snippetCycles(snippets)) diagnostics.push(err('SN3027', `snippet include cycle: ${c.join(' → ')}`, { file: fileOf(`snippets/${c[0]}`) }));

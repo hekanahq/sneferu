@@ -252,7 +252,7 @@ Required: `id` (3-41 chars: lowercase letters, digits, dashes, starting with a l
 
 ## Field types (`<hk-schema>` settings)
 
-Each field is `{ "type", "label", "default"?, "required"?, "min"?, "max"?, "step"?, "options"?, "responsive"?, "visible_if"?, "maxLength"? }`.
+Each field is `{ "type", "label", "default"?, "required"?, "min"?, "max"?, "step"?, "options"?, "responsive"?, "visible_if"?, "maxLength"?, "group"? }`. `responsive`, `visible_if`, `group`, the `spacing` and `alignment` types, `settingGroups` and `stylePresets` are described in [Flexible sections](guide/28-flexible-sections.mdx).
 
 | Type | Value | Coercion of stored setting values |
 | - | - | - |
@@ -266,7 +266,9 @@ Each field is `{ "type", "label", "default"?, "required"?, "min"?, "max"?, "step
 | `color` | `#hex` or a `theme:<token>` | default if neither |
 | `image`, `video`, `link`, `icon` | string reference | string, else default |
 | `product`, `collection`, `menu` | handle string | string, else default |
-| `spacing`, `typography` | string | string, else default |
+| `spacing` | `{ top, end, bottom, start }` (px or `spacing.<key>`) | the valid sides, numbers clamped to 0 to `max`; a bare number is every side; else default |
+| `alignment` | `start`, `center` or `end` | default if it is none of them |
+| `typography` | string | string, else default |
 
 Coercion (clamping, defaults, select fallback, colour checks, `maxLength`) applies only to section and block settings declared in `<hk-schema>`: a bad stored value falls back to the default instead of breaking the page. Props on `hk-*` tags are not coerced by the schema; they receive the evaluated value as-is and each tag validates its own props (for example `hk-product-grid` accepts an array or `{products}`).
 
