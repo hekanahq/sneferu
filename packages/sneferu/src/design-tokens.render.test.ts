@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { compileTheme, type ThemeFile } from '@hekana/sneferu-compiler';
 import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { formatDiagnostic } from '@hekana/sneferu-core';
-import { renderPage, themeTokenCss, type ArtifactLike, type RenderContext } from './index';
+import { renderPage, themeTokenCss, type ArtifactLike, type RenderContext } from '@hekana/sneferu-runtime';
 
 const enc = new TextEncoder();
 const f = (path: string, text: string): ThemeFile => ({ path, bytes: enc.encode(text) });
