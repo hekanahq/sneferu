@@ -2,14 +2,14 @@
 
 exports[`production render is unchanged by the inspect code path > arcade: inspect off renders the pinned bytes 1`] = `
 {
-  "ar /": "d8b6b1703f88f973",
+  "ar /": "a534027d6b1040ef",
   "ar /cart": "bd23b602c795bd9a",
   "ar /no-such-page": "6c4e25c08ef19c7b",
   "ar /pages/about": "2136d8a327106dda",
   "ar /products": "f1b7f034eefa7b83",
   "ar /products/sample-1": "c7d1ddc3109e8ba1",
   "ar /search?q=a": "4ef2b039febd47a3",
-  "en /": "f9cbb308112c9caa",
+  "en /": "305b1377c1c0fb33",
   "en /cart": "41d90aee4d7d9e3c",
   "en /no-such-page": "398d9096c5c1e5e1",
   "en /pages/about": "0a8c5b1d0df52004",
@@ -40,20 +40,20 @@ exports[`production render is unchanged by the inspect code path > henna: inspec
 
 exports[`production render is unchanged by the inspect code path > starter: inspect off renders the pinned bytes 1`] = `
 {
-  "ar /": "7cf505b55db0625a",
-  "ar /cart": "eedc2adf14782439",
-  "ar /no-such-page": "4812e05a1cc78156",
-  "ar /pages/about": "32e446f57071f21e",
-  "ar /products": "e3276a6fb00465f3",
-  "ar /products/sample-1": "dae1c66f928d8e21",
-  "ar /search?q=a": "4ce53ad44e57f633",
-  "en /": "fc8e874a827284f2",
-  "en /cart": "a9505c598498f82e",
-  "en /no-such-page": "b888374b67df9f12",
-  "en /pages/about": "ba5ca642c00afb4b",
-  "en /products": "f6656a7c9a7ae6d6",
-  "en /products/sample-1": "14fb409e5c641465",
-  "en /search?q=a": "39819f7fdfb072a0",
+  "ar /": "a6060d60961fa02e",
+  "ar /cart": "8f57bf03fc486407",
+  "ar /no-such-page": "49515243091cf719",
+  "ar /pages/about": "29170a65471cc065",
+  "ar /products": "4be638d864f5f444",
+  "ar /products/sample-1": "514b7f0d6fdbd9af",
+  "ar /search?q=a": "bc9a18473a12c3db",
+  "en /": "9953e196a82a4693",
+  "en /cart": "0e7f24ae56f35fc6",
+  "en /no-such-page": "33bbf679c583fbdf",
+  "en /pages/about": "4d5e7dcf1e27c51c",
+  "en /products": "0c2eeb4def21e01c",
+  "en /products/sample-1": "69944092ccccba6e",
+  "en /search?q=a": "00a2c9bc793e82a6",
 }
 `;
 

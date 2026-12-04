@@ -63,7 +63,7 @@ describe('completion', () => {
     const l = labels(env);
     expect(l).toEqual(expect.arrayContaining(['gap', 'tablet-gap', 'mobile-direction', 'align', 'class']));
     expect(l).not.toContain('direction'); // already written
-    expect(l).not.toContain('tablet-align'); // not responsive
+    expect(l).not.toContain('tablet-wrap'); // not responsive
     const align = complete(env).find((i) => i.label === 'align')!;
     expect(align.insertText).toBe('align="${1|start,center,end,stretch|}"');
   });

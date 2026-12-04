@@ -25,7 +25,7 @@ const PROD = { title: 'P "1"', url: '/p', price: 1000, compare_at: 1200, image: 
 
 describe('content and commerce tags', () => {
   it('registers the base set', () => {
-    expect([...r.names()].sort()).toEqual(['hk-badge', 'hk-button', 'hk-card', 'hk-container', 'hk-grid', 'hk-heading', 'hk-icon', 'hk-image', 'hk-price', 'hk-product-card', 'hk-product-grid', 'hk-rich-text', 'hk-script', 'hk-search-form', 'hk-section', 'hk-stack', 'hk-text',
+    expect([...r.names()].sort()).toEqual(['hk-badge', 'hk-button', 'hk-card', 'hk-cell', 'hk-cluster', 'hk-columns', 'hk-container', 'hk-grid', 'hk-heading', 'hk-icon', 'hk-image', 'hk-price', 'hk-product-card', 'hk-product-grid', 'hk-rich-text', 'hk-script', 'hk-search-form', 'hk-section', 'hk-stack', 'hk-text',
       'hk-add-to-cart', 'hk-cart-count', 'hk-cart-drawer', 'hk-cart-items', 'hk-cart-summary', 'hk-locale-switch', 'hk-pagination', 'hk-product-gallery', 'hk-section-group', 'hk-variant-picker', 'hk-inline-checkout', 'hk-app-block', 'hk-custom-html', 'hk-announcement', 'hk-newsletter-form', 'hk-combined-listing', 'hk-contact-form', 'hk-video', 'hk-map', 'hk-countdown', 'hk-carousel', 'hk-menu-drawer'].sort());
   });
   it('heading/text escape and choose level', () => {
