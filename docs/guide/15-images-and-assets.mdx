@@ -16,7 +16,7 @@ Theme CSS (`assets/*.css`) is compiled into the page, so it is not served as a
 file either. Fonts, scripts and icons in `assets/` still pass `sneferu
 validate` so existing themes keep compiling, but each one produces the warning
 [SN3034](../diagnostics.mdx): `asset 'assets/app.js' is not served on the
-store (only images are)`. When you push, the server repeats the warning as
+store (only images and scripts loaded by <hk-script> are)`. When you push, the server repeats the warning as
 `HK2_ASSET_NOT_SERVED`. Use `tokens.fonts` for fonts and `hk-icon` or inline
 SVG for icons.
 

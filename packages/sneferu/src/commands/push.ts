@@ -1,7 +1,7 @@
 import { formatDiagnostic, type Diagnostic } from '@hekana/sneferu-core';
-import { compileTheme } from '@hekana/sneferu-compiler';
 import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { loadTheme } from '../load';
+import { compileWithScripts } from '../bundle-scripts';
 import { callApi, describeError, isDevKey, isObj, normalizeApiUrl, redact, sanitize } from '../api';
 import { resolveAuth } from '../credentials';
 
@@ -54,9 +54,10 @@ export async function runPush(dir: string, o: PushOptions): Promise<PushResult> 
   } catch (e) {
     return { ok: false, output: `error ${(e as Error).message}\n✖ not pushed` };
   }
-  const local = compileTheme(files, createDefaultRegistry());
+  const local = compileWithScripts(files, createDefaultRegistry());
+  files = local.files;
   if (!local.artifact) {
-    return { ok: false, output: [...local.diagnostics.map(formatDiagnostic), '✖ not pushed: fix the errors above'].join('\n') };
+    return { ok: false, output: [...local.all.map(formatDiagnostic), '✖ not pushed: fix the errors above'].join('\n') };
   }
   if (local.artifact.manifest.id !== o.pkg) {
     return { ok: false, output: `✖ theme.json id "${local.artifact.manifest.id}" does not match --package "${o.pkg}"` };

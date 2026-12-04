@@ -54,6 +54,34 @@ export interface CartHost {
   /** Sends a shopper's message to the store (Hekana: POST /storefront/:storeSlug/support/messages). Optional: without it the contact form shows its failure text. */
   sendContactMessage?(message: ContactMessage): Promise<{ ok: boolean; message?: string }>;
   t(key: CartText): string;
+  /** Theme JavaScript. When true no theme script is loaded and `window.hekana` is not installed (checkout, safe mode, kill switch). */
+  disableThemeScripts?: boolean;
+  /** The product on a product page, for `hekana.product`. Never include customer data. */
+  product?(): ThemeProduct | null;
+  /** Subscribes to the storefront's customer events (the Pixel Manager stream); `hekana.events` re-filters them. */
+  subscribeEvents?(fn: (name: string, data: unknown) => void): () => void;
+  /** Loads a theme script module. Defaults to a dynamic `import()`; hosts and tests can replace it. */
+  loadScript?(url: string): Promise<unknown>;
+}
+
+export interface ThemeVariant {
+  id: string;
+  title?: string;
+  sku?: string;
+  /** Minor units. */
+  price?: number;
+  compareAtPrice?: number;
+  available?: boolean;
+}
+
+export interface ThemeProduct {
+  id: string;
+  handle?: string;
+  title?: string;
+  url?: string;
+  /** Minor units. */
+  price?: number;
+  variants?: ThemeVariant[];
 }
 
 export const EVENT_VARIANT_CHANGE = 'hk:variant-change';

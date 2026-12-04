@@ -3,10 +3,11 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { watch } from 'chokidar';
 import { APP_BLOCKS, escapeText, formatDiagnostic } from '@hekana/sneferu-core';
-import { compileTheme, type Artifact } from '@hekana/sneferu-compiler';
+import { type Artifact } from '@hekana/sneferu-compiler';
 import { renderPage } from '@hekana/sneferu-runtime';
 import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { loadTheme } from '../load';
+import { compileWithScripts } from '../bundle-scripts';
 import { DEV_IMAGE_ROUTE, DEV_IMAGE_TYPES, localizeDevImages, resolveDevImage } from '../dev-images';
 import { pickSampleData, sampleContext, withSampleData } from '../sample-data';
 import { fixtureSampleData, loadFixtures, mergeSample } from '../fixtures';
@@ -58,6 +59,7 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   const registry = createDefaultRegistry();
   let artifact: Artifact | undefined;
   let problems = '';
+  let bundledScripts = new Map<string, Uint8Array>();
   const clients = new Set<ServerResponse>();
   const warned = new Set<string>();
   const warnOnce = (m: string) => { if (!warned.has(m)) { warned.add(m); console.warn(`Sneferu dev: ${m}`); } };
@@ -67,9 +69,10 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   const compile = () => {
     fx = loadFixtures(root);
     try {
-      const r = compileTheme(loadTheme(root), registry);
+      const r = compileWithScripts(loadTheme(root), registry);
       artifact = r.artifact;
-      problems = r.artifact ? '' : r.diagnostics.map(formatDiagnostic).join('\n');
+      bundledScripts = new Map(r.files.filter((f) => r.bundled.includes(f.path)).map((f) => [f.path, f.bytes]));
+      problems = r.artifact ? '' : r.all.map(formatDiagnostic).join('\n');
     } catch (e) { artifact = undefined; problems = (e as Error).message; }
   };
   compile();
@@ -132,6 +135,8 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
       // WHATWG URL folds %2e%2e dot-segments, so take the raw path for assets
       const rawPath = (req.url ?? '/').split(/[?#]/)[0] ?? '/';
       if (rawPath.startsWith('/__assets/')) {
+      const bundled = bundledScripts.get(`assets/${rawPath.slice('/__assets/'.length)}`);
+      if (bundled) { res.writeHead(200, { 'content-type': 'text/javascript' }).end(bundled); return; }
         const file = resolveAsset(join(root, 'assets'), rawPath.slice('/__assets/'.length));
         if (!file || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
         res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream' }).end(readFileSync(file)); return;

@@ -288,7 +288,7 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
     const drawer = comp('hk-cart-drawer', {}, ['hk-cart-items', 'hk-cart-summary'].filter((t) => opts.registry.get(t)).map((t) => comp(t)));
     return `<div data-hk-cart-fallback>${renderNodes([...opener, drawer], base, { ...env, slots: {} })}</div>`;
   };
-  const html = `<div data-hk-theme="${escapeAttr(artifact.manifest.id)}" dir="${escapeAttr(dir)}" lang="${escapeAttr(locale)}">${inner}${cartFallback(inner)}</div>`;
+  const html = `<div data-hk-theme="${escapeAttr(artifact.manifest.id)}" dir="${escapeAttr(dir)}" lang="${escapeAttr(locale)}"${ctx.disableThemeScripts === true ? ' data-hk-scripts="off"' : ''}>${inner}${cartFallback(inner)}</div>`;
   const css = applyBreakpoints(env.css.join('\n'), resolveBreakpoints(artifact.manifest.tokens, isObj(settings) ? settings : undefined));
   const ownsPage = Array.isArray(artifact.defaults?.templates) && artifact.defaults!.templates.includes(opts.template);
   const manifestLike = artifact.manifest as { id: string; tokens?: unknown };

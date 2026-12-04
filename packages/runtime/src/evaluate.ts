@@ -32,6 +32,12 @@ function assetPath(raw: unknown): string {
   return p;
 }
 
+/** Theme asset URL for tags such as `hk-script`; same path rules as `asset_url`. */
+export function themeAssetUrl(ctx: RenderContext, raw: unknown): string {
+  const p = assetPath(raw);
+  return p === '' ? '' : ctx.assetUrl(p);
+}
+
 function lookup(fn: string, args: unknown[], ctx: RenderContext): unknown {
   const a0 = String(args[0] ?? '');
   switch (fn) {

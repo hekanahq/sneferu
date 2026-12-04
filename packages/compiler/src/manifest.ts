@@ -1,6 +1,6 @@
 import { closest } from './validate';
 import { checkReservedSettings, validateCheckout } from './checkout';
-import { ENGINE_VERSION, FONTS, validateDesignTokens, normalizeStylePresets, normalizeSettingGroups, TOKEN_SETTING_GROUPS, type StylePreset, type SettingGroup, err, isMoneyFormat, normalizeFieldLabels, normalizeLabel, warn, type Diagnostic, type FieldSchema, type ThemeCheckout } from '@hekana/sneferu-core';
+import { ENGINE_VERSION, FONTS, MAX_SCRIPT_HOSTS, SCRIPT_BUDGET_GZIP_BYTES, parseScriptHost, validateDesignTokens, normalizeStylePresets, normalizeSettingGroups, TOKEN_SETTING_GROUPS, type StylePreset, type SettingGroup, err, isMoneyFormat, normalizeFieldLabels, normalizeLabel, warn, type Diagnostic, type FieldSchema, type ThemeCheckout } from '@hekana/sneferu-core';
 
 const COLOR_KEY = /^[a-z][a-z0-9-]*$/;
 
@@ -18,6 +18,10 @@ export interface Manifest {
   stylePresets?: Record<string, StylePreset>;
   /** The labelled, collapsible groups of the settings, the token groups included (`settingGroups` in theme.json). */
   settingGroups?: Record<string, SettingGroup>;
+  /** Remote hosts theme scripts may load from: `https://cdn.example.com` or `https://*.example.com`. */
+  allowedScriptHosts?: string[];
+  /** Lowers the 100 KB gzip script budget; it cannot raise it. */
+  scriptBudgetKb?: number;
 }
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -95,6 +99,19 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
       && Object.keys(money).every((k) => k === 'format') && ((money as { format?: unknown }).format === undefined || isMoneyFormat((money as { format?: unknown }).format));
     if (!ok) out.push(err('SN3033', 'money must be { "format": "decimal" } or { "format": "whole" }', at));
   }
+  const hosts = (m as { allowedScriptHosts?: unknown }).allowedScriptHosts;
+  if (hosts !== undefined) {
+    if (!Array.isArray(hosts) || hosts.length > MAX_SCRIPT_HOSTS) out.push(err('SN3080', `allowedScriptHosts must be a list of at most ${MAX_SCRIPT_HOSTS} https hosts`, at));
+    else {
+      for (const h of hosts) {
+        const p = parseScriptHost(h);
+        if (typeof p === 'string') out.push(err('SN3080', `allowedScriptHosts: ${p}`, at));
+      }
+      if (new Set(hosts).size !== hosts.length) out.push(err('SN3080', 'allowedScriptHosts has a duplicate entry', at));
+    }
+  }
+  const budgetKb = (m as { scriptBudgetKb?: unknown }).scriptBudgetKb;
+  if (budgetKb !== undefined && !(typeof budgetKb === 'number' && Number.isFinite(budgetKb) && budgetKb >= 1 && budgetKb <= SCRIPT_BUDGET_GZIP_BYTES / 1024)) out.push(err('SN3081', `scriptBudgetKb must be a number from 1 to ${SCRIPT_BUDGET_GZIP_BYTES / 1024}: a theme can lower the script budget, never raise it`, at));
   if (typeof m.settings !== 'object' || m.settings === null) out.push(err('SN3021', 'settings must be an object', at));
   else out.push(...checkReservedSettings(m.settings));
   if (out.length) return { diagnostics: out };

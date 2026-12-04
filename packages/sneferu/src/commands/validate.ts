@@ -1,13 +1,13 @@
 import { formatDiagnostic } from '@hekana/sneferu-core';
-import { compileTheme } from '@hekana/sneferu-compiler';
 import { createDefaultRegistry } from '@hekana/sneferu-components';
 import { loadTheme } from '../load';
+import { compileWithScripts } from '../bundle-scripts';
 import { loadFixtures } from '../fixtures';
 
 export function runValidate(dir: string): { ok: boolean; output: string } {
   let files;
   try { files = loadTheme(dir); } catch (e) { return { ok: false, output: `error ${(e as Error).message}` }; }
-  const { artifact, diagnostics } = compileTheme(files, createDefaultRegistry());
+  const { artifact, all: diagnostics } = compileWithScripts(files, createDefaultRegistry());
   const fx = loadFixtures(dir);
   const diagErrors = diagnostics.filter((d) => d.severity === 'error').length;
   const errors = diagErrors + fx.issues.length;

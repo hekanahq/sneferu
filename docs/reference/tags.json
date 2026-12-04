@@ -2369,6 +2369,44 @@
           }
         }
       ]
+    },
+    {
+      "name": "hk-script",
+      "category": "control",
+      "label": {
+        "en": "Script"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "src",
+          "attr": "src",
+          "type": "text",
+          "required": true,
+          "maxLength": 300,
+          "responsive": false,
+          "label": {
+            "en": "Script path (assets/x.js, or an https URL on allowedScriptHosts)"
+          }
+        },
+        {
+          "name": "load",
+          "attr": "load",
+          "type": "select",
+          "default": "defer",
+          "options": [
+            "defer",
+            "idle",
+            "interaction",
+            "visible"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "When to load"
+          }
+        }
+      ]
     }
   ]
 }

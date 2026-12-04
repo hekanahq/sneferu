@@ -26,6 +26,7 @@
     "@hekana/sneferu-templates-default": "workspace:^",
     "chokidar": "^4.0.1",
     "commander": "^12.1.0",
+    "esbuild": "0.27.7",
     "prettier": "^3.6.2",
     "yaml": "^2"
   },

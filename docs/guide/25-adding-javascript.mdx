@@ -1,0 +1,269 @@
+# 25. Adding JavaScript to your theme
+
+A theme can ship its own JavaScript: a custom slider, an announcement rotator,
+a size guide, a sticky bar. Scripts are plain ES modules in `assets/`, loaded with
+`<hk-script>`, and they talk to the store through one small, versioned API,
+`window.hekana`.
+
+Scripts are opt-in and fenced. Read [the rules](#the-rules) before you start: there
+is no JavaScript on the checkout, there is a size budget, and a script that fails
+never breaks the page.
+
+Everything the built-in components already do (the cart drawer, the variant
+picker, the carousel, the countdown) needs no script. Reach for JavaScript only
+when the page needs behaviour those do not give you.
+
+## Load a script
+
+```sneferu
+<hk-script src="assets/slider.js" />
+<hk-script src="assets/size-guide.js" load="interaction" />
+```
+
+Put the tag in the layout (every page), in a section (only on pages that show it)
+or in a snippet. `src` is plain text, never an expression. Two forms are accepted:
+
+- `assets/name.js`, or just `name.js`: a file in the theme's `assets/` folder.
+- `https://cdn.example.com/lib.js`: a remote file, only from a host listed in
+  `allowedScriptHosts` in `theme.json`.
+
+`load` says when the script runs:
+
+| `load` | The script runs |
+| --- | --- |
+| `defer` (default) | after the page is parsed, once the DOM is ready |
+| `idle` | when the browser is idle (or after a short delay) |
+| `interaction` | on the visitor's first touch, key press, scroll or pointer move |
+| `visible` | when the place where you wrote the tag scrolls into view |
+
+Each script file runs once per page, in the order the tags appear, one after
+another. A script loaded twice, from a layout and a section, runs once.
+
+There is no inline `<script>` and no `onclick`-style attribute in a template: both
+are errors (SN2001, SN2002) and stay that way. Wire events in your script with
+`addEventListener`.
+
+## Bundling
+
+A script is a module. It can `import` other files from `assets/`:
+
+```js
+// assets/slider.js
+import { clamp } from './lib/math.js';
+```
+
+`sneferu build`, `sneferu validate`, `sneferu push` and `sneferu dev` bundle and
+minify each script with esbuild, fold the imports in, and ship one file per script.
+The helper files are not uploaded. Bare package names (`import x from 'lodash'`)
+are not installed: copy the code into `assets/` or load it from an allowed host.
+Imports of `https://` URLs are left as they are and checked against
+`allowedScriptHosts`.
+
+## The rules
+
+**Where scripts do not run.** Never on the checkout or payment pages, on order
+confirmation with a payment, on login and registration, or on any page with a card
+or wallet field. On those pages the platform renders no `<hk-script>`, does not
+install `window.hekana`, and does not allow your hosts in its content security
+policy. This is enforced on the server; there is nothing a theme can do to change it.
+Add `?hk_safe=1` to any store URL to see the page without theme scripts, and a store
+owner or Hekana can switch theme JavaScript off for a store.
+
+**Allowed hosts.** `allowedScriptHosts` is a list of up to 10 entries in `theme.json`:
+
+```json
+{
+  "allowedScriptHosts": ["https://cdn.example.com", "https://*.widgets.example.org"]
+}
+```
+
+https only, a bare origin (no path, no port), and a wildcard only as the first label
+(`https://*.example.com` covers `eu.example.com` but not `example.com` or `a.b.example.com`).
+A script that imports from, or loads, any other host is rejected when the theme is
+compiled (SN3083).
+
+**Size budget.** All the scripts a theme loads together may be 100 KB gzipped. The
+compiler reports the size (`sneferu build` prints it) and errors past the budget
+(SN3086). A theme can lower the budget with `"scriptBudgetKb": 40` but never raise it.
+Past 80% of the budget you get a warning (SN3087).
+
+**Isolation.** Each script is loaded inside a guard. If the top level throws, the
+error is logged with the script's name, `[hekana] theme script "slider" load failed: ...`,
+and the rest of the page, and the other scripts, carry on. The same holds for every
+callback you pass to `hekana`. A rejected promise you start yourself is not caught: add
+a `.catch`.
+
+**Theme Store.** A theme submitted to the Theme Store is scanned before review. It is
+blocked for `eval`, `new Function`, writing `document.cookie`, reading form field
+values, sending data to a host outside `allowedScriptHosts`, obfuscated code,
+key logging and loading unlisted remote scripts. See the Theme Store guide.
+
+## The API: `window.hekana`
+
+Types ship with the package. In TypeScript:
+
+```json
+{ "compilerOptions": { "types": ["@hekana/sneferu-controllers/hekana"] } }
+```
+
+or, at the top of one file, `/// <reference types="@hekana/sneferu-controllers/hekana" />`.
+
+The API is versioned with semver. `hekana.version` is `"1.0.0"`: a major bump may break
+scripts, a minor adds, a patch fixes. Everything on the object is read-only. It exists
+only after your script is loaded by `<hk-script>`, never at the top of the page.
+
+### Store facts
+
+| | |
+| --- | --- |
+| `hekana.version` | the API version, `"1.0.0"` |
+| `hekana.locale` | `"ar"` or `"en"` |
+| `hekana.direction` | `"rtl"` or `"ltr"` |
+| `hekana.currency` | the store currency code, `"EGP"` |
+| `hekana.formatMoney(minor)` | formats an amount in piastres the way the store shows prices |
+
+### Cart
+
+| | |
+| --- | --- |
+| `hekana.cart.get()` | a frozen list of lines: `key`, `productId`, `variantId`, `title`, `variantTitle`, `image`, `url`, `unitPrice` (piastres), `quantity` |
+| `hekana.cart.add({ productId, variantId?, quantity? })` | adds a line; resolves `{ ok, message? }`. Quantity is 1 to 9999 |
+| `hekana.cart.update(key, quantity)` | sets a line's quantity; `0` removes it |
+| `hekana.cart.remove(key)` | removes a line |
+| `hekana.cart.on('change', fn)` | `fn(lines)` after every cart change. Returns an unsubscribe function |
+| `hekana.cart.on('added', fn)` | `fn({ productId, variantId, quantity })` after a successful add |
+| `hekana.cart.off(type, fn)` | removes a listener |
+
+These use the same cart the store's own buttons use. No customer details are on a line.
+
+### Product
+
+| | |
+| --- | --- |
+| `hekana.product.get()` | on a product page, `{ id, handle, title, url, price, variants: [{ id, title, sku, price, compareAtPrice, available }] }`; `null` elsewhere |
+| `hekana.product.getVariant()` | the variant the visitor has chosen, or `null` |
+| `hekana.product.on('variantchange', fn)` | `fn(variant)` when the choice changes |
+
+### Customer events (read only)
+
+`hekana.events.subscribe(fn, filter?)` calls `fn({ name, data, at })` for the events the
+store's analytics already records: `page_viewed`, `product_viewed`, `collection_viewed`,
+`search_submitted`, `cart_viewed`, `product_added_to_cart`, `checkout_started`, `purchase`.
+Pass a name or a list of names as `filter`. It returns an unsubscribe function.
+
+`data` carries ids, names, prices and counts only. A name, email, phone number, address
+or IP never reaches a script. There is no way to send an event.
+
+### Sections in the editor
+
+`hekana.on('section:load', fn)` and `hekana.on('section:unload', fn)` fire as the store
+editor adds, replaces or removes a section in its preview. `fn({ id, el })` gets the
+section's id and its element. Initialise from `section:load` and clean up on
+`section:unload`, and your script works in the editor as well as on the live page.
+
+```js
+function init(el) { /* wire up el */ }
+document.querySelectorAll('[data-hk-section]').forEach(init);
+hekana.on('section:load', ({ el }) => el && init(el));
+hekana.on('section:unload', ({ el }) => el && teardown(el));
+```
+
+## Example: a custom slider
+
+Template, in a section:
+
+```sneferu
+<div class="photo-slider" data-photo-slider>
+  <img src="{{ asset_url('slide-1.jpg') }}" alt="" />
+  <img src="{{ asset_url('slide-2.jpg') }}" alt="" />
+  <img src="{{ asset_url('slide-3.jpg') }}" alt="" />
+  <button type="button" data-prev aria-label="{{ 'previous' | t }}"></button>
+  <button type="button" data-next aria-label="{{ 'next' | t }}"></button>
+</div>
+<hk-script src="assets/photo-slider.js" load="visible" />
+```
+
+`assets/photo-slider.js`:
+
+```js
+const slider = (root) => {
+  const slides = [...root.querySelectorAll('img')];
+  if (slides.length < 2) return () => {};
+  const rtl = hekana.direction === 'rtl';
+  let i = 0;
+  const show = (n) => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.hidden = k !== i; });
+  };
+  const step = (d) => show(i + (rtl ? -d : d));
+  const next = root.querySelector('[data-next]');
+  const prev = root.querySelector('[data-prev]');
+  const onNext = () => step(1);
+  const onPrev = () => step(-1);
+  next.addEventListener('click', onNext);
+  prev.addEventListener('click', onPrev);
+  show(0);
+  return () => { next.removeEventListener('click', onNext); prev.removeEventListener('click', onPrev); };
+};
+
+const live = new WeakMap();
+const start = (root) => { if (!live.has(root)) live.set(root, slider(root)); };
+const stop = (root) => { live.get(root)?.(); live.delete(root); };
+
+document.querySelectorAll('[data-photo-slider]').forEach(start);
+hekana.on('section:load', ({ el }) => el?.querySelectorAll('[data-photo-slider]').forEach(start));
+hekana.on('section:unload', ({ el }) => el?.querySelectorAll('[data-photo-slider]').forEach(stop));
+```
+
+## Example: an announcement rotator
+
+An announcement bar that turns through messages, pauses when the visitor hovers, and
+shows a free-shipping message that follows the cart total.
+
+```sneferu
+<div class="rotator" data-rotator data-threshold="150000">
+  <p>{{ 'announce_one' | t }}</p>
+  <p>{{ 'announce_two' | t }}</p>
+  <p data-shipping hidden></p>
+</div>
+<hk-script src="assets/rotator.js" load="idle" />
+```
+
+```js
+const root = document.querySelector('[data-rotator]');
+if (root) {
+  const msgs = [...root.querySelectorAll('p:not([data-shipping])')];
+  const ship = root.querySelector('[data-shipping]');
+  const threshold = Number(root.dataset.threshold) || 0;
+  let i = 0;
+  let paused = false;
+  const show = () => msgs.forEach((m, k) => { m.hidden = k !== i; });
+  show();
+  const timer = setInterval(() => { if (!paused) { i = (i + 1) % msgs.length; show(); } }, 4000);
+  root.addEventListener('mouseenter', () => { paused = true; });
+  root.addEventListener('mouseleave', () => { paused = false; });
+
+  const total = (lines) => lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0);
+  const update = (lines) => {
+    const left = threshold - total(lines);
+    ship.hidden = left <= 0;
+    if (left > 0) ship.textContent = `${hekana.formatMoney(left)} to free shipping`;
+  };
+  update(hekana.cart.get());
+  hekana.cart.on('change', update);
+  addEventListener('pagehide', () => clearInterval(timer));
+}
+```
+
+The text of a message that a script writes is not translated for you: put every visible
+string in `locales/` and pass it through the template, as above, or read it from the
+DOM. Do not hard-code Arabic or English in a script.
+
+## Checklist
+
+- `<hk-script>` with a literal `src`, in the layout, a section or a snippet.
+- Remote files only from hosts in `allowedScriptHosts`.
+- Under 100 KB gzipped in total; `sneferu build` prints the number.
+- No `eval`, no `new Function`, no `document.cookie`, no reading of form values.
+- Listen to `section:load` and `section:unload` so the script works in the editor.
+- Test the page with `?hk_safe=1` to be sure it still works without your script.

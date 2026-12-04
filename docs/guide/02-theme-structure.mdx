@@ -112,6 +112,8 @@ templates (SN2011).
 | `money.format` | no | `"decimal"` (default, `1,290.00`) or `"whole"` (`1,290`, two decimals kept when there are piastres): the default for `money`, `<hk-price>` and product cards (see [Money formats](04-data-and-expressions.mdx#money-formats)) | SN3033 |
 | `tokens.radius` | no | accepted in the manifest, not turned into CSS yet | |
 | `previews` | no | array of preview image names | |
+| `allowedScriptHosts` | no | up to 10 remote hosts a theme script may load from: `"https://cdn.example.com"` or `"https://*.example.com"` (https only, no path or port, a wildcard only as the first label). See [Adding JavaScript](25-adding-javascript.mdx) | SN3080 |
+| `scriptBudgetKb` | no | lowers the 100 KB gzip script budget (1 to 100); it can never raise it | SN3081 |
 | `checkout` | no | branding for Hekana's own checkout: colours, font, radius, button shape, logo, header and footer, trust note (see [Checkout branding](23-checkout-branding.mdx)) | SN3049–SN3057 (warnings) |
 
 Labels and names (`name`, `description`, every setting `label`, section and block
