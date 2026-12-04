@@ -118,7 +118,9 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 21. [Updating a theme: migrations](docs/guide/21-updating-a-theme-migrations.mdx): `migrations/*.json` renames and removals, and `applyMigrations` for hosts
 22. [Build themes with AI agents](docs/guide/22-build-with-ai-agents.mdx): the `AGENTS.md` that `init` writes, `llms.txt`, and prompts to start from
 23. [Checkout branding](docs/guide/23-checkout-branding.mdx): the `checkout` block in `theme.json`: colours, font, radius, button shape, logo, header and footer and a trust note for Hekana's own checkout
-24. [Upgrading Sneferu](docs/guide/24-upgrading-sneferu.mdx): `sneferu upgrade`, `--dry-run`, `--json`, rollback, and the new-version notice (how to turn it off)
+24. [Theme fixtures](docs/guide/24-theme-fixtures.mdx): sample products, collections, menus and pages in `fixtures/`, used by `dev` and the inspector
+25. [Preview inspector](docs/guide/25-preview-inspector.mdx): `/__inspector` with desktop/mobile, Arabic/English, section outlines, settings and tokens, and `preview --screenshots`
+26. [Upgrading Sneferu](docs/guide/26-upgrading-sneferu.mdx): `sneferu upgrade`, `--dry-run`, `--json`, rollback, and the new-version notice (how to turn it off)
 
 ## Reference
 
