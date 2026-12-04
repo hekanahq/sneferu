@@ -1084,6 +1084,74 @@
       ]
     },
     {
+      "name": "hk-contact-form",
+      "category": "ui",
+      "label": {
+        "en": "Contact form"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "showPhone",
+          "attr": "show-phone",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Phone field"
+          }
+        },
+        {
+          "name": "showOrder",
+          "attr": "show-order",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Order number field"
+          }
+        },
+        {
+          "name": "showSubject",
+          "attr": "show-subject",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Subject field"
+          }
+        },
+        {
+          "name": "subject",
+          "attr": "subject",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "Subject when the field is hidden"
+          }
+        },
+        {
+          "name": "buttonLabel",
+          "attr": "button-label",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "Button text"
+          }
+        },
+        {
+          "name": "successMessage",
+          "attr": "success-message",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "Success message"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-custom-html",
       "category": "ui",
       "label": {

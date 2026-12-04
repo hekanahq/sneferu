@@ -8,11 +8,12 @@ import { gallery } from './gallery';
 import { inlineCheckout } from './inline-checkout';
 import { appBlock } from './app-block';
 import { newsletter } from './newsletter';
+import { contact } from './contact';
 import type { CartHost } from './host';
 import { variantPicker } from './variant-picker';
 import { combinedListing } from './combined-listing';
 
-export type { CartHost, CartLine, CartText } from './host';
+export type { CartHost, CartLine, CartText, ContactMessage } from './host';
 export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE } from './host';
 export { MSG_CHECKOUT_HEIGHT, MSG_CHECKOUT_LINE, MSG_CHECKOUT_READY } from './inline-checkout';
 export { MSG_APP_BLOCK_HEIGHT, MSG_APP_BLOCK_UNAVAILABLE } from './app-block';
@@ -29,6 +30,7 @@ const controllers: Array<[string, Ctl]> = [
   ['inline-checkout', inlineCheckout],
   ['app-block', appBlock],
   ['newsletter', newsletter],
+  ['contact', contact],
 ];
 
 const started = new WeakMap<object, () => void>();

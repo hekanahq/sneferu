@@ -17,6 +17,8 @@ markup still works as links and plain forms.
 | `hk-cart-summary` | Subtotal and checkout link | `cart-summary` |
 | `hk-cart-drawer` | A `<dialog>` holding other tags | `cart-drawer` |
 | `hk-product-gallery` | Images and thumbnails | `gallery` |
+| `hk-newsletter-form` | An email field and a subscribe button | `newsletter` |
+| `hk-contact-form` | Name, email, optional phone and order number, subject and message | `contact` |
 
 <Example>
 
@@ -118,6 +120,29 @@ An installed app can put a widget on a page, such as a subscribe form on the pro
 - Every theme gets one editor section per block, named `app-<app>-<block>`, shown in the editor only on the page types the block allows. A section of the same name in the theme wins, so a theme can restyle it.
 - `sneferu dev` serves a placeholder for the framed page. A theme editor that previews pages itself can use `createPreviewRegistry()` (components): the same tags, with `hk-app-block` printing a still box with the block's name instead of a frame.
 
+## Newsletter and contact forms
+
+`<hk-newsletter-form>` and `<hk-contact-form>` are the only forms besides the
+search form. They print labelled fields and a button that stays disabled until
+the platform script runs; the theme only styles them.
+
+```html
+<hk-contact-form show-order="true" button-label="{{ section.settings.button_label }}" />
+```
+
+| `hk-contact-form` prop | Effect |
+| - | - |
+| `show-phone` | Phone field (optional to fill), default on |
+| `show-order` | Order number field (optional to fill), default off |
+| `show-subject` | Subject field, default on. When off, `subject` is sent as the subject |
+| `button-label`, `success-message` | Button text and the line shown after sending |
+
+The controller checks every field against the store's limits before sending
+(name 2 to 100 characters, a valid email, phone up to 30, order number up to
+64, subject 3 to 200, message 10 to 5000), marks the wrong fields with
+`aria-invalid` and focuses the first. A hidden spam-trap field drops bot
+submissions.
+
 ## Styling hooks
 
 `sn-cart-item`, `sn-cart-item-title`, `sn-cart-item-price`, `sn-cart-item-qty`,
@@ -135,6 +160,16 @@ const stop = startControllers(document, host); // idempotent; call stop() to rem
 `CartHost` supplies `get()`, `add()`, `update()`, `remove()`, `subscribe()`,
 `format()`, `checkoutUrl` and `t()`. The controllers make no network calls and
 never compute authoritative totals; the host's cart store and the server do.
+
+Two optional methods send the forms; without them a form shows its failure
+text and sends nothing:
+
+| Method | Called with | Hekana endpoint |
+| - | - | - |
+| `subscribeEmail(email)` | the address | `POST /newsletter/stores/:merchantId/subscribe` with `{ email, locale }` |
+| `sendContactMessage(message)` | `{ name, email, phone?, orderNumber?, subject, message }` | `POST /storefront/:storeSlug/support/messages` with the same body |
+
+Both resolve to `{ ok, message? }`; a `message` is shown to the shopper as is.
 
 Each `CartLine` from `get()` may carry the product's quantity rules:
 
