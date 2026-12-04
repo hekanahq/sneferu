@@ -31,6 +31,19 @@ describe('starter stylesheet', () => {
     expect(css).toMatch(/\.sf-skip:not\(:focus\)\{[^}]*clip(-path)?:/);
     expect(css).toMatch(/\.sf-skip\{[^}]*inset-inline-start:0/);
   });
+  it('keeps the 404 search form inside a phone screen (#59)', () => {
+    const page = html('/no-such-page', 'ar');
+    expect(page).toMatch(/<div class="sf-empty sf-not-found">[\s\S]*class="sf-search-page-form"/);
+    expect(css).toMatch(/\.sf-empty\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+    expect(css).toMatch(/\.sf-not-found \.sf-search-page-form\{width:min\(520px,100%\)\}/);
+    expect(css).toMatch(/\.sf-search-page-form \.sn-search input[^{]*\{[^}]*min-width:0/);
+  });
+  it('puts the skip link first, aimed at #main, visible only on focus', () => {
+    const page = html('/', 'ar');
+    expect(page.match(/<a [^>]*>/)?.[0]).toMatch(/class="sf-skip" href="#main"/);
+    expect(page).toContain('id="main"');
+    expect(css).not.toMatch(/\.sf-skip:focus\{[^}]*clip/);
+  });
   it('anchors the header search panel to the phone viewport so it cannot run off screen', () => {
     expect(css).toMatch(/\.sf-header\{[^}]*position:relative/);
     expect(css).toMatch(/@media \(max-width:759px\)\{[^@]*\.sf-search-toggle\{position:static\}[^@]*\.sf-search-panel\{[^}]*inset-inline:/);
