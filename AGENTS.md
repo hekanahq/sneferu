@@ -77,7 +77,8 @@ The compiler enforces most of these, and `validate` names the one you broke.
    `hk-search-form`, `hk-newsletter-form` and `hk-contact-form` (the only forms), `hk-variant-picker`, `hk-combined-listing`, `hk-add-to-cart`,
    `hk-cart-count`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`,
    `hk-product-gallery`, `hk-pagination`, `hk-locale-switch`, `hk-countdown`,
-   `hk-carousel`. Menus and questions open with `<details>`.
+   `hk-carousel`, `hk-menu-drawer` (the phone menu). Dropdowns and questions
+   open with `<details>`.
 3. **Every page type.** A shippable theme has `templates/index`, `product`,
    `collection`, `search`, `cart`, `page` and `404`, and places the
    `announcement`, `header` and `footer` groups in `layout/theme.snf`. A

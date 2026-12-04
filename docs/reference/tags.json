@@ -1727,6 +1727,78 @@
       ]
     },
     {
+      "name": "hk-menu-drawer",
+      "category": "ui",
+      "label": {
+        "en": "Mobile menu drawer"
+      },
+      "allowedChildren": "*",
+      "responsive": [],
+      "props": [
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 60,
+          "responsive": false,
+          "label": {
+            "en": "Menu button label"
+          }
+        },
+        {
+          "name": "title",
+          "attr": "title",
+          "type": "text",
+          "default": "",
+          "maxLength": 60,
+          "responsive": false,
+          "label": {
+            "en": "Drawer title"
+          }
+        },
+        {
+          "name": "showLabel",
+          "attr": "show-label",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Show the label next to the icon"
+          }
+        },
+        {
+          "name": "side",
+          "attr": "side",
+          "type": "select",
+          "default": "start",
+          "options": [
+            "start",
+            "end"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Side"
+          }
+        },
+        {
+          "name": "showOn",
+          "attr": "show-on",
+          "type": "select",
+          "default": "tablet",
+          "options": [
+            "tablet",
+            "mobile",
+            "always"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Show the button on"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-price",
       "category": "commerce",
       "label": {
@@ -1900,6 +1972,16 @@
           "responsive": false,
           "label": {
             "en": "Image sizes"
+          }
+        },
+        {
+          "name": "zoom",
+          "attr": "zoom",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Full-screen zoom"
           }
         }
       ]

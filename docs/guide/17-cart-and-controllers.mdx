@@ -16,9 +16,12 @@ markup still works as links and plain forms.
 | `hk-cart-items` | The cart rows, with a part named `empty` | `cart-items` |
 | `hk-cart-summary` | Subtotal and checkout link | `cart-summary` |
 | `hk-cart-drawer` | A `<dialog>` holding other tags | `cart-drawer` |
-| `hk-product-gallery` | Images and thumbnails | `gallery` |
+| `hk-product-gallery` | Images, thumbnails and, with `zoom`, a full-screen view | `gallery` |
 | `hk-newsletter-form` | An email field and a subscribe button | `newsletter` |
 | `hk-contact-form` | Name, email, optional phone and order number, subject and message | `contact` |
+| `hk-menu-drawer` | A menu button and the `<dialog>` it opens | `menu-drawer` |
+| `hk-countdown` | Labelled boxes for days, hours, minutes and seconds | `countdown` |
+| `hk-carousel` | A scroll-snap row of its children and a button bar | `carousel` |
 
 <Example>
 
@@ -229,4 +232,4 @@ Each `CartLine` from `get()` may carry the product's quantity rules:
 `add_failed` and `close`. When `add()` returns `{ ok: false }` with a `message`,
 the message is shown as text; without one, or when `add()` throws, the shopper
 sees `add_failed` and the error goes to `console.warn`.
-The bundle is under 4 KB gzipped, uses no `eval` and no `innerHTML`.
+The bundle is under 8 KB gzipped (the test budget is 12 KB), uses no `eval` and no `innerHTML`.

@@ -128,6 +128,18 @@ first image eager and with high priority, the others lazy, and thumbnails as
 plain links. `layout` is `thumbs-below`, `thumbs-side` or `stacked`. Without
 JavaScript the thumbnails still switch the image.
 
+`zoom="true"` makes each image a link to its full-size file and adds a
+full-screen view: the platform script opens it at the image pressed, with
+previous and next buttons, the arrow keys (mirrored on Arabic pages), a count,
+and a zoom button (or a click on the image) that doubles the image so the
+shopper can pan around it. Escape or the close button returns to the gallery,
+which stays on the image last seen. Without the script the link opens the full
+image.
+
+```html
+<hk-product-gallery product="{{ product }}" layout="thumbs-side" zoom="true" />
+```
+
 ## Pagination and language switch
 
 `<hk-pagination paginate="{{ paginate }}" />` prints previous and next links and
