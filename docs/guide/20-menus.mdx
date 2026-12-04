@@ -86,6 +86,32 @@ for the last level; the default store's header and footer print all three):
 {% endfor %}
 ```
 
+## A menu drawer on phones
+
+`<hk-menu-drawer>` prints a menu button and the panel it opens: a modal drawer
+over the page from the start edge (`side="end"` for the other one) holding the
+tag's children. The button shows at tablet width and below (`show-on="mobile"`
+for phones only, `show-on="always"` for every width), so a header keeps its full
+row of links on a wide screen and shows the drawer on a phone:
+
+```html title="sections/header.snf"
+<nav class="nav nav-wide" aria-label="{{ t('menu') }}">
+  {% for item in menu('main').items %}<a href="{{ item.url }}">{{ item.title }}</a>{% endfor %}
+</nav>
+<hk-menu-drawer title="{{ t('menu') }}">
+  <nav aria-label="{{ t('menu') }}">
+    {% for item in menu('main').items %}<a href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>{% endfor %}
+  </nav>
+</hk-menu-drawer>
+```
+
+Hide `.nav-wide` below 1024 px in your CSS. The drawer traps focus while it is
+open; Escape, the close button, the backdrop and following a link close it and
+focus returns to the button, whose `aria-expanded` follows. `label` names the
+button for screen readers (default "Menu"), `show-label="true"` prints it next
+to the icon, and `title` heads the panel. The button and the close button are
+44 px targets. It works in a sticky header, where `<details>` cannot.
+
 ## The current page
 
 `active` compares the link's path with the page's (`request.path`): the query

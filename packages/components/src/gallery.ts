@@ -1,4 +1,5 @@
 import { escapeAttr, type HkTag } from '@hekana/sneferu-core';
+import { tagIcon } from './icon';
 import { passthrough } from './attrs';
 import { pickVariant, srcsetOf } from './image-src';
 import { COMMERCE_STRINGS, str } from './strings';
@@ -25,6 +26,27 @@ export const GALLERY_CSS = [
   '.sn-gallery-stacked .sn-gallery-main{display:grid;gap:12px}',
 ].join('');
 
+/** The full-screen view `zoom` adds: a dark modal with the image, previous/next, a count and a zoom toggle. */
+export const LIGHTBOX_CSS = [
+  '.sn-gallery-zoom{display:block;cursor:zoom-in}',
+  '.sn-lightbox{position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;background:rgb(0 0 0/.92);color:#fff;overflow:hidden}',
+  '.sn-lightbox:not([open]){display:none}',
+  '.sn-lightbox[open]{display:flex;flex-direction:column}',
+  '.sn-lightbox::backdrop{background:rgb(0 0 0/.6)}',
+  '.sn-lightbox-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px}',
+  '.sn-lightbox-count{margin:0;margin-inline-end:auto;padding-inline:8px;font-variant-numeric:tabular-nums}',
+  '.sn-lightbox button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.4);color:inherit;cursor:pointer}',
+  '.sn-lightbox button:focus-visible{outline:2px solid currentColor;outline-offset:2px}',
+  '.sn-lightbox button[aria-pressed=true]{background:rgb(255 255 255/.25)}',
+  '.sn-lightbox-stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom}',
+  '.sn-lightbox-stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in}',
+  '.sn-lightbox-stage.sn-zoomed{place-items:start}',
+  '.sn-lightbox-stage.sn-zoomed img{max-width:none;max-height:none;width:200%;cursor:zoom-out}',
+  '.sn-lightbox-prev,.sn-lightbox-next{position:absolute;inset-block-start:50%;transform:translateY(-50%)}',
+  '.sn-lightbox-prev{inset-inline-start:8px}',
+  '.sn-lightbox-next{inset-inline-end:8px}',
+].join('');
+
 export const hkProductGallery: HkTag = {
   name: 'hk-product-gallery', version: 1, category: 'commerce',
   props: {
@@ -32,6 +54,7 @@ export const hkProductGallery: HkTag = {
     layout: { type: 'select', label: L('شكل المعرض', 'Gallery layout'), options: [...LAYOUTS], default: 'thumbs-below' },
     thumbnails: { type: 'boolean', label: L('الصور المصغرة', 'Thumbnails'), default: true },
     sizes: { type: 'text', label: L('أحجام الصورة', 'Image sizes'), default: '(min-width:1024px) 50vw, 100vw' },
+    zoom: { type: 'boolean', label: L('تكبير الصورة بملء الشاشة', 'Full-screen zoom'), default: false },
   },
   allowedParents: '*', allowedChildren: [], responsive: [], bindable: '*', controller: 'gallery', strings: COMMERCE_STRINGS,
   editor: { label: L('معرض صور المنتج', 'Product gallery'), group: 'commerce', insertable: false },
@@ -41,6 +64,8 @@ export const hkProductGallery: HkTag = {
     const images = imagesOf(prod);
     if (images.length === 0) return '';
     (c.cssOnce ?? c.css)(GALLERY_CSS);
+    const zoom = p.zoom === true;
+    if (zoom) (c.cssOnce ?? c.css)(LIGHTBOX_CSS);
     const layout = (LAYOUTS as readonly string[]).includes(String(p.layout)) ? String(p.layout) : 'thumbs-below';
     const sizes = typeof p.sizes === 'string' && /^[\w\s,()%.:+-]{1,200}$/.test(p.sizes) ? p.sizes : '(min-width:1024px) 50vw, 100vw';
     const title = typeof prod.title === 'string' ? prod.title : '';
@@ -49,15 +74,29 @@ export const hkProductGallery: HkTag = {
       const set = srcsetOf(im.ref);
       const dims = `${im.width ? ` width="${im.width}"` : ''}${im.height ? ` height="${im.height}"` : ''}`;
       const first = n === 0;
+      const img = `<img src="${escapeAttr(im.url)}"${set ? ` srcset="${escapeAttr(set)}" sizes="${escapeAttr(sizes)}"` : ''}${dims} alt="${escapeAttr(im.alt || title)}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
       return `<figure class="sn-gallery-slide${first ? ' sn-active' : ''}" id="${gid}-${n}" data-hk-slide="${n}" data-hk-src="${escapeAttr(im.url)}">`
-        + `<img src="${escapeAttr(im.url)}"${set ? ` srcset="${escapeAttr(set)}" sizes="${escapeAttr(sizes)}"` : ''}${dims} alt="${escapeAttr(im.alt || title)}" decoding="async"${first ? ' fetchpriority="high"' : ' loading="lazy"'}></figure>`;
+        // without the script the link opens the full image; with it, the full-screen view
+        + (zoom ? `<a class="sn-gallery-zoom" href="${escapeAttr(im.url)}" data-hk-zoom="${n}" aria-label="${escapeAttr(`${str(c, 'zoom_image')} ${n + 1}`)}">${img}</a>` : img)
+        + '</figure>';
     }).join('');
     const label = str(c, 'image');
     const thumbs = images.length > 1 && p.thumbnails !== false
       ? `<ul class="sn-gallery-thumbs">${images.map((im, n) => `<li><a href="#${gid}-${n}" data-hk-thumb="${n}" aria-label="${escapeAttr(`${label} ${n + 1}`)}"${n === 0 ? ' aria-current="true"' : ''}>`
         + `<img src="${escapeAttr(pickVariant(im.ref, 160))}" width="80" height="80" alt="" loading="lazy" decoding="async"></a></li>`).join('')}</ul>`
       : '';
+    const btn = (cls: string, attr: string, key: string, icon: string) =>
+      `<button type="button"${cls ? ` class="${cls}"` : ''} ${attr} aria-label="${escapeAttr(str(c, key))}">${tagIcon(c, icon, 22, 2)}</button>`;
+    const lightbox = zoom
+      ? `<dialog class="sn-lightbox" data-hk-lightbox aria-label="${escapeAttr(title || label)}">`
+        + `<div class="sn-lightbox-bar"><p class="sn-lightbox-count" aria-live="polite"></p>`
+        + btn('', 'data-hk-zoom-toggle aria-pressed="false"', 'zoom', 'plus')
+        + btn('', 'data-hk-close', 'close', 'x') + '</div>'
+        + `<div class="sn-lightbox-stage"><img src="${escapeAttr(images[0]!.url)}" alt="" loading="lazy" decoding="async"></div>`
+        + (images.length > 1 ? btn('sn-lightbox-prev', 'data-hk-prev', 'previous_image', 'chevron-left') + btn('sn-lightbox-next', 'data-hk-next', 'next_image', 'chevron-right') : '')
+        + '</dialog>'
+      : '';
     const x = passthrough(p);
-    return `<div class="sn-${c.id} sn-gallery sn-gallery-${layout}${x.cls}"${x.attrs} data-hk-controller="gallery" data-hk-product="${escapeAttr(productId(prod))}"><div class="sn-gallery-main">${slides}</div>${thumbs}</div>`;
+    return `<div class="sn-${c.id} sn-gallery sn-gallery-${layout}${x.cls}"${x.attrs} data-hk-controller="gallery" data-hk-product="${escapeAttr(productId(prod))}"><div class="sn-gallery-main">${slides}</div>${thumbs}${lightbox}</div>`;
   },
 };

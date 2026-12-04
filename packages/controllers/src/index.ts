@@ -8,6 +8,7 @@ import { gallery } from './gallery';
 import { inlineCheckout } from './inline-checkout';
 import { appBlock } from './app-block';
 import { newsletter } from './newsletter';
+import { menuDrawer } from './menu-drawer';
 import { contact } from './contact';
 import type { CartHost } from './host';
 import { variantPicker } from './variant-picker';
@@ -34,6 +35,7 @@ const controllers: Array<[string, Ctl]> = [
   ['newsletter', newsletter],
   ['countdown', countdown],
   ['carousel', carousel],
+  ['menu-drawer', menuDrawer],
   ['contact', contact],
 ];
 
