@@ -6,6 +6,7 @@ import { hkIcon } from './icon';
 import { hkSearchForm } from './search';
 import { hkProductGallery } from './gallery';
 import { hkPagination, hkLocaleSwitch } from './pagination';
+import { hkCombinedListing } from './combined-listing';
 import { hkVariantPicker, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer } from './cart';
 import { hkSectionGroup } from './group';
 import { hkInlineCheckout } from './inline-checkout';
@@ -15,7 +16,7 @@ import { hkAnnouncement } from './announcement';
 import { hkNewsletterForm } from './newsletter';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkGrid, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();
@@ -45,6 +46,7 @@ export { hkSearchForm, VISUALLY_HIDDEN_CSS } from './search';
 export { pickVariant, srcsetOf, candidatesOf, type ImageRef, type ImageCandidate } from './image-src';
 export { hkProductGallery, GALLERY_CSS } from './gallery';
 export { hkPagination, hkLocaleSwitch, PAGINATION_CSS } from './pagination';
+export { hkCombinedListing } from './combined-listing';
 export { hkVariantPicker, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer } from './cart';
 export { hkSectionGroup } from './group';
 export { hkInlineCheckout, CHECKOUT_EMBED_PATH } from './inline-checkout';

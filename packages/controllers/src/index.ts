@@ -10,6 +10,7 @@ import { appBlock } from './app-block';
 import { newsletter } from './newsletter';
 import type { CartHost } from './host';
 import { variantPicker } from './variant-picker';
+import { combinedListing } from './combined-listing';
 
 export type { CartHost, CartLine, CartText } from './host';
 export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE } from './host';
@@ -18,6 +19,7 @@ export { MSG_APP_BLOCK_HEIGHT, MSG_APP_BLOCK_UNAVAILABLE } from './app-block';
 
 const controllers: Array<[string, Ctl]> = [
   ['variant-picker', variantPicker],
+  ['combined-listing', combinedListing],
   ['add-to-cart', addToCart],
   ['cart-count', cartCount],
   ['cart-items', cartItems],
