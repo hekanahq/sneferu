@@ -1,4 +1,4 @@
-import { err, LIMITS, escapeAttr, escapeText, fieldKeyOf, safeToken, safeUrl, svgCase, toStr, type Diagnostic, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
+import { err, LIMITS, escapeAttr, escapeText, safeToken, safeUrl, settingKeyOfExpr, svgCase, textFieldKeyOf, toStr, type Diagnostic, type Expr, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { evaluate, truthy } from './evaluate';
 import { translate } from './translate';
@@ -31,6 +31,12 @@ export interface Env {
 
   /** Emit additive `data-hk-field` for the visual inspector; off in production. */
   inspect?: boolean;
+  /** Inspect only: 'anchored' when the parent element already carries the text's
+   *  `data-hk-field`; 'raw' inside svg, title, option and other elements where a
+   *  wrapping span is not allowed. */
+  inspectText?: 'anchored' | 'raw';
+  /** Inspect only: snippet arguments that pass a setting straight through, by name. */
+  inspectAlias?: Readonly<Record<string, string>>;
   /** Renders a shared section group (<hk-section-group name="header" />). Set only for the layout; absent, the tag prints nothing and reports SN4013 once. */
   group?: (name: string) => string;
 }
@@ -63,6 +69,37 @@ function reportOnce(env: Env, code: string, message: string): void {
   if (env.budget.once(code)) env.diagnostics.push(err(code, message));
 }
 
+// Inline-editing anchors (inspect mode only). A `data-hk-field` marks an element
+// whose text content is exactly one setting's value, so an editor can make it
+// editable and write the typed text back to that setting.
+const NO_SPAN = new Set(['svg', 'math', 'title', 'textarea', 'option', 'optgroup', 'select', 'datalist', 'script', 'style', 'noscript', 'template', 'iframe']);
+const fieldAttr = (key: string): string => ` data-hk-field="${escapeAttr(key)}"`;
+/** The setting an output expression prints as-is: a setting path, or a snippet argument that passed one through. */
+function inspectKey(e: Expr, env: Env): string | null {
+  const direct = settingKeyOfExpr(e);
+  if (direct !== null) return direct;
+  if (e.k !== 'path' || e.from !== undefined || e.p.length !== 1 || typeof e.p[0] !== 'string') return null;
+  const alias = env.inspectAlias;
+  return alias && Object.hasOwn(alias, e.p[0]) ? alias[e.p[0]]! : null;
+}
+/** A component whose prop prints a setting as the whole text of one element: anchor that element. */
+function anchorComponent(n: Extract<IRNode, { k: 'comp' }>, props: Record<string, unknown>, out: string, env: Env): string {
+  let html = out;
+  for (const [name, v] of Object.entries(n.props)) {
+    if (v.k !== 'expr') continue;
+    const key = inspectKey(v.e, env);
+    const val = props[name];
+    if (key === null || typeof val !== 'string' || val.trim() === '') continue;
+    const text = escapeText(val).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const hits = [...html.matchAll(new RegExp(`<([a-zA-Z][\\w-]*)([^<>]*)>${text}</\\1>`, 'g'))];
+    const h = hits.length === 1 ? hits[0]! : undefined;
+    if (!h || NO_SPAN.has(h[1]!.toLowerCase()) || h[2]!.includes(' data-hk-field="')) continue;
+    const at = h.index! + 1 + h[1]!.length + h[2]!.length;
+    html = html.slice(0, at) + fieldAttr(key) + html.slice(at);
+  }
+  return html;
+}
+
 export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
   if (env.depth > env.budget.maxDepth) { reportOnce(env, 'SN4003', 'maximum nesting depth reached'); return ''; }
   let html = '';
@@ -74,7 +111,12 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
     if (env.budget.exceeded || !env.budget.node()) { noteExceeded(env); break; }
     switch (n.k) {
       case 'html': add(n.s); break;
-      case 'text': add(escapeText(toStr(evaluate(n.e, scope, env.ctx)))); break;
+      case 'text': {
+        const text = escapeText(toStr(evaluate(n.e, scope, env.ctx)));
+        const key = env.inspect && env.inspectText === undefined ? inspectKey(n.e, env) : null;
+        add(key === null ? text : `<span${fieldAttr(key)} data-hk-inline>${text}</span>`);
+        break;
+      }
       case 't': add(escapeText(tr(env, n.key))); break;
       case 'el': {
         const attrs = n.attrs.map((a) => {
@@ -83,11 +125,16 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
           const val = a.sink === 'url' ? safeUrl(raw) : a.sink === 'token' ? safeToken(raw) : raw;
           return ` ${svgCase(a.name)}="${escapeAttr(val)}"`;
         }).join('');
-        const field = env.inspect && !n.attrs.some((a) => a.name === 'data-hk-field') ? fieldKeyOf(n) : null;
-        const fieldAttr = field ? ` data-hk-field="${escapeAttr(field)}"` : '';
-        if (!add(`<${svgCase(n.tag)}${attrs}${fieldAttr}>`)) break;
+        const authored = env.inspect === true && n.attrs.some((a) => a.name === 'data-hk-field');
+        const field = env.inspect && !authored && env.inspectText === undefined && !NO_SPAN.has(n.tag.toLowerCase()) ? textFieldKeyOf(n, (e) => inspectKey(e, env)) : null;
+        if (!add(`<${svgCase(n.tag)}${attrs}${field === null ? '' : fieldAttr(field)}>`)) break;
         if (n.void) break;
-        raw(renderNodes(n.children, scope, { ...env, depth: env.depth + 1 }));
+        const kids: Env = { ...env, depth: env.depth + 1 };
+        if (env.inspect) {
+          if (NO_SPAN.has(n.tag.toLowerCase())) kids.inspectText = 'raw';
+          else if (field !== null || authored) kids.inspectText ??= 'anchored';
+        }
+        raw(renderNodes(n.children, scope, kids));
         const close = `</${svgCase(n.tag)}>`;
         env.budget.force(close.length); raw(close);
         break;
@@ -102,9 +149,11 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
         const src = evaluate(n.src, scope, env.ctx);
         const limit = typeof n.limit === 'number' ? n.limit : clampLimit(evaluate(n.limit, scope, env.ctx));
         const list = Array.isArray(src) ? src.slice(0, limit) : [];
+        // The loop variable hides a snippet argument of the same name.
+        const loopEnv = env.inspectAlias && Object.hasOwn(env.inspectAlias, n.as) ? { ...env, inspectAlias: Object.fromEntries(Object.entries(env.inspectAlias).filter(([k]) => k !== n.as)) } : env;
         list.forEach((item, index) => {
           if (env.budget.exceeded || !env.budget.iter()) return;
-          raw(renderNodes(n.body, { ...scope, [n.as]: item, forloop: { index: index + 1, first: index === 0, last: index === list.length - 1 } }, env));
+          raw(renderNodes(n.body, { ...scope, [n.as]: item, forloop: { index: index + 1, first: index === 0, last: index === list.length - 1 } }, loopEnv));
         });
         noteExceeded(env);
         break;
@@ -117,7 +166,16 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
         if (!body) { env.diagnostics.push(err('SN4004', `snippet '${n.snippet}' not found`)); break; }
         if (env.include >= env.budget.maxInclude) { reportOnce(env, 'SN4002', `include depth exceeded at '${n.snippet}'`); break; }
         const args = Object.fromEntries(Object.entries(n.args).map(([k, e]) => [k, evaluate(e, scope, env.ctx)]));
-        raw(renderNodes(body, { ...scope, ...args }, { ...env, include: env.include + 1 }));
+        const snippetEnv: Env = { ...env, include: env.include + 1 };
+        if (env.inspect) {
+          const alias: Record<string, string> = Object.assign(Object.create(null) as Record<string, string>, env.inspectAlias);
+          for (const [k, e] of Object.entries(n.args)) {
+            const key = inspectKey(e, env);
+            if (key === null) delete alias[k]; else alias[k] = key;
+          }
+          snippetEnv.inspectAlias = alias;
+        }
+        raw(renderNodes(body, { ...scope, ...args }, snippetEnv));
         break;
       }
       case 'comp': {
@@ -171,7 +229,7 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
             },
           });
           // children were counted by their own render; count only the component's own markup
-          if (env.budget.out(Math.max(0, out.length - childLen))) raw(out); else noteExceeded(env);
+          if (env.budget.out(Math.max(0, out.length - childLen))) raw(env.inspect && env.inspectText === undefined ? anchorComponent(n, props, out, env) : out); else noteExceeded(env);
         } catch (e) {
           env.diagnostics.push(err('SN4006', `${n.tag} failed: ${(e as Error).message}`));
         }
