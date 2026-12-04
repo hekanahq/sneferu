@@ -106,6 +106,13 @@ describe('compileTheme', () => {
     const files = base().map((x) => (x.path === 'sections/hero.sneferu' ? f(x.path, '<section />' + '<hk-schema>{"name":{"ar":"ب","en":"H"},"settings":[]}</hk-schema>') : x));
     expect(compileTheme(files, reg).diagnostics.map((d) => d.code)).toContain('SN3030');
   });
+  it('refuses a {% if %} inside an attribute value at compile time, with its position (SN2020, #60)', () => {
+    const body = '<section>\n<a class="plan-btn {% if section.settings.featured %}is-featured{% endif %}" href="/">x</a>\n</section>';
+    const files = base().map((x) => (x.path === 'sections/hero.sneferu' ? f(x.path, body + '<hk-schema>{"name":{"ar":"ب","en":"H"},"settings":{}}</hk-schema>') : x));
+    const r = compileTheme(files, reg);
+    expect(r.artifact).toBeFalsy();
+    expect(r.diagnostics.find((d) => d.code === 'SN2020')).toMatchObject({ severity: 'error', file: 'sections/hero.sneferu', line: 2, col: 4 });
+  });
   it('refuses SVG URL smuggling at compile time (C1)', () => {
     const sec = (body: string) => base().map((x) => (x.path === 'sections/hero.sneferu' ? f(x.path, body + '<hk-schema>{"name":{"ar":"ب","en":"H"},"settings":{}}</hk-schema>') : x));
     const codes = (body: string) => compileTheme(sec(body), reg).diagnostics.filter((d) => d.severity === 'error').map((d) => d.code);
