@@ -145,6 +145,27 @@ version and the reason, and exits with an error.
 | `422 HK2_PACKAGE_MISMATCH` | `theme.json` `id` differs from the package slug |
 | `429` | rate limited: 30 pushes per hour per key, 60 per hour per developer; wait and push again |
 
+## List, share, open and delete
+
+These commands use the same developer key as `push`. All of them take `--json`, which prints `{ "ok": true, … }` or `{ "ok": false, "error": "…" }` and sets the exit code, so a script can read the result.
+
+```bash
+sneferu list                      # your themes, their versions and review status
+sneferu list arcade --json
+sneferu share arcade              # a read-only preview link of the newest version, valid for 7 days
+sneferu share arcade 0.2.0
+sneferu open                      # your dev store in the browser (--print to just show the address)
+sneferu open account              # your account page, where review notes and share links are managed
+sneferu open preview arcade       # share, then open the preview link
+sneferu delete arcade 0.2.0       # a version still in review; asks first, or pass --yes
+```
+
+`list` shows `THEME`, `VERSION`, `STATUS` (`in_review`, `published`, `rejected`), the push date and the version id, and prints the reviewer's note under the table when there is one. A version is named by its number or its id.
+
+`share` makes a link that shows the theme on a sample store. It is read only, not indexed by search engines, and stops working after 7 days; you can revoke it from your account page. `delete` only works on a version that nobody has reviewed yet, and cannot be undone.
+
+`share`, `open preview` and `delete` need a Hekana server that has the matching endpoints; when it does not, the command says so and changes nothing.
+
 ## Versioning
 
 - Use semantic versions: patch (`1.0.1`) for fixes, minor (`1.1.0`) for new

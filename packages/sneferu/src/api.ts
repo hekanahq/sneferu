@@ -51,7 +51,7 @@ export async function callApi(
   fetchImpl: typeof fetch | undefined,
   api: string,
   path: string,
-  o: { method: 'GET' | 'POST'; token?: string; body?: unknown },
+  o: { method: 'GET' | 'POST' | 'DELETE'; token?: string; body?: unknown },
 ): Promise<ApiCall> {
   const headers: Record<string, string> = {};
   if (o.body !== undefined) headers['content-type'] = 'application/json';
