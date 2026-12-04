@@ -12,6 +12,8 @@ import { contact } from './contact';
 import type { CartHost } from './host';
 import { variantPicker } from './variant-picker';
 import { combinedListing } from './combined-listing';
+import { countdown } from './countdown';
+import { carousel } from './carousel';
 
 export type { CartHost, CartLine, CartText, ContactMessage } from './host';
 export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE } from './host';
@@ -30,6 +32,8 @@ const controllers: Array<[string, Ctl]> = [
   ['inline-checkout', inlineCheckout],
   ['app-block', appBlock],
   ['newsletter', newsletter],
+  ['countdown', countdown],
+  ['carousel', carousel],
   ['contact', contact],
 ];
 

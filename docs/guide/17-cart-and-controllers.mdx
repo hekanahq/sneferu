@@ -143,11 +143,55 @@ The controller checks every field against the store's limits before sending
 `aria-invalid` and focuses the first. A hidden spam-trap field drops bot
 submissions.
 
+## Countdown and carousel
+
+`<hk-countdown>` counts down to an end time. The page prints the boxes with
+dashes; the platform script fills them in every second.
+
+```html
+<hk-countdown ends="2026-12-31T23:59+02:00" ended-text="{{ section.settings.ended }}" />
+```
+
+| `hk-countdown` prop | Effect |
+| - | - |
+| `ends` | `2026-12-31`, `2026-12-31T23:59` or either with `Z` or an offset such as `+02:00`. Without an offset the time is the shopper's own clock, so write one for a sale that ends at one moment everywhere |
+| `show-days`, `show-seconds` | Days and seconds boxes, both default on. Without days the hours run past 24 |
+| `ended-text` | Shown when the time is up (default "This offer has ended") |
+| `hide-when-ended` | Hide the whole countdown instead |
+| `label` | Name for screen readers (default "Time left"); the root has `role="timer"` |
+
+`<hk-carousel>` makes its children a row of slides, one slide per child.
+Without the script it is a scroll-snap row that swipes and scrolls with the
+keyboard; the script adds previous and next buttons, one dot per slide and,
+with `autoplay`, a pause button. Autoplay holds while the pointer or focus is
+inside and never starts for a shopper who asked for reduced motion.
+
+```html
+<hk-carousel label="Brands we carry" per-view="5" mobile-per-view="2" autoplay="true" interval="4">
+  {% for block in section.blocks %}
+    <hk-block of="{{ block }}" />
+  {% endfor %}
+</hk-carousel>
+```
+
+| `hk-carousel` prop | Effect |
+| - | - |
+| `per-view` | Slides in view, 1 to 8 (default 1); takes `tablet-` and `mobile-` |
+| `gap` | Space between slides in px (default 16); takes `tablet-` and `mobile-` |
+| `arrows`, `dots` | Previous and next buttons, and the dots; both default on |
+| `autoplay`, `interval` | Move on by itself every `interval` seconds (2 to 15, default 5) |
+| `loop` | Go back to the first slide after the last (default on); off disables the button at each end |
+| `label` | Name for screen readers (default "Carousel") |
+
+The words both tags print (`countdown_days`, `carousel_next` and the rest) can
+be overridden in the theme's locale files.
+
 ## Styling hooks
 
 `sn-cart-item`, `sn-cart-item-title`, `sn-cart-item-price`, `sn-cart-item-qty`,
 `sn-cart-item-remove`, `sn-cart-empty`, `sn-cart-subtotal`, `sn-vp-option`,
-`sn-vp-value`, `sn-qty`, `sn-atc-button`, `sn-gallery-thumbs`. The tags also
+`sn-vp-value`, `sn-qty`, `sn-atc-button`, `sn-gallery-thumbs`, `sn-countdown-num`,
+`sn-countdown-name`, `sn-carousel-track`, `sn-carousel-bar`, `sn-carousel-dots`. The tags also
 emit the structural CSS (44 px targets, the drawer, reduced motion).
 
 ## For hosts

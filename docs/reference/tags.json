@@ -211,6 +211,107 @@
       ]
     },
     {
+      "name": "hk-carousel",
+      "category": "layout",
+      "label": {
+        "en": "Carousel"
+      },
+      "allowedChildren": "*",
+      "responsive": [
+        "per-view",
+        "gap"
+      ],
+      "props": [
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Label for screen readers"
+          }
+        },
+        {
+          "name": "perView",
+          "attr": "per-view",
+          "type": "range",
+          "default": 1,
+          "min": 1,
+          "max": 8,
+          "responsive": true,
+          "label": {
+            "en": "Slides in view"
+          }
+        },
+        {
+          "name": "gap",
+          "attr": "gap",
+          "type": "number",
+          "default": 16,
+          "min": 0,
+          "max": 160,
+          "responsive": true,
+          "label": {
+            "en": "Gap"
+          }
+        },
+        {
+          "name": "arrows",
+          "attr": "arrows",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Arrows"
+          }
+        },
+        {
+          "name": "dots",
+          "attr": "dots",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Dots"
+          }
+        },
+        {
+          "name": "autoplay",
+          "attr": "autoplay",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Autoplay"
+          }
+        },
+        {
+          "name": "interval",
+          "attr": "interval",
+          "type": "number",
+          "default": 5,
+          "min": 2,
+          "max": 15,
+          "responsive": false,
+          "label": {
+            "en": "Seconds per slide"
+          }
+        },
+        {
+          "name": "loop",
+          "attr": "loop",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Go back to the start after the last slide"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-section-group",
       "category": "layout",
       "label": {
@@ -1548,6 +1649,79 @@
           "responsive": false,
           "label": {
             "en": "Close button"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-countdown",
+      "category": "ui",
+      "label": {
+        "en": "Countdown timer"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "ends",
+          "attr": "ends",
+          "type": "text",
+          "required": true,
+          "responsive": false,
+          "label": {
+            "en": "Ends at (e.g. 2026-12-31T23:59+02:00)"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Label for screen readers"
+          }
+        },
+        {
+          "name": "endedText",
+          "attr": "ended-text",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Text when it ends"
+          }
+        },
+        {
+          "name": "hideWhenEnded",
+          "attr": "hide-when-ended",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Hide when it ends"
+          }
+        },
+        {
+          "name": "showDays",
+          "attr": "show-days",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Show days"
+          }
+        },
+        {
+          "name": "showSeconds",
+          "attr": "show-seconds",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Show seconds"
           }
         }
       ]
