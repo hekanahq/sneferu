@@ -332,9 +332,10 @@ How it works:
 - `presets` are starting configurations the editor offers when the section is
   added. They are stored with the theme and used by the builder; the CLI does not
   render them.
-- Because default sections cannot carry blocks, `sneferu dev` shows a block
-  section with no blocks. Design that state, as lines 10-11 do: it is also what a
-  merchant sees right after adding the section.
+- A section added from a preset, or a default section with no `blocks` entry,
+  has no blocks. Design that state: it is also what a merchant sees right after
+  adding the section. A default section can start with blocks (see
+  [Default blocks](#default-blocks)).
 
 #### Try it
 

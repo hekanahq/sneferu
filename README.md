@@ -19,7 +19,7 @@ Node.js 20 or newer.
 
 Or install it once with `npm i -g @hekana/sneferu` for the `sneferu` and `snf` commands.
 
-Commands: `init`, `dev`, `validate`, `build`, `format` (`--check` for CI), `login`,
+Commands: `init`, `dev`, `preview`, `validate`, `build`, `format` (`--check` for CI), `login`,
 `logout`, `whoami`, `push` (with a developer key; `--dev-store` publishes on your dev store),
 `upgrade` (alias `update`: moves Sneferu in a project to the newest version).
 
