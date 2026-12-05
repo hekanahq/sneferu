@@ -62,6 +62,8 @@ export interface CartHost {
   subscribeEvents?(fn: (name: string, data: unknown) => void): () => void;
   /** Loads a theme script module. Defaults to a dynamic `import()`; hosts and tests can replace it. */
   loadScript?(url: string): Promise<unknown>;
+  /** Renders sections of the current page on the server: ids in, `{id: html}` out (at most 5 ids). */
+  renderSections?(ids: string[]): Promise<Record<string, string>>;
 }
 
 export interface ThemeVariant {

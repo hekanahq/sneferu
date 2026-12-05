@@ -38,6 +38,8 @@ export interface HekanaCartAdded { productId: string; variantId?: string; quanti
 export interface HekanaCart {
   /** A frozen snapshot of the cart lines. */
   get(): readonly HekanaCartLine[];
+  /** Item count and subtotal of the cart as it is now (minor units), for refreshing a header count or drawer. */
+  summary(): HekanaCartSummary;
   add(input: HekanaAddInput): Promise<HekanaAddResult>;
   /** A quantity of 0 removes the line. */
   update(key: string, quantity: number): void;
@@ -96,6 +98,26 @@ export interface HekanaEvents {
   subscribe(fn: (event: HekanaEvent) => void, filter?: HekanaEventName | HekanaEventName[]): () => void;
 }
 
+export interface HekanaCartSummary {
+  readonly itemCount: number;
+  readonly lineCount: number;
+  /** Minor units (piastres). */
+  readonly subtotal: number;
+  readonly currency: string;
+  readonly formattedSubtotal: string;
+}
+
+export interface HekanaSections {
+  /** The most sections one call may ask for (5). */
+  readonly max: number;
+  /**
+   * The server-rendered HTML of sections of the current page, `{ [id]: html }`. Ids are the `data-hk-section` ids;
+   * an unknown id is left out of the result. Rejects with a RangeError past 5 ids. Never available on checkout,
+   * payment or account pages, where theme scripts do not run.
+   */
+  render(ids: string[]): Promise<Readonly<Record<string, string>>>;
+}
+
 export interface HekanaSectionDetail {
   /** The section's id in the page (the editor's section id). */
   readonly id: string;
@@ -112,6 +134,7 @@ export interface Hekana {
   /** Formats an amount in minor units the way the store shows prices. */
   formatMoney(minor: number): string;
   readonly cart: HekanaCart;
+  readonly sections: HekanaSections;
   readonly product: HekanaProduct;
   readonly events: HekanaEvents;
   /** Fires when the editor adds, replaces or removes a section, so a script can re-init it or clean up. Returns an unsubscribe function. */
