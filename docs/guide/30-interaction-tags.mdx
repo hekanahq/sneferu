@@ -17,6 +17,7 @@ Each one also works, or steps aside cleanly, when JavaScript does not run:
 | `hk-quick-view` | a link to the product page |
 | `hk-wishlist`, `hk-compare` | hidden until the controller runs |
 | `hk-wishlist-page`, `hk-compare-table` | a short note asking for JavaScript |
+| `hk-predictive-search` | a plain search form that goes to the search page |
 
 ## Tabs
 
@@ -110,6 +111,33 @@ Shoppers pick 2 to 4 products (`max`, clamped to that range); the table shows
 price, availability and one row per option, with a caption and row and column
 headers. The link from `href` appears once two products are picked.
 
+## Predictive search
+
+```html
+<hk-predictive-search placeholder="{{ t('search') }}" />
+```
+
+A search box that suggests products, collections, pages and popular queries as the
+visitor types. It is the ARIA combobox and listbox pattern: `↓` and `↑` move through
+the suggestions (the highlighted one is announced through `aria-activedescendant`),
+`Enter` opens the highlighted suggestion or, with none highlighted, searches; `Esc`
+closes the list. Screen readers hear the number of results. The list opens from the
+logical start edge, so it works in right-to-left languages without extra CSS.
+
+Matching ignores the usual Arabic spelling variants, on the server and in the
+highlighting: `أ إ آ` count as `ا`, `ة` as `ه`, `ى` as `ي`, diacritics and tatweel are
+dropped, and Arabic-Indic digits count as `0-9`. A search for `ابيض` therefore finds
+`أبيض`, and the matched part is shown in bold. Answers are cached for the page, so a
+repeated query does not ask again.
+
+Without JavaScript, or on a host that cannot suggest, it is an ordinary search form:
+submitting goes to the search page. Props: `placeholder`, `label`, `buttonLabel`,
+`showLabel`, `icon`, `minChars` (1 to 6, default 2).
+
+The host answers `suggest(query, signal)` with
+`{ products, collections, pages, queries }` (see `SuggestResult` in
+`@hekana/sneferu-controllers`); return `null` to show nothing.
+
 ## What the host provides
 
 The controllers read these optional members of the host (`CartHost` in
@@ -121,6 +149,7 @@ no-JavaScript behaviour above.
 | `scope` | keeps one store's wishlist and compare list apart from another's on the same origin |
 | `products(ids)` | wishlist page, compare table |
 | `quickView(handle)` | quick view |
+| `suggest(query, signal)` | predictive search |
 | `wishlist` (`load`, `add`, `remove`, `merge`) | wishlist sync for signed-in customers |
 
 Words printed by these tags (`quick_view`, `wishlist_add`, `compare_add`, ...) are
