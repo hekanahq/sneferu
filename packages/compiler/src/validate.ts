@@ -1,4 +1,4 @@
-import { err, warn, findAppBlock, isGroupName, GROUP_NAMES, parseTemplateName, type Expr, isAllowedElement, isForbiddenAttribute, isForbiddenElement, isUrlAttribute, LIMITS, safeUrl, type Diagnostic, type HkTag, type TagRegistry } from '@hekana/sneferu-core';
+import { err, warn, RESERVED_NAMES, findAppBlock, isGroupName, GROUP_NAMES, parseTemplateName, type Expr, isAllowedElement, isForbiddenAttribute, isForbiddenElement, isUrlAttribute, LIMITS, safeUrl, type Diagnostic, type HkTag, type TagRegistry } from '@hekana/sneferu-core';
 import type { AstNode } from './ast';
 
 const ATTR_NAME = /^[a-z_:][a-z0-9_:.-]*$/;
@@ -93,7 +93,7 @@ export function validateTemplate(
         if ((e.fn === 'collection' || e.fn === 'product' || e.fn === 'menu') && e.args[0]?.k === 'path') checkSetting(e.args[0].p, [e.fn], `${e.fn}(${e.args[0].p.join('.')})`, n);
         e.args.forEach((a) => exprs(a, n, d + 1)); break;
       case 'path':
-        if (!e.from) pageObject(e.p[0], n);
+        if (!e.from) { pageObject(e.p[0], n); readBeforeAssign(e.p[0], n); }
         exprs(e.from, n, d + 1); break;
       case 'cmp': case 'and': case 'or': exprs(e.a, n, d + 1); exprs(e.b, n, d + 1); break;
       case 'not': exprs(e.a, n, d + 1); break;
@@ -103,6 +103,27 @@ export function validateTemplate(
   };
 
   /** `parent`: the registry tag whose direct children `list` are, if any (hk-part needs one that declares parts). */
+  const allAssigned = new Set<string>();
+  const collectAssigned = (list: AstNode[]): void => {
+    for (const n of list) {
+      if (n.t === 'assign') allAssigned.add(n.name);
+      else if (n.t === 'capture') { allAssigned.add(n.name); collectAssigned(n.body); }
+      else if (n.t === 'el') collectAssigned(n.children);
+      else if (n.t === 'if') { n.branches.forEach((b) => collectAssigned(b.body)); if (n.else) collectAssigned(n.else); }
+      else if (n.t === 'for') { collectAssigned(n.body); if (n.else) collectAssigned(n.else); }
+    }
+  };
+  collectAssigned(nodes);
+  const assignedSoFar = new Set<string>();
+  const readBeforeAssign = (head: unknown, n: Parameters<typeof at>[0]): void => {
+    if (typeof head !== 'string' || !allAssigned.has(head) || assignedSoFar.has(head) || (bound.get(head) ?? 0) > 0 || warned.has(`rba:${head}`)) return;
+    warned.add(`rba:${head}`);
+    out.push(warn('SN2024', `'${head}' is read before any {% assign %} or {% capture %} sets it; it is empty here (move the assign above this line)`, at(n)));
+  };
+  const defineVar = (name: string, n: AstNode): void => {
+    if ((RESERVED_NAMES as readonly string[]).includes(name)) out.push(err('SN2023', `'${name}' is a name the page provides; {% ${n.t} %} cannot reuse it (pick another name, e.g. my_${name})`, at(n)));
+    assignedSoFar.add(name);
+  };
   let inBadge = 0;
   const visit = (list: AstNode[], parent?: HkTag): void => {
     for (const n of list) {
@@ -117,6 +138,12 @@ export function validateTemplate(
         visit(n.body);
         bind(n.as, -1);
         if (n.else) visit(n.else);
+      } else if (n.t === 'assign') {
+        exprs(n.value, n);
+        defineVar(n.name, n);
+      } else if (n.t === 'capture') {
+        visit(n.body);
+        defineVar(n.name, n);
       } else if (n.t === 'interp') {
         exprs(n.expr, n);
       } else if (n.t === 'if') {

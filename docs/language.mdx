@@ -54,7 +54,7 @@ tail        = "." ident | "[" integer "]" ;
 
 Notes:
 
-- Strings use `'single'` or `"double"` quotes. There is no assignment and no method calls (`a.b()` is rejected); do arithmetic with the math filters (`price | times: 2`).
+- Strings use `'single'` or `"double"` quotes. There are no method calls (`a.b()` is rejected); do arithmetic with the math filters (`price | times: 2`).
 - Comparison operators `>`, `<`, `>=`, `<=` are true only when both sides are numbers. `==` and `!=` are strict.
 - Truthiness (in `{% if %}`, `{% elsif %}`, `and`, `or`, `not`): `nil`, `false`, `0`, an empty string `''` and an empty array `[]` are false; everything else (including `{}` and `'0'`) is true. `{% if collection('x').products %}` is therefore false for an empty collection.
 - `{% else %}` may appear once per `{% if %}`, after every `{% elsif %}` (SN1109 otherwise).
@@ -75,6 +75,8 @@ Notes:
 | `{% unless expr %}` / `{% elsif %}` / `{% else %}` / `{% endunless %}` | `{% unless product.available %}<hk-badge text="Sold out" />{% endunless %}` renders the body when the condition is false |
 | `{% case expr %}` / `{% when a, b %}` / `{% else %}` / `{% endcase %}` | `{% case product.kind %}{% when 'gift' %}Gift{% when 'a', 'b' %}Other{% else %}Item{% endcase %}`; values are compared with `==` |
 | `{% break %}` / `{% continue %}` | inside `{% for %}` only (SN1112 otherwise): leave the loop, or skip to the next pass |
+| `{% assign name = expr %}` | `{% assign sale = product.compare_at \| minus: product.price %}` sets a variable (any expression and filters) |
+| `{% capture name %}` … `{% endcapture %}` | `{% capture label %}{{ product.title }} ({{ product.vendor }}){% endcapture %}` stores what the body prints, as text; nothing is printed where it is defined |
 | `{% comment %}` … `{% endcomment %}` / `{% # note %}` | dropped at compile time, directives inside included; `comment` blocks nest |
 | `{% raw %}` … `{% endraw %}` | prints `{{`, `{%` and `<` as written |
 | `{% render 'snippet', key: expr %}` | `{% render 'price-tag', amount: p.price %}` renders `snippets/price-tag.snf` with `amount` in scope |
@@ -87,6 +89,16 @@ Loops: the default limit is 50 iterations, the maximum is 250. A limit below 1 o
 Loop modifiers go after the list in any order: `limit: n`, `offset: n` and `reversed`. The list is sliced by `offset` and `limit` first and then reversed, as in Liquid, so `limit: 2 reversed` is the first two items, backwards. `offset` takes a whole number up to 1,000 or a `number` / `range` setting (SN2022 above 1,000); every skipped item counts toward the page's loop-iteration budget. `{% else %}` inside a `for` renders when the list is empty or missing (or the offset is past its end).
 
 Inside a loop `forloop` has `index` (from 1), `index0`, `rindex` (counting down to 1), `rindex0`, `first`, `last`, `length` (the passes after offset and limit) and `parentloop` (the enclosing loop's `forloop`, when there is one). `{% break %}` and `{% continue %}` act on the innermost loop; a `{% render %}` snippet cannot break its caller's loop.
+
+Variables (`assign` and `capture`):
+
+- A variable lives in the template, section, block or snippet that sets it. It is visible from that point on, also after the `{% if %}` or `{% for %}` it was set in; an assign inside a loop keeps its value from pass to pass (`{% assign total = total | plus: p.price %}`). The loop variable and `forloop` do not leak out of the loop.
+- Sections do not share variables: one section's assigns are never visible in another section, in the template or in the layout.
+- A snippet does not see its caller's variables. Pass what it needs: `{% render 'price', amount: sale %}`. Variables set inside the snippet stay inside it.
+- The names the page provides cannot be reused: `section`, `block`, `product`, `settings`, `store` and also `forloop`, `locale`, `dir`, `request`, `localization`, `collection`, `search`, `page`, `paginate` (SN2023).
+- Reading a variable above the first assign that sets it warns (SN2024): it is empty there.
+- Sizes are capped: a text value is cut at 10 KB, and one scope holds at most 100 variables (SN4015; later ones are not set).
+- What `capture` stores is text and counts against the output budget like any markup. Printing it with `{{ }}` escapes it, so use it for text, attributes and conditions, not to build markup to print.
 
 `{%-` and `-%}` (and `{{-`, `-}}`) are accepted and ignored. Whitespace in a theme is already automatic (see Notes), so pasted Liquid parses; the formatter writes the tags without the dashes.
 
@@ -139,6 +151,7 @@ This is the only way to output HTML from data. See [Security and limits](guide/0
 | `request`, `localization` | the path, the page type and the same page in the other language (see [Page types](guide/16-page-types.mdx)) |
 | `product`, `collection`, `search`, `page`, `paginate` | the page's data, only on the template of that page type |
 | `forloop` | inside `{% for %}`: `forloop.index` (from 1), `forloop.first`, `forloop.last` |
+| `assign` / `capture` variables | as named by the template, from where they are set (see Directives) |
 | loop variable, `render` arguments | as named by the template |
 
 `x.size` works on strings and arrays.
@@ -243,6 +256,8 @@ Because a theme is untrusted input, the runtime re-validates the compiled artifa
 | Loop default / maximum limit | 50 / 250 |
 | Loop iterations per page | 2,000 |
 | Snippet and block include depth | 8 |
+| Variables per scope (`assign`, `capture`) | 100 |
+| One assigned or captured text | 10,240 characters |
 | Render nesting depth | 64 |
 | Rendered nodes per page | 20,000 |
 | Output size per page | 1,500,000 characters |

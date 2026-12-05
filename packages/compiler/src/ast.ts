@@ -9,6 +9,8 @@ export type AstNode =
   | { t: 'if'; branches: { test: Expr; body: AstNode[] }[]; else?: AstNode[]; loc: Loc }
   | { t: 'for'; as: string; src: Expr; limit?: number; limitExpr?: Expr; offset?: number; offsetExpr?: Expr; reversed?: boolean; body: AstNode[]; else?: AstNode[]; loc: Loc }
   | { t: 'break' | 'continue'; loc: Loc }
+  | { t: 'assign'; name: string; value: Expr; loc: Loc }
+  | { t: 'capture'; name: string; body: AstNode[]; loc: Loc }
   | { t: 'render'; snippet: string; args: Record<string, Expr>; loc: Loc };
 
 export const VOID_ELEMENTS = new Set(['area', 'br', 'col', 'hr', 'img', 'input', 'source', 'track', 'wbr']);

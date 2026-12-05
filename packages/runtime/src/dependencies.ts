@@ -83,6 +83,8 @@ function fromNodes(nodes: unknown, out: Acc, d: number): void {
         fromNodes(x.else, out, d + 1);
         break;
       case 'loop': fromExpr(x.src, out, d + 1); fromNodes(x.body, out, d + 1); fromNodes(x.else, out, d + 1); break;
+      case 'assign': fromExpr(x.value, out, d + 1); break;
+      case 'capture': fromNodes(x.body, out, d + 1); break;
       case 'comp': for (const v of Object.values(rec(x.props))) fromValue(v, out, d + 1); fromNodes(x.children, out, d + 1); break;
       case 'render': for (const e of Object.values(rec(x.args))) fromExpr(e, out, d + 1); break;
       default: break;

@@ -270,9 +270,9 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
 
   env.blocks = artifact.blocks;
 
-  const content = () => renderNodes(template, base, { ...env, slots: { sections: () => sections.filter((s) => !(isObj(s) && s.hidden)).map((s) => renderSection(s)).join('') } });
+  const content = () => renderNodes(template, { ...base }, { ...env, slots: { sections: () => sections.filter((s) => !(isObj(s) && s.hidden)).map((s) => renderSection(s)).join('') } });
   // only the layout places section groups; sections, templates and snippets rendered from here get no group renderer
-  const inner = renderNodes(artifact.layout, base, { ...env, slots: { content }, group: renderGroup });
+  const inner = renderNodes(artifact.layout, { ...base }, { ...env, slots: { content }, group: renderGroup });
   const cartFallback = (rendered: string): string => {
     if (!opts.cartFallback || env.controllers.has('cart-drawer') || !opts.registry.get('hk-cart-drawer')) return '';
     const comp = (tag: string, props: Record<string, string> = {}, children: IRNode[] = []): IRNode =>
@@ -286,7 +286,7 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
     ];
     if (opener.length) env.css.push(CART_FAB_CSS);
     const drawer = comp('hk-cart-drawer', {}, ['hk-cart-items', 'hk-cart-summary'].filter((t) => opts.registry.get(t)).map((t) => comp(t)));
-    return `<div data-hk-cart-fallback>${renderNodes([...opener, drawer], base, { ...env, slots: {} })}</div>`;
+    return `<div data-hk-cart-fallback>${renderNodes([...opener, drawer], { ...base }, { ...env, slots: {} })}</div>`;
   };
   const html = `<div data-hk-theme="${escapeAttr(artifact.manifest.id)}" dir="${escapeAttr(dir)}" lang="${escapeAttr(locale)}"${ctx.disableThemeScripts === true ? ' data-hk-scripts="off"' : ''}>${inner}${cartFallback(inner)}</div>`;
   const css = applyBreakpoints(env.css.join('\n'), resolveBreakpoints(artifact.manifest.tokens, isObj(settings) ? settings : undefined));

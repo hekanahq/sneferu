@@ -27,6 +27,8 @@ export type IRNode =
   | { k: 'loop'; as: string; src: Expr; limit: number | { k: 'path'; p: (string | number)[] }; offset?: number | { k: 'path'; p: (string | number)[] }; reversed?: boolean; body: IRNode[]; else?: IRNode[] }
   | { k: 'break' }
   | { k: 'continue' }
+  | { k: 'assign'; name: string; value: Expr }
+  | { k: 'capture'; name: string; body: IRNode[] }
   | { k: 'comp'; tag: string; props: Record<string, IRValue>; children: IRNode[] }
   | { k: 'slot'; name: string }
   | { k: 'render'; snippet: string; args: Record<string, Expr> }

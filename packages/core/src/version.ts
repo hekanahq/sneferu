@@ -8,6 +8,11 @@ export const LIMITS = {
   renderDepth: 64, renderNodes: 20_000, outputChars: 1_500_000, loopIterations: 2_000,
   files: 400, totalBytes: 25 * 1024 * 1024, assetBytes: 2 * 1024 * 1024, templateBytes: 300 * 1024,
 } as const;
+/** Names the page provides. `{% assign %}` and `{% capture %}` may not reuse them, and snippet arguments and loop variables should not either. */
+export const RESERVED_NAMES = ['section', 'block', 'product', 'settings', 'store', 'forloop', 'locale', 'dir', 'request', 'localization', 'collection', 'search', 'page', 'paginate'] as const;
+/** Most variables one scope may hold through assign and capture. */
+export const MAX_ASSIGNS = 100;
+
 export const FILTERS = [
   'money', 'img', 'date', 't', 'escape', 'upcase', 'downcase', 'truncate', 'default', 'size', 'first', 'last', 'join', 'json_attr', 'tag_values',
   // strings

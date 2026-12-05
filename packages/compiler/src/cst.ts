@@ -171,11 +171,11 @@ export function parse(src: string): Root {
           if (n.else) fail(`{% ${kw} %} after {% else %}`, tok.start);
           if (kw === 'elsif' || kw === 'when') { const b = { src: tok.src, body: [] as Node[] }; n.branches.push(b); f.body = b.body; }
           else { n.else = { src: tok.src, body: [] }; f.body = n.else.body; }
-        } else if (kw === 'endif' || kw === 'endunless' || kw === 'endcase' || kw === 'endfor') { const f = top(); if (f.kind !== (kw === 'endfor' ? 'for' : 'if')) fail(`{% ${kw} %} has no matching opening tag`, tok.start);
+        } else if (kw === 'endif' || kw === 'endunless' || kw === 'endcase' || kw === 'endfor' || kw === 'endcapture') { const f = top(); if (f.kind !== (kw === 'endfor' || kw === 'endcapture' ? 'for' : 'if') || (f.kind === 'for' && keywordOf(f.node.src) !== kw.slice(3))) fail(`{% ${kw} %} has no matching opening tag`, tok.start);
           const n = (f as Extract<Frame, { kind: 'if' | 'for' }>).node;
           n.endSrc = tok.src; n.end = tok.end;
           stack.pop();
-        } else if (kw === 'for') {
+        } else if (kw === 'for' || kw === 'capture') {
           const node: Extract<Node, { type: 'for' }> = { type: 'for', src: tok.src, body: [], endSrc: '', start: tok.start, end: tok.end };
           top().body.push(node);
           stack.push({ kind: 'for', node, body: node.body });

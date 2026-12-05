@@ -1,9 +1,24 @@
-import { alignmentRules, err, isResponsiveValue, LIMITS, escapeAttr, escapeText, safeToken, safeUrl, settingKeyOfExpr, svgCase, textFieldKeyOf, toStr, type Diagnostic, type Expr, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
+import { alignmentRules, err, isResponsiveValue, LIMITS, MAX_ASSIGNS, RESERVED_NAMES, escapeAttr, escapeText, safeToken, safeUrl, settingKeyOfExpr, svgCase, textFieldKeyOf, toStr, type Diagnostic, type Expr, type IRNode, type IRValue, type TagRegistry } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { evaluate, themeAssetUrl, truthy } from './evaluate';
 import { translate } from './translate';
 import { resolveUrl } from './url';
 import { Budget } from './budget';
+import { cap } from './filters-lib';
+
+/** Names a scope got through assign/capture (a hidden key, so snippets can leave them out). */
+const ASSIGNED = Symbol('hk.assigned');
+type Assigned = Set<string>;
+const assignedOf = (scope: Scope): Assigned | undefined => (scope as unknown as Record<symbol, Assigned | undefined>)[ASSIGNED];
+
+function setVar(scope: Scope, name: string, value: unknown, env: Env): void {
+  const s = scope as unknown as Record<string | symbol, unknown>;
+  let names = s[ASSIGNED] as Assigned | undefined;
+  if (!names) { names = new Set(); s[ASSIGNED] = names; }
+  if (!names.has(name) && names.size >= MAX_ASSIGNS) { reportOnce(env, 'SN4015', `more than ${MAX_ASSIGNS} variables assigned in one scope; '${name}' is not set`); return; }
+  names.add(name);
+  s[name] = typeof value === 'string' ? cap(value) : value;
+}
 export { Budget } from './budget';
 
 /** A loop limit read from a setting: a whole number clamped to 1..loopMax, anything else the default. */
@@ -174,14 +189,29 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
         const ctl: { s: 0 | 1 | 2 } = { s: 0 };
         const bodyEnv: Env = { ...loopEnv, loopCtl: ctl };
         const parent = Object.hasOwn(scope, 'forloop') ? { parentloop: scope.forloop } : {};
+        const loopScope: Scope = { ...scope };
         for (let index = 0; index < list.length; index++) {
           if (env.budget.exceeded || !env.budget.iter()) break;
           ctl.s = 0;
           const forloop = { index: index + 1, index0: index, rindex: list.length - index, rindex0: list.length - index - 1, first: index === 0, last: index === list.length - 1, length: list.length, ...parent };
-          raw(renderNodes(n.body, { ...scope, [n.as]: list[index], forloop }, bodyEnv));
+          loopScope[n.as] = list[index];
+          loopScope.forloop = forloop;
+          raw(renderNodes(n.body, loopScope, bodyEnv));
           if ((ctl as { s: number }).s === 2) break;
         }
+        for (const k of [...(assignedOf(loopScope) ?? [])]) if (k !== n.as && k !== 'forloop') setVar(scope, k, loopScope[k], env);
         noteExceeded(env);
+        break;
+      }
+      case 'assign': {
+        if ((RESERVED_NAMES as readonly string[]).includes(n.name)) break;
+        setVar(scope, n.name, evaluate(n.value, scope, env.ctx), env);
+        break;
+      }
+      case 'capture': {
+        if ((RESERVED_NAMES as readonly string[]).includes(n.name)) break;
+        const text = renderNodes(n.body, scope, env);
+        setVar(scope, n.name, text, env);
         break;
       }
       case 'break': if (env.loopCtl) env.loopCtl.s = 2; break;
@@ -203,7 +233,10 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
           }
           snippetEnv.inspectAlias = alias;
         }
-        raw(renderNodes(body, { ...scope, ...args }, snippetEnv));
+        const inherited: Scope = { ...scope };
+        for (const k of assignedOf(scope) ?? []) delete inherited[k];
+        delete (inherited as unknown as Record<symbol, unknown>)[ASSIGNED];
+        raw(renderNodes(body, { ...inherited, ...args }, snippetEnv));
         break;
       }
       case 'comp': {

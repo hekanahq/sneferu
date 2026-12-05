@@ -42,6 +42,12 @@ export function lower(nodes: AstNode[], registry: TagRegistry): IRNode[] {
       case 'for':
         emit({ k: 'loop', as: n.as, src: n.src, limit: n.limitExpr && n.limitExpr.k === 'path' ? { k: 'path', p: n.limitExpr.p } : Math.min(n.limit ?? LIMITS.loopDefault, LIMITS.loopMax), ...(n.offsetExpr && n.offsetExpr.k === 'path' ? { offset: { k: 'path' as const, p: n.offsetExpr.p } } : n.offset ? { offset: n.offset } : {}), ...(n.reversed ? { reversed: true } : {}), body: lower(n.body, registry), ...(n.else ? { else: lower(n.else, registry) } : {}) });
         break;
+      case 'assign':
+        emit({ k: 'assign', name: n.name, value: n.value });
+        break;
+      case 'capture':
+        emit({ k: 'capture', name: n.name, body: lower(n.body, registry) });
+        break;
       case 'break':
       case 'continue':
         emit({ k: n.t });

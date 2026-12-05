@@ -30,6 +30,7 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN1109 | A second `{% else %}`, or `{% elsif %}` / `{% when %}` after `{% else %}` | Keep one `{% else %}`, last in the `{% if %}`, `{% unless %}`, `{% case %}` or `{% for %}`. |
 | SN1110 | `{% comment %}` or `{% raw %}` is never closed | Add `{% endcomment %}` or `{% endraw %}`. |
 | SN1111 | Content between `{% case %}` and its first `{% when %}` | Move it inside a `{% when %}`; it is never shown. |
+| SN1113 | `{% assign %}` is not `name = expression`, or `{% capture %}` has no valid name | Write `{% assign total = a \| plus: b %}` and `{% capture label %}...{% endcapture %}`; names are letters, digits and `_`. |
 | SN1112 | `{% break %}` or `{% continue %}` outside a `{% for %}` (or in its `{% else %}`) | Put it inside the loop body. |
 
 ## SN2xxx Template validation
@@ -43,6 +44,8 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN2005 | A required property is missing | Add the property. |
 | SN2006 | The tag does not accept this child | Use an allowed child element. |
 | SN2007 | Loop limit outside 1..250 | Use a limit between 1 and 250. |
+| SN2023 | `{% assign %}` or `{% capture %}` uses a name the page provides (`section`, `block`, `product`, `settings`, `store`, `forloop`, ...) | Pick another name, for example `my_product`. |
+| SN2024 | A variable is read above the first `{% assign %}` or `{% capture %}` that sets it (warning) | Move the assign above the first use. |
 | SN2022 | Loop `offset` above 1,000 | Use an offset between 0 and 1,000. |
 | SN2008 | `{% render %}` names a snippet that does not exist | Create `snippets/<name>.snf` or fix the name. |
 | SN2009 | `style` attribute contains `{{ }}` | Use a class, a token or a component prop. |
@@ -163,6 +166,7 @@ These are reported by the runtime while rendering a page. The page still renders
 | SN4011 | A page section's type does not exist in the theme, or the page section is malformed | Add the section or remove it from the page. |
 | SN4012 | A block's type does not exist in the theme; the block is skipped | Add `blocks/<type>.snf` or remove the block. |
 | SN4013 | A `<hk-section-group>` was reached outside the layout; it renders nothing (reported once per page) | Place section groups in `layout/theme.snf` only. |
+| SN4015 | More than 100 variables assigned in one scope; later ones are not set | Reuse names, or move the work into a snippet. |
 | SN4014 | A section in a group (header, footer, announcement) has a `templates` list that does not name that group; the section is skipped | Add the group to the section's `templates`, or remove the section from the group. |
 
 ## SN9xxx Artifact integrity
@@ -190,4 +194,5 @@ The runtime re-checks a compiled artifact before rendering. These indicate a cor
 | SN9017 | A `collection()`, `product()` or `menu()` lookup in the artifact does not have exactly one argument that is a string or a setting path (`section.settings.x`, `block.settings.x`, `settings.x`). The artifact is rejected | Rebuild with `sneferu build` (the compiler reports SN1105). |
 | SN9018 | A `break` or `continue` node outside a loop in the artifact | Compiler bug or hand-edited artifact; recompile the theme. |
 | SN9019 | A loop `offset` that is not a whole number 0..1000 or a setting path, or a `reversed` that is not a boolean | Recompile the theme. |
+| SN9021 | An `assign` or `capture` IR node has an invalid or reserved name | Rebuild the artifact with the compiler. |
 | SN9020 | A comparison with an operator the runtime does not know | Recompile the theme. |

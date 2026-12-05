@@ -132,6 +132,18 @@ export function loopVars(text: string, offset: number): { name: string; src: str
 }
 
 /** The word (identifier or hk tag name) around offset. */
+/** Variables a `{% assign %}` or `{% capture %}` before the cursor has set (the last write wins). */
+export function assignedVars(text: string, offset: number): { name: string; src?: string }[] {
+  const out = new Map<string, { name: string; src?: string }>();
+  const re = /\{%-?\s*(?:assign\s+([A-Za-z_]\w*)\s*=(?!=)\s*([^%]*?)|capture\s+([A-Za-z_]\w*)\s*)-?%\}/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) && m.index < offset) {
+    if (m[1]) out.set(m[1], { name: m[1], src: m[2]!.trim() });
+    else out.set(m[3]!, { name: m[3]! });
+  }
+  return [...out.values()];
+}
+
 export function wordAt(text: string, offset: number): { word: string; start: number; end: number } | undefined {
   let s = offset; let e = offset;
   while (s > 0 && /[\w-]/.test(text[s - 1]!)) s--;

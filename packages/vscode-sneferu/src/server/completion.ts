@@ -43,6 +43,9 @@ export const DIRECTIVE_ENTRIES: [string, string, string][] = [
   ['endcomment', 'endcomment', 'Closes {% comment %}.'],
   ['raw', 'raw %}$0{% endraw', 'Print everything up to {% endraw %} as written, braces included.'],
   ['endraw', 'endraw', 'Closes {% raw %}.'],
+  ['assign', 'assign ${1:name} = ${2:value}', 'Set a variable for the rest of this template or snippet (and after the loop or if it is in). Snippets do not see it unless you pass it with render.'],
+  ['capture', 'capture ${1:name} %}$0{% endcapture', 'Store what the body prints as text in a variable; nothing is printed here. The text is escaped when you print the variable.'],
+  ['endcapture', 'endcapture', 'Closes {% capture %}.'],
   ['render', "render '${1:snippet}'", 'Render snippets/<name>.snf, with optional `key: value` arguments.'],
 ];
 
