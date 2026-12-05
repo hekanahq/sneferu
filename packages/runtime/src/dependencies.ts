@@ -44,10 +44,10 @@ class Acc {
   addProduct(h: unknown) { if (typeof h === 'string' && HANDLE.test(h) && !this.fullProducts) this.productHandles.add(h); }
   addList(kind: 'products' | 'collections', hs: unknown, max: unknown) {
     if (!Array.isArray(hs)) return;
-    hs = [...new Set(hs.filter((h): h is string => typeof h === 'string' && HANDLE.test(h)))].slice(0, typeof max === 'number' && max >= 1 ? max : hs.length);
+    const list = [...new Set(hs.filter((h): h is string => typeof h === 'string' && HANDLE.test(h)))].slice(0, typeof max === 'number' && max >= 1 ? max : hs.length);
     const set = kind === 'products' ? this.listProducts : this.listCollections;
     const cap = kind === 'products' ? MAX_PRODUCT_LIST : MAX_COLLECTION_LIST;
-    for (const h of hs) if (typeof h === 'string' && HANDLE.test(h) && set.size < cap) set.add(h);
+    for (const h of list) if (typeof h === 'string' && HANDLE.test(h) && set.size < cap) set.add(h);
   }
   addPage(h: unknown) { if (typeof h === 'string' && PAGE_HANDLE.test(h) && !this.fullPages) this.pageHandles.add(h); }
   addMenu(h: unknown) { if (typeof h === 'string' && HANDLE.test(h) && !this.fullMenus) this.menuHandles.add(h); }
