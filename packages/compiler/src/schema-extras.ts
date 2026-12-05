@@ -1,6 +1,6 @@
 import {
   FIELD_INSPECTORS, STYLE_PRESET_SETTING, checkPresetAgainst, err, normalizeSettingGroups, stylePresetField, validateVisibleIf, warn,
-  ALIGNMENTS, coerceSpacing, isResponsiveValue,
+  ALIGNMENTS, coerceSpacing, coerceFocal, coerceImagePair, overlayProblem, isResponsiveValue,
   type Diagnostic, type FieldSchema, type SettingGroup, type StylePreset,
 } from '@hekana/sneferu-core';
 
@@ -103,6 +103,17 @@ export function checkSchemaExtras(raw: Record<string, unknown>, settingsIn: Fiel
       if (d !== undefined && !(ok(d) || (f.responsive === true && isResponsiveValue(d) && Object.values(d).every(ok)))) {
         diagnostics.push(err('SN3071', `${where}: default must be one of ${ALIGNMENTS.join(', ')}`, at));
       }
+    }
+    if (type === 'focal_point' && f.default !== undefined && coerceFocal(f.default) === undefined) {
+      diagnostics.push(err('SN3073', `${where}: a focal_point default is { "x": 0-100, "y": 0-100 }, the percentages across and down the image`, at));
+    }
+    const empty = (d: unknown) => d === '' || (isObj(d) && Object.keys(d).length === 0);
+    if (type === 'image_pair' && f.default !== undefined && !empty(f.default) && coerceImagePair(f.default) === undefined) {
+      diagnostics.push(err('SN3073', `${where}: an image_pair default is empty, an image URL or { "desktop": <image>, "mobile": <image> }`, at));
+    }
+    if (type === 'overlay' && f.default !== undefined && !empty(f.default)) {
+      const problem = overlayProblem(f.default);
+      if (problem !== undefined) diagnostics.push(err('SN3073', `${where}: default is not valid; ${problem}`, at));
     }
     if (type === 'spacing') {
       const d = f.default;

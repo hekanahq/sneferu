@@ -20,6 +20,7 @@ export * from './paginate';
 export * from './tokens';
 export * from './design-tokens';
 export * from './layout-values';
+export * from './media-values';
 export * from './visibility';
 export * from './setting-groups';
 export * from './style-presets';

@@ -1,5 +1,7 @@
 <hk-section
   background="{{ section.settings.background }}"
+  background-image="{{ section.settings.background_image }}"
+  background-overlay="{{ section.settings.background_overlay }}"
   padding-y="{{ section.settings.padding_y }}"
   mobile-padding-y="48"
 >
@@ -25,7 +27,8 @@
         <hk-image
           src="{{ section.settings.image }}"
           alt="{{ section.settings.image_alt }}"
-          loading="eager"
+          priority="true"
+          focal="{{ section.settings.image_focal }}"
           aspect-ratio="4/5"
           sizes="(min-width: 1024px) 40vw, 100vw"
         />
@@ -100,6 +103,33 @@
         "label": {
           "en": "Image",
           "ar": "الصورة"
+        },
+        "default": ""
+      },
+      "image_focal": {
+        "type": "focal_point",
+        "label": {
+          "en": "Image focal point",
+          "ar": "نقطة تركيز الصورة"
+        },
+        "default": {
+          "x": 50,
+          "y": 50
+        }
+      },
+      "background_image": {
+        "type": "image_pair",
+        "label": {
+          "en": "Background image (desktop and mobile)",
+          "ar": "صورة الخلفية (كمبيوتر وجوال)"
+        },
+        "default": ""
+      },
+      "background_overlay": {
+        "type": "overlay",
+        "label": {
+          "en": "Background overlay",
+          "ar": "طبقة فوق صورة الخلفية"
         },
         "default": ""
       },

@@ -1,0 +1,110 @@
+# 30. Media controls
+
+Images, backgrounds, video and illustrations, with the controls a merchant expects and none of the
+layout shift. Everything compiles to HTML and CSS; there is no JavaScript.
+
+Three new setting types carry the values, and the tags below take them directly.
+
+## New setting types
+
+```html
+<hk-schema>
+{
+  "name": "Hero", "version": 1,
+  "settings": {
+    "image":   { "type": "image_pair",  "label": "Image", "default": "" },
+    "focal":   { "type": "focal_point", "label": "Focal point", "default": { "x": 50, "y": 30 } },
+    "overlay": { "type": "overlay",     "label": "Overlay", "default": { "type": "gradient", "from": "#000000", "to": "#000000", "fromOpacity": 0, "toOpacity": 60, "direction": "to-bottom" } }
+  }
+}
+</hk-schema>
+```
+
+| Type | Stored as | Notes |
+|---|---|---|
+| `focal_point` | `{ "x": 50, "y": 30 }` | Percentages across and down the image, 0 to 100. Becomes `object-position`. |
+| `image_pair` | `{ "desktop": <image>, "mobile": <image> }` | Either one alone is fine, and a single image counts as the desktop one. `<image>` is a URL or `{ url, srcset, width, height }`. |
+| `overlay` | a colour, or one of the objects below | Opacity is 0 to 100. |
+
+An overlay is one of:
+
+```json
+"#000000"
+{ "type": "color",    "color": "theme:primary", "opacity": 40 }
+{ "type": "scheme",   "scheme": "dark", "opacity": 50 }
+{ "type": "gradient", "from": "#000000", "to": "colors.primary", "fromOpacity": 0, "toOpacity": 70, "direction": "to-end" }
+```
+
+Colours are `#hex`, `theme:<name>` or `colors.<name>`. A `scheme` overlay takes the colour scheme's
+background and mixes it at `opacity`. A gradient `direction` is `to-bottom`, `to-top`, `to-start` or `to-end`;
+start and end follow the reading direction, so `to-end` runs left to right in English and right to left in Arabic.
+An empty default (`""`) means no image and no overlay. A default of the wrong shape is **SN3073**.
+
+## Background on a section or container
+
+```html
+<hk-section
+  background-image="{{ section.settings.image }}"
+  background-focal="{{ section.settings.focal }}"
+  background-overlay="{{ section.settings.overlay }}"
+  background-priority="true">
+  ...
+</hk-section>
+```
+
+The image is a real `<img>` in a layer behind the content, not a CSS background, so it gets `srcset`,
+lazy loading and, when there is a mobile image, a `<picture>` with a source for screens under 640 px.
+`background-fit` is `cover` (default) or `contain`. `background-priority="true"` is for the hero at the top of the
+page: it loads at once and asks the browser to fetch it first. Everything else is lazy.
+
+## hk-image
+
+```html
+<hk-image src="{{ section.settings.image }}" mobile-src="{{ section.settings.image_mobile }}"
+  alt="..." aspect-ratio="4/5" fit="cover" focal="{{ section.settings.focal }}" priority="true" />
+```
+
+- `src` takes an image, or an `image_pair` (desktop and mobile).
+- `mobile-src` adds the mobile variant for literal markup.
+- `width` and `height` come from the image when the host knows them, so the browser reserves the space and the page does not shift.
+- `aspect-ratio` is a preset (`1/1`, `5/4`, `4/3`, `3/2`, `2/1`, `16/9`, `21/9`, `4/5`, `3/4`, `2/3`, `9/16`) or any `W/H` such as `5/2`.
+- `fit` is `cover`, `contain`, `fill`, `none` or `scale-down`. A crop is `aspect-ratio` plus `fit="cover"` plus `focal`.
+- `priority="true"` (or `loading="eager"`) loads eagerly with `fetchpriority="high"`. The default is lazy.
+
+## Background video
+
+```html
+<hk-section background-video="{{ section.settings.video }}" background-poster="{{ section.settings.poster }}"
+  background-overlay="#000000">...</hk-section>
+
+<hk-video src="{{ section.settings.video }}" background="true" poster="{{ section.settings.poster }}" aspect="16:9" />
+```
+
+A video file (`.mp4` or `.webm`) plays muted, looping and inline, with no controls, and is hidden from screen readers.
+The poster is drawn as an ordinary image beneath it. For visitors who ask for reduced motion
+(`prefers-reduced-motion: reduce`) the video is hidden and only the poster shows. A YouTube or Vimeo link cannot be a
+background video: that is **SN3072**.
+
+## Icons and illustrations
+
+`hk-icon` is the built-in icon set. For your own artwork, `hk-illustration` draws inline SVG that is rebuilt through an allow-list:
+
+```html
+<hk-illustration svg="{{ section.settings.art }}" label="Free delivery" width="160" color="theme:accent" />
+<hk-illustration src="{{ 'illustrations/van.svg' | asset_url }}" label="Van" width="160" />
+```
+
+`svg` is markup held in a setting (a `textarea` whose default is the SVG). Shapes, paths, groups, gradients, clip paths and
+text stay. Scripts, styles, `<foreignObject>`, `<image>`, links, animation, filters, event handlers, `style` attributes
+and anything that points outside the drawing are dropped, and an SVG that cannot be made safe prints nothing. It needs a
+single `<svg>` root with a `viewBox` (or `width` and `height`). Use `currentColor` for strokes and fills and the
+illustration follows `color`. `src` draws an image file from the theme's assets instead.
+
+## Mistakes the compiler catches
+
+A literal value on a media tag that cannot work is **SN3072**: an `aspect-ratio` that is not a ratio, an unknown `fit`,
+a background video that is not a file, an SVG that cannot be made safe. A `focal_point`, `image_pair` or `overlay`
+setting with a default of the wrong shape is **SN3073**. See [diagnostics](../diagnostics.mdx).
+
+The mobile source of a `<picture>` switches at 640 px, the default mobile breakpoint; a theme that changes the
+breakpoint token changes its CSS but not this `media` attribute.

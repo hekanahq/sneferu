@@ -1,4 +1,5 @@
 import { ALIGNMENTS, coerceSpacing } from './layout-values';
+import { coerceFocal, coerceImagePair, coerceOverlay } from './media-values';
 import type { VisibleIf } from './visibility';
 export type FieldType =
   | 'text' | 'textarea' | 'rich_text' | 'number' | 'range' | 'boolean' | 'select' | 'color'
@@ -6,9 +7,12 @@ export type FieldType =
   /** A menu handle (`main`, `footer`): what `menu(section.settings.menu)` reads. */
   | 'menu'
   /** A value bound from the page (a product, `paginate`, `localization`), not something a merchant edits. */
-  | 'data';
+  | 'data'
+  | 'focal_point'
+  | 'image_pair'
+  | 'overlay';
 
-export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'typography', 'icon', 'menu', 'data'] as const;
+export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'typography', 'icon', 'menu', 'data', 'focal_point', 'image_pair', 'overlay'] as const;
 
 /**
  * What the builder's inspector needs to know per field type: the control to draw, the shape of the stored
@@ -34,6 +38,9 @@ export const FIELD_INSPECTORS: Readonly<Record<FieldType, { control: string; val
   icon: { control: 'icon-picker', value: 'string', editable: true, localizable: false, responsive: false },
   menu: { control: 'menu-picker', value: 'string', editable: true, localizable: false, responsive: false },
   data: { control: 'none', value: 'object', editable: false, localizable: false, responsive: false },
+  focal_point: { control: 'focal-picker', value: 'object', editable: true, localizable: false, responsive: false },
+  image_pair: { control: 'image-pair-picker', value: 'object', editable: true, localizable: false, responsive: false },
+  overlay: { control: 'overlay', value: 'object', editable: true, localizable: false, responsive: false },
 });
 
 export interface Field {
@@ -81,6 +88,9 @@ function coerceScalar(f: Field, v: unknown): unknown {
     case 'select': return typeof v === 'string' && (f.options ?? []).includes(v) ? v : f.default;
     case 'alignment': return typeof v === 'string' && (ALIGNMENTS as readonly string[]).includes(v) ? v : f.default;
     case 'spacing': return coerceSpacing(v, f.min ?? 0, f.max ?? 240) ?? f.default;
+    case 'focal_point': return coerceFocal(v) ?? f.default;
+    case 'image_pair': return coerceImagePair(v) ?? f.default;
+    case 'overlay': return coerceOverlay(v) ?? f.default;
     case 'color': return typeof v === 'string' && (HEX.test(v) || TOKEN.test(v)) ? v : f.default;
     default: {
       if (typeof v !== 'string') return f.default;

@@ -1,4 +1,12 @@
-<hk-section padding-y="32" mobile-padding-y="16" class="arc-hero">
+<hk-section
+  padding-y="32"
+  mobile-padding-y="16"
+  class="arc-hero"
+  background-image="{{ section.settings.background_image }}"
+  background-focal="{{ section.settings.background_focal }}"
+  background-overlay="{{ section.settings.background_overlay }}"
+  background-priority="true"
+>
   <nav class="arc-tabs" aria-label="{{ t('platforms') }}">
     {% for block in section.blocks %}
       {% if block.type == 'tab' %}<hk-block of="{{ block }}" />{% endif %}
@@ -42,6 +50,33 @@
     },
     "version": 1,
     "settings": {
+      "background_image": {
+        "type": "image_pair",
+        "label": {
+          "en": "Background image (desktop and mobile)",
+          "ar": "صورة الخلفية (كمبيوتر وجوال)"
+        },
+        "default": ""
+      },
+      "background_focal": {
+        "type": "focal_point",
+        "label": {
+          "en": "Background focal point",
+          "ar": "نقطة تركيز الخلفية"
+        },
+        "default": {
+          "x": 50,
+          "y": 50
+        }
+      },
+      "background_overlay": {
+        "type": "overlay",
+        "label": {
+          "en": "Background overlay",
+          "ar": "طبقة فوق الخلفية"
+        },
+        "default": ""
+      },
       "title": {
         "type": "text",
         "label": {
