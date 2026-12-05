@@ -12,6 +12,7 @@ export * from './svg-case';
 export * from './fonts';
 export * from './url';
 export * from './money';
+export * from './store';
 export * from './page-types';
 export * from './context-types';
 export * from './paginate';

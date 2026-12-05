@@ -2308,6 +2308,35 @@
       ]
     },
     {
+      "name": "hk-payment-icons",
+      "category": "commerce",
+      "label": {
+        "en": "Payment icons"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "methods",
+          "attr": "methods",
+          "type": "data",
+          "responsive": false,
+          "label": {
+            "en": "Payment methods"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "List label"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-variant-picker",
       "category": "commerce",
       "label": {

@@ -1,4 +1,4 @@
-import { applyBreakpoints, resolveBreakpoints, coerceSetting, err, escapeAttr, evaluateVisibleIf, resolveStylePreset, STYLE_PRESET_SETTING, type StylePreset, MAX_BLOCK_DEPTH, isGroupName, isMoneyFormat, parseTemplateName, safeToken, sectionAllowedOn, safeUrl, toStr, validateIR, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type LocaleOverrides, type PageNode, type SectionGroups, type TagRegistry, type ThemeLocalization, type ThemeRequest } from '@hekana/sneferu-core';
+import { normalizeStore, applyBreakpoints, resolveBreakpoints, coerceSetting, err, escapeAttr, evaluateVisibleIf, resolveStylePreset, STYLE_PRESET_SETTING, type StylePreset, MAX_BLOCK_DEPTH, isGroupName, isMoneyFormat, parseTemplateName, safeToken, sectionAllowedOn, safeUrl, toStr, validateIR, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type LocaleOverrides, type PageNode, type SectionGroups, type TagRegistry, type ThemeLocalization, type ThemeRequest } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { Budget, own, renderNodes, type Env } from './render';
 import { resolveUrl } from './url';
@@ -213,7 +213,7 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
   const env: Env = { ctx, registry: opts.registry, snippets: artifact.snippets, slots: {}, budget: new Budget(opts.limits), css: [], cssOnce: new Set(), controllers: new Set(), diagnostics: [], ids: { n: 0 }, depth: 0, include: 0, inspect: opts.inspect === true };
   const page = pageObjects(opts, artifact.manifest, locale);
   bindMenuRequest(ctx, page.request.path, locale);
-  const base: Scope = { ...(opts.scope ?? {}), store: ctx.store, locale, dir, ...page };
+  const base: Scope = { ...(opts.scope ?? {}), store: normalizeStore(ctx.store, locale), locale, dir, ...page };
 
   /** A default entry as a page node; its blocks (and theirs) keep ids `default-i-j-k`. The renderer reads two levels under a section. */
   const seed = (e: DefaultSection, id: string, depth = 0): PageNode => ({ id, type: e.type, props: e.settings, ...(depth < MAX_BLOCK_DEPTH && Array.isArray(e.blocks) ? { children: e.blocks.filter(isObj).map((b, j) => seed(b as DefaultSection, `${id}-${j}`, depth + 1)) } : {}) });
