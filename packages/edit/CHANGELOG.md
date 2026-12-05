@@ -1,5 +1,30 @@
 # @hekana/sneferu-edit
 
+## 0.14.0
+
+### Patch Changes
+
+- Updated dependencies [5301f09]
+- Updated dependencies [7bcbf79]
+- Updated dependencies [45d3ff5]
+- Updated dependencies [5cf00ff]
+- Updated dependencies [ae4d883]
+- Updated dependencies [31c9012]
+- Updated dependencies [27d338d]
+- Updated dependencies [63cd68d]
+- Updated dependencies [72902ae]
+- Updated dependencies [458f2fe]
+- Updated dependencies [6ac5fed]
+- Updated dependencies [ccd3a97]
+- Updated dependencies [93f4b88]
+- Updated dependencies [0f4ac21]
+- Updated dependencies [c6b32a2]
+- Updated dependencies [08f94f5]
+- Updated dependencies [33b49b5]
+- Updated dependencies [d70e9a6]
+  - @hekana/sneferu-core@0.14.0
+  - @hekana/sneferu-compiler@0.14.0
+
 ## 0.13.0
 
 ### Patch Changes

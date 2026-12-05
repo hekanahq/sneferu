@@ -1,6 +1,6 @@
 {
   "name": "@hekana/sneferu-check",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Sneferu theme checks: accessibility, structure, translations and performance rules for the CLI, the language server and CI",
   "type": "module",
   "sideEffects": false,
