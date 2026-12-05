@@ -32,7 +32,7 @@ const styleSafe = (css: string): string => css.replace(/<\/style/gi, '<\\/style'
  */
 export const HOT_SCRIPT = `(()=>{const hot=__HOT__;const K='sn_scroll:'+location.pathname+location.search;const y=sessionStorage.getItem(K);if(y!==null){sessionStorage.removeItem(K);addEventListener('load',()=>scrollTo(0,+y))}
 const full=()=>{sessionStorage.setItem(K,String(scrollY));location.reload()};
-const es=new EventSource('/__events');
+const es=new EventSource('/__events');es.onopen=()=>document.documentElement.setAttribute('data-sn-live','1');
 es.onmessage=async e=>{try{
 if(e.data==='reload')return full();
 if(e.data==='css'){const t=document.querySelector('style[data-sn=theme]');const r=await fetch('/__theme.css',{cache:'no-store'});if(!t||!r.ok)return full();t.textContent=await r.text();return}

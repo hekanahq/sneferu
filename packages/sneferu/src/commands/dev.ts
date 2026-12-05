@@ -232,6 +232,8 @@ export async function startDev(dir: string, port: number, opts: { data?: string;
       }, kind === 'css' ? 25 : 80);
     });
 
+  // A save made before the watcher has scanned the folder would be missed, so wait for it (but never for long).
+  await Promise.race([new Promise<void>((ok) => watcher.once('ready', () => ok())), new Promise<void>((ok) => setTimeout(ok, 4000).unref())]);
   await new Promise<void>((ok) => server.listen(port, '127.0.0.1', ok));
   const addr = server.address();
   const actual = typeof addr === 'object' && addr ? addr.port : port;
