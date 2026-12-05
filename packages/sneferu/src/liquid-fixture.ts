@@ -26,6 +26,8 @@ export interface FixtureOptions {
   en?: unknown;
   /** Values for `store.*` in the template. */
   store?: Record<string, unknown>;
+  /** Pins `'now' | date` (epoch milliseconds). */
+  now?: number;
 }
 
 export function compileSnippet(body: string, opts: FixtureOptions = {}) {
@@ -44,7 +46,7 @@ export function renderSnippet(body: string, locale: 'ar' | 'en', opts: FixtureOp
   const { artifact, diagnostics } = compileSnippet(body, opts);
   if (!artifact) return { html: '', dir: locale === 'ar' ? 'rtl' : 'ltr', compile: diagnostics, render: [] };
   const base = sampleContext(locale, artifact.locales, 'ar');
-  const ctx = { ...base, store: { ...base.store, ...(opts.store ?? {}) } };
+  const ctx = { ...base, store: { ...base.store, ...(opts.store ?? {}) }, ...(opts.now !== undefined ? { now: opts.now } : {}) };
   const r = renderPage(artifact, { template: 'index', ctx, registry });
   return { html: /<main>([\s\S]*)<\/main>/.exec(r.html)?.[1] ?? r.html, dir: ctx.dir, compile: diagnostics, render: r.diagnostics };
 }

@@ -1,5 +1,6 @@
 import { formatAmount, isMoneyFormat, moneyText, toStr, type FilterName } from '@hekana/sneferu-core';
 import type { RenderContext } from './context';
+import { cap, LIB_FILTERS } from './filters-lib';
 import { translate } from './translate';
 
 const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
@@ -36,20 +37,24 @@ function tagValues(input: unknown, prefix: unknown, locale: string): string[] {
   return out;
 }
 
-export const FILTER_IMPLS: Record<FilterName, (input: unknown, args: unknown[], ctx: RenderContext) => unknown> = {
+type Impl = (input: unknown, args: unknown[], ctx: RenderContext) => unknown;
+
+const CORE_FILTERS: Partial<Record<FilterName, Impl>> = {
   money: (i, a, c) => money(i, a, c),
   img: (i, a, c) => c.imageUrl(i, typeof a[0] === 'number' ? a[0] : undefined),
-  date: (i, _a, c) => { const d = new Date(toStr(i)); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(c.locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' }); },
-  t: (i, _a, c) => translate(c, toStr(i)),
-  escape: (i) => toStr(i),
-  upcase: (i) => toStr(i).toUpperCase(),
-  downcase: (i) => toStr(i).toLowerCase(),
-  truncate: (i, a) => { const s = toStr(i); const n = Math.max(1, num(a[0]) || 50); return s.length > n ? `${s.slice(0, n - 1)}…` : s; },
+  t: (i, _a, c) => cap(translate(c, cap(toStr(i)))),
+  escape: (i) => cap(toStr(i)),
+  upcase: (i) => cap(toStr(i)).toUpperCase(),
+  downcase: (i) => cap(toStr(i)).toLowerCase(),
+  truncate: (i, a) => { const s = cap(toStr(i)); const n = Math.min(10_240, Math.max(1, num(a[0]) || 50)); return s.length > n ? `${s.slice(0, n - 1)}…` : s; },
   default: (i, a) => (i === undefined || i === null || i === '' ? a[0] : i),
   size: (i) => (Array.isArray(i) ? i.length : typeof i === 'string' ? i.length : 0),
   first: (i) => (Array.isArray(i) ? i[0] : undefined),
   last: (i) => (Array.isArray(i) ? i[i.length - 1] : undefined),
-  join: (i, a) => (i === null || i === undefined ? a.map(toStr).join('') : Array.isArray(i) ? i.map(toStr).join(toStr(a[0] ?? ', ')) : toStr(i)),
-  json_attr: (i) => JSON.stringify(i ?? null),
+  join: (i, a) => cap(i === null || i === undefined ? a.map(toStr).join('') : Array.isArray(i) ? i.map(toStr).join(toStr(a[0] ?? ', ')) : toStr(i)),
+  json_attr: (i) => { const j = JSON.stringify(i ?? null) ?? 'null'; return j.length > 10_240 ? 'null' : j; },
   tag_values: (i, a, c) => tagValues(i, a[0], c.locale),
 };
+
+/** The filter table: the core filters plus the string, array, math, money and date library. */
+export const FILTER_IMPLS = { ...CORE_FILTERS, ...LIB_FILTERS } as Record<FilterName, Impl>;

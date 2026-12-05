@@ -41,6 +41,8 @@ export interface RenderContext {
    * over a value given here; absent means 'decimal' (0.2 output).
    */
   money?: 'decimal' | 'whole';
+  /** The clock for `'now' | date`, in epoch milliseconds. Defaults to the real time; set it in tests and for cached renders. */
+  now?: number;
   /** When true no `hk-script` is rendered and the theme root is marked `data-hk-scripts="off"`. Hosts set it on checkout, payment and login pages, in safe mode and under the admin kill switch. */
   disableThemeScripts?: boolean;
 }

@@ -5,6 +5,14 @@ exports[`printer > arabic text 1`] = `
 "
 `;
 
+exports[`printer > array and date filters 1`] = `
+"<p>
+  {{ p.items | where: 'available', true | map: 'title' | join: ', ' }} {{ 'now' | date: '%d %B %Y' }}
+  {{ x | concat: (y | split: ',') }}
+</p>
+"
+`;
+
 exports[`printer > attribute quotes 1`] = `
 "<div class="a" data-x="plain" title='say "hi"' data-y="{{ t('k') }}" hidden></div>
 "
@@ -157,6 +165,11 @@ exports[`printer > long open tag with children 1`] = `
 "<hk-section background="{{ section.settings.background }}" padding-y="112" tablet-padding-y="80" mobile-padding-y="56">
   <hk-text text="x" />
 </hk-section>
+"
+`;
+
+exports[`printer > math filter chain 1`] = `
+"<p>{{ a | minus: b | times: 100 | divided_by: a | round }}%</p>
 "
 `;
 
