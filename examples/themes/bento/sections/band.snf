@@ -1,13 +1,19 @@
 <section class="bt-band-wrap">
-  <div class="bt-wrap">
-    <div class="bt-band">
-      <div>
-        <h2>{{ section.settings.heading }}</h2>
-        <p>{{ section.settings.text }}</p>
+  <hk-container scheme="{{ section.settings.scheme }}" padding="{{ section.settings.padding }}">
+    <div class="bt-wrap">
+      <div class="bt-band">
+        <div>
+          <h2>{{ section.settings.heading }}</h2>
+          <p>{{ section.settings.text }}</p>
+        </div>
+        {% if section.visible.button %}<hk-button
+            label="{{ section.settings.button }}"
+            href="{{ section.settings.link }}"
+            class="bt-band-button"
+          />{% endif %}
       </div>
-      <hk-button label="{{ section.settings.button }}" href="{{ section.settings.link }}" class="bt-band-button" />
     </div>
-  </div>
+  </hk-container>
 </section>
 <hk-schema>
   {
@@ -28,7 +34,8 @@
           "ar": "اطبع النهارده",
           "en": "Print it today"
         },
-        "maxLength": 80
+        "maxLength": 80,
+        "group": "content"
       },
       "text": {
         "type": "textarea",
@@ -41,7 +48,8 @@
           "ar": "ادفع أونلاين ورابط التحميل يوصلك على الإيميل على طول.",
           "en": "Pay online and the download link is emailed to you right away."
         },
-        "maxLength": 200
+        "maxLength": 200,
+        "group": "content"
       },
       "button": {
         "type": "text",
@@ -54,7 +62,8 @@
           "ar": "تصفّح كل المنتجات",
           "en": "Browse all products"
         },
-        "maxLength": 30
+        "maxLength": 30,
+        "group": "content"
       },
       "link": {
         "type": "link",
@@ -62,8 +71,61 @@
           "en": "Button link",
           "ar": "رابط الزر"
         },
-        "default": "/products"
+        "default": "/products",
+        "group": "content",
+        "visible_if": {
+          "setting": "button"
+        }
+      },
+      "scheme": {
+        "type": "color_scheme",
+        "label": {
+          "en": "Colour scheme",
+          "ar": "مجموعة الألوان"
+        },
+        "default": "warm",
+        "group": "style"
+      },
+      "padding": {
+        "type": "spacing",
+        "label": {
+          "en": "Padding",
+          "ar": "الحشو"
+        },
+        "max": 120,
+        "responsive": true,
+        "default": {
+          "base": {
+            "top": 0,
+            "end": 0,
+            "bottom": 0,
+            "start": 0
+          },
+          "mobile": {
+            "top": 0,
+            "end": 0,
+            "bottom": 0,
+            "start": 0
+          }
+        },
+        "group": "style"
       }
-    }
+    },
+    "settingGroups": {
+      "content": {
+        "label": {
+          "en": "Content",
+          "ar": "المحتوى"
+        }
+      },
+      "style": {
+        "label": {
+          "en": "Style",
+          "ar": "الشكل"
+        },
+        "collapsed": true
+      }
+    },
+    "stylePresets": ["night"]
   }
 </hk-schema>

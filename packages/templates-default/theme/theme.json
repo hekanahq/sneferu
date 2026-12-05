@@ -85,6 +85,61 @@
       "border": "thin",
       "shadow": "md",
       "imageRatio": "1 / 1"
+    },
+    "colorSchemes": {
+      "light": {
+        "label": {
+          "en": "Light",
+          "ar": "فاتح"
+        },
+        "background": "#FFFFFF",
+        "text": "#111827",
+        "accent": "#B45309",
+        "button": "#111827",
+        "buttonText": "#FFFFFF",
+        "border": "#E5E7EB"
+      },
+      "dark": {
+        "label": {
+          "en": "Dark",
+          "ar": "داكن"
+        },
+        "background": "linear-gradient(135deg, #111827, #1F2937)",
+        "text": "#F9FAFB",
+        "accent": "#FBBF24",
+        "button": "#FBBF24",
+        "buttonText": "#111827",
+        "border": "#374151"
+      },
+      "accent": {
+        "label": {
+          "en": "Accent",
+          "ar": "لون مميز"
+        },
+        "background": "#B45309",
+        "text": "#FFFFFF",
+        "accent": "#FFFFFF",
+        "button": "#FFFFFF",
+        "buttonText": "#111827",
+        "border": "#FCD34D"
+      }
+    }
+  },
+  "settingGroups": {},
+  "stylePresets": {
+    "spotlight": {
+      "label": {
+        "en": "Spotlight",
+        "ar": "بارز"
+      },
+      "description": {
+        "en": "Dark band with roomy spacing",
+        "ar": "شريط داكن بمسافات واسعة"
+      },
+      "settings": {
+        "scheme": "dark",
+        "padding_y": 96
+      }
     }
   }
 }
