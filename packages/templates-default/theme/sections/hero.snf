@@ -48,7 +48,14 @@
       "max": 4
     },
     "presets": [
-      { "name": "Hero", "blocks": [{ "type": "chip" }] }
+      {
+        "name": "Hero",
+        "blocks": [
+          {
+            "type": "chip"
+          }
+        ]
+      }
     ],
     "settings": {
       "title": {
