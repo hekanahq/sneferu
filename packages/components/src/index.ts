@@ -20,6 +20,7 @@ import { hkIllustration } from './illustration';
 import { hkCountdown } from './countdown';
 import { hkScript } from './script';
 import { hkPaymentIcons } from './payment-icons';
+import { hkCustomer, hkCustomerName } from './customer';
 import { hkCarousel } from './carousel';
 import { hkMenuDrawer } from './menu-drawer';
 import { hkTabs, hkTab, hkAccordion, hkAccordionItem, hkModal } from './disclosure';
@@ -28,7 +29,7 @@ import { hkPredictiveSearch } from './predictive-search';
 import { hkFilters } from './filters';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkCluster, hkGrid, hkCell, hkColumns, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkPaymentIcons, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkIllustration, hkCountdown, hkScript, hkCarousel, hkMenuDrawer, hkTabs, hkTab, hkAccordion, hkAccordionItem, hkModal, ...SHOPPER_TAGS, hkPredictiveSearch, hkFilters, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkCustomer, hkCustomerName, hkPaymentIcons, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkIllustration, hkCountdown, hkScript, hkCarousel, hkMenuDrawer, hkTabs, hkTab, hkAccordion, hkAccordionItem, hkModal, ...SHOPPER_TAGS, hkPredictiveSearch, hkFilters, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();

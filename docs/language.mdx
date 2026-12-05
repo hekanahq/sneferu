@@ -153,6 +153,7 @@ This is the only way to output HTML from data. See [Security and limits](guide/0
 | `block` | in blocks: `block.id`, `block.type`, `block.settings.*` |
 | `locale`, `dir` | `ar` / `en`, `rtl` / `ltr` |
 | `request`, `localization` | `request.path`, `request.page_type`, `request.locale`, `request.design_mode` and `request.visual_preview_mode` (both `false` on every store page, `true` only in the theme editor: see [Adding JavaScript](guide/25-adding-javascript.mdx#in-the-theme-editor)), and the same page in the other language (see [Page types](guide/16-page-types.mdx)) |
+| `customer` | `customer.logged_in` and `customer.first_name`; on the server always signed out (see [The customer object](#the-customer-object)) |
 | `product`, `collection`, `search`, `page`, `paginate` | the page's data, only on the template of that page type |
 | `forloop` | inside `{% for %}`: `forloop.index` (from 1), `forloop.first`, `forloop.last` |
 | `assign` / `capture` variables | as named by the template, from where they are set (see Directives) |
@@ -354,6 +355,21 @@ A prop declared `responsive` accepts `tablet-` and `mobile-` prefixed variants; 
 <hk-product-grid products="{{ collection('featured').products }}" limit="8" columns="4" tablet-columns="2" mobile-columns="2" />
 ```
 
+## The customer object
+
+`customer.logged_in` and `customer.first_name` are all a theme can know about the shopper, and nothing else (no email, phone, address or orders).
+
+The page HTML is cached and shared between every visitor of the store. A name printed into it would be served to the next person, so the server never has it: in a template, `customer.logged_in` is always `false` and `customer.first_name` is always `''`, whatever the host passes in. The real values are filled in by the browser, from the shopper's own session, by two tags:
+
+```
+<hk-customer>
+  <hk-part name="out"><a href="{{ url('/account/login') }}">{{ t('sign_in') }}</a></hk-part>
+  <hk-part name="in">{{ t('hi') }} <hk-customer-name fallback="friend" /></hk-part>
+</hk-customer>
+```
+
+Everyone gets the `out` part in the HTML. For a signed-in shopper the runtime hides `out`, shows `in` and writes the first name into `hk-customer-name` as plain text (never as HTML). Until the browser answers, or if it cannot, the page stays as the server printed it, so nothing jumps and nothing breaks when scripts are off. Do not branch on `customer.logged_in` in a template to print a name: it would always take the signed-out branch. Use `hk-customer`.
+
 ## Built-in tags
 
-There are 57 built-in tags. Layout: `hk-section`, `hk-container`, `hk-stack`, `hk-cluster`, `hk-grid`, `hk-cell`, `hk-columns`, `hk-carousel`, `hk-section-group`. Typography: `hk-heading`, `hk-text`, `hk-rich-text`, `hk-badge`. Media: `hk-image`, `hk-icon`, `hk-video`, `hk-map`, `hk-illustration`. UI: `hk-button`, `hk-card`, `hk-search-form`, `hk-predictive-search`, `hk-filters`, `hk-pagination`, `hk-locale-switch`, `hk-newsletter-form`, `hk-contact-form`, `hk-custom-html`, `hk-announcement`, `hk-countdown`, `hk-menu-drawer`, `hk-tabs`, `hk-tab`, `hk-accordion`, `hk-accordion-item`, `hk-modal`, `hk-script`. Commerce: `hk-price`, `hk-product-card`, `hk-product-grid`, `hk-product-gallery`, `hk-variant-picker`, `hk-combined-listing`, `hk-add-to-cart`, `hk-cart-count`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`, `hk-inline-checkout`, `hk-payment-icons`, `hk-app-block`, `hk-sticky-atc`, `hk-quick-view`, `hk-wishlist`, `hk-wishlist-page`, `hk-compare`, `hk-compare-table`. Every tag, with its props, is in the [tag reference](reference/tags.mdx). Passthrough attributes on tags: `class`, `id`, `role`, `title`, `data-*`, `aria-*` (`hk-icon` and `hk-search-form` set their own `role` and `aria-*` and drop those). Every built-in tag writes them on its root element: `class` is appended to the component's own `sn-…` class (reduced to letters, digits, `-`, `_`), `id` becomes one such token, and `role`, `title`, `data-*`, `aria-*` are attribute-escaped. `data-hk-*` is reserved for the platform and dropped. Unknown tags and props get a "did you mean" hint (SN2003, SN2004); required props are checked (SN2005) and child rules enforced (SN2006).
+There are 59 built-in tags. Layout: `hk-section`, `hk-container`, `hk-stack`, `hk-cluster`, `hk-grid`, `hk-cell`, `hk-columns`, `hk-carousel`, `hk-section-group`. Typography: `hk-heading`, `hk-text`, `hk-rich-text`, `hk-badge`. Media: `hk-image`, `hk-icon`, `hk-video`, `hk-map`, `hk-illustration`. UI: `hk-button`, `hk-card`, `hk-search-form`, `hk-predictive-search`, `hk-filters`, `hk-pagination`, `hk-locale-switch`, `hk-customer`, `hk-customer-name`, `hk-newsletter-form`, `hk-contact-form`, `hk-custom-html`, `hk-announcement`, `hk-countdown`, `hk-menu-drawer`, `hk-tabs`, `hk-tab`, `hk-accordion`, `hk-accordion-item`, `hk-modal`, `hk-script`. Commerce: `hk-price`, `hk-product-card`, `hk-product-grid`, `hk-product-gallery`, `hk-variant-picker`, `hk-combined-listing`, `hk-add-to-cart`, `hk-cart-count`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`, `hk-inline-checkout`, `hk-payment-icons`, `hk-app-block`, `hk-sticky-atc`, `hk-quick-view`, `hk-wishlist`, `hk-wishlist-page`, `hk-compare`, `hk-compare-table`. Every tag, with its props, is in the [tag reference](reference/tags.mdx). Passthrough attributes on tags: `class`, `id`, `role`, `title`, `data-*`, `aria-*` (`hk-icon` and `hk-search-form` set their own `role` and `aria-*` and drop those). Every built-in tag writes them on its root element: `class` is appended to the component's own `sn-…` class (reduced to letters, digits, `-`, `_`), `id` becomes one such token, and `role`, `title`, `data-*`, `aria-*` are attribute-escaped. `data-hk-*` is reserved for the platform and dropped. Unknown tags and props get a "did you mean" hint (SN2003, SN2004); required props are checked (SN2005) and child rules enforced (SN2006).

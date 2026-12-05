@@ -17,6 +17,7 @@ import { countdown } from './countdown';
 import { carousel } from './carousel';
 import { themeScript } from './theme-script';
 export { installEditorHooks, EDITOR_EVENTS, EVENT_SECTION_SELECT, EVENT_SECTION_DESELECT, EVENT_BLOCK_SELECT, EVENT_BLOCK_DESELECT } from './editor-hooks';
+import { customer } from './customer';
 
 export { HEKANA_API_VERSION, HEKANA_EVENTS, EVENT_SECTION_LOAD, EVENT_SECTION_UNLOAD, EVENT_SCRIPT_ERROR, installThemeApi, notifySectionLoad, notifySectionUnload, publicEventData, type HekanaEvent, type HekanaEventName } from './theme-api';
 import { tabs } from './tabs';
@@ -52,6 +53,7 @@ const controllers: Array<[string, Ctl]> = [
   ['carousel', carousel],
   ['menu-drawer', menuDrawer],
   ['contact', contact],
+  ['customer', customer],
   ['theme-script', themeScript],
   ['tabs', tabs],
   ['accordion', accordion],
