@@ -113,6 +113,68 @@ takes any path in the table above, plus `colors.<name>`, `radius.sm`,
 built-in tags (`gap`, `padding-y`, ...) and colour props accept it. A path that
 is not a token is a compile error (`SN3063`) with a suggestion.
 
+## Colour schemes and gradients
+
+A colour scheme is a named set of colours a section can pick: a light band, a
+dark band, an accent band. Declare them under `tokens.colorSchemes`.
+
+```json
+"colorSchemes": {
+  "light": {
+    "label": { "en": "Light", "ar": "فاتح" },
+    "background": "#FFFFFF", "text": "#111827", "accent": "#B45309",
+    "button": "#B45309", "buttonText": "#FFFFFF", "border": "#E5E7EB"
+  },
+  "dusk": {
+    "label": { "en": "Dusk", "ar": "غروب" },
+    "background": "linear-gradient(135deg, #1F2937, #111827)", "text": "#F9FAFB"
+  }
+}
+```
+
+- `label`, `background` and `text` are required. `accent`, `button`,
+  `buttonText` and `border` are optional: `accent` and `button` default to the
+  text colour, `buttonText` to whichever of near-black and white reads better
+  on the button, `border` to the text colour at 20%.
+- Colours are `#rgb` or `#rrggbb`. At most 12 schemes, ids like `light` or `dark-band`.
+- `background` can be a gradient: `linear-gradient(<angle>deg, <colour> [<n>%], ...)`
+  or `to top` / `to bottom`, with 2 to 6 colours. Nothing else is accepted (no
+  `url()`, no `to left`: angles are physical, so pick one that reads in both
+  directions, or use `to top` / `to bottom`). Where a single colour is needed
+  (`--hk-color-background`), the first colour of the gradient is used.
+- **Contrast.** The compiler checks `text` on `background` (on every colour of
+  a gradient) and `buttonText` on `button`. Under 4.5:1 is a warning, under
+  3:1 is an error (`SN3096`), and the message says which scheme and key.
+
+A section picks a scheme with a `color_scheme` setting. The options and their
+labels come from the theme, so write only the setting:
+
+```html
+<hk-section scheme="{{ section.settings.scheme }}"> … </hk-section>
+<hk-schema>
+{ "name": "Band", "version": 1, "settings": {
+  "scheme": { "type": "color_scheme", "label": "Colour scheme", "default": "light" }
+} }
+</hk-schema>
+```
+
+`hk-section` and `hk-container` take `scheme` and add the class
+`hk-scheme-<id>`. The page carries one rule per scheme, under the theme root,
+that sets `--hk-scheme-background` (always a single colour; the first of a gradient), `--hk-scheme-fill` (the full background, gradient included), `--hk-scheme-text`, `--hk-scheme-accent`,
+`--hk-scheme-button`, `--hk-scheme-button-text` and `--hk-scheme-border`,
+remaps `--hk-color-background`, `--hk-color-text`, `--hk-color-accent`,
+`--hk-color-on-accent`, `--hk-btn-bg`, `--hk-btn-fg`, `--hk-btn-border` and
+`--hk-border-color`, and, in a second rule with no specificity so anything more specific wins, paints `background` and `color`. A media overlay of type `scheme` reads `--hk-scheme-background`. Inside the section
+your own CSS, written with the `--hk-*` variables, follows the scheme with no
+extra rules.
+
+When a theme declares schemes, the settings schema gets one
+`token_color_schemes` setting of type `color_scheme_group`: the merchant edits
+the colours of each scheme, but cannot add or remove schemes, and an edit that
+makes a scheme unreadable (under 3:1) is ignored. A `color_scheme` setting
+with no `tokens.colorSchemes` in the theme, or a default that is not a scheme,
+is `SN3097`.
+
 ## Breakpoints
 
 The breakpoints are the widths the responsive props switch at. `tablet-` props

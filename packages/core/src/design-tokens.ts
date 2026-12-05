@@ -1,5 +1,6 @@
 import { err, type Diagnostic } from './diagnostics';
 import type { Field, FieldSchema } from './fields';
+import { normalizeColorSchemes, type ColorSchemeInput } from './color-schemes';
 
 /**
  * Design tokens: spacing, typography, shadows, borders, containers, breakpoints,
@@ -14,6 +15,8 @@ import type { Field, FieldSchema } from './fields';
 
 /** The shape of the design tokens in `theme.json` (`tokens.*`). Every key is optional. */
 export interface DesignTokens {
+  /** Named colour sets a section can pick (`color_scheme` setting). See color-schemes.ts. */
+  colorSchemes?: Record<string, ColorSchemeInput>;
   /** `--hk-space-<key>`. Keys: `1`..`8` or your own (`a-z`, `0-9`, `-`). */
   spacing?: Record<string, string | number>;
   typography?: {
@@ -275,7 +278,7 @@ export function validateDesignTokens(tokens: unknown, at: { file?: string } = { 
   const leaves = designTokenLeaves(tokens);
   const byPath = new Map(leaves.map((l) => [l.path, l]));
 
-  const CATEGORIES = ['colors', 'fonts', 'radius', 'layout', 'spacing', 'typography', 'shadows', 'borders', 'containers', 'breakpoints', 'buttons', 'cards'];
+  const CATEGORIES = ['colors', 'fonts', 'radius', 'layout', 'spacing', 'typography', 'shadows', 'borders', 'containers', 'breakpoints', 'buttons', 'cards', 'colorSchemes'];
   for (const k of Object.keys(tokens)) if (!CATEGORIES.includes(k)) bad('SN3060', k.slice(0, 40), `is not a token group; use ${CATEGORIES.join(', ')}`);
 
   const group = (path: string[], allowed: readonly string[] | 'keys'): Record<string, unknown> | undefined => {
@@ -328,6 +331,7 @@ export function validateDesignTokens(tokens: unknown, at: { file?: string } = { 
       }
     }
   }
+  if (tokens.colorSchemes !== undefined) out.push(...normalizeColorSchemes(tokens.colorSchemes, at).diagnostics);
   const CARD_KEYS = ['padding', 'radius', 'border', 'shadow', 'imageRatio'];
   const cards = group(['cards'], CARD_KEYS);
   if (cards) for (const [k, v] of Object.entries(cards)) if (CARD_KEYS.includes(k)) checkLeaf(`cards.${k}`, v);
@@ -440,6 +444,10 @@ export function designTokenSettings(tokens?: unknown): FieldSchema {
       default: f = { type: 'text', ...base, maxLength: leaf.kind === 'shadow' ? 160 : 40, default: declared };
     }
     out[leaf.setting] = f;
+  }
+  const schemes = normalizeColorSchemes(isRec(tokens) ? tokens.colorSchemes : undefined).schemes;
+  if (Object.keys(schemes).length > 0) {
+    out.token_color_schemes = { type: 'color_scheme_group', label: L('مجموعات الألوان', 'Colour schemes'), default: schemes, group: 'colors' };
   }
   return out;
 }

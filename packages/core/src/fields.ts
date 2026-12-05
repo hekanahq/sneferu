@@ -1,9 +1,10 @@
+import { coerceSchemeGroup, type ColorScheme } from './color-schemes';
 import { ALIGNMENTS, coerceSpacing } from './layout-values';
 import { coerceFocal, coerceImagePair, coerceOverlay } from './media-values';
 import type { VisibleIf } from './visibility';
 export type FieldType =
   | 'text' | 'textarea' | 'rich_text' | 'number' | 'range' | 'boolean' | 'select' | 'color'
-  | 'image' | 'video' | 'link' | 'product' | 'collection' | 'spacing' | 'alignment' | 'typography' | 'icon'
+  | 'image' | 'video' | 'link' | 'product' | 'collection' | 'spacing' | 'alignment' | 'color_scheme' | 'color_scheme_group' | 'typography' | 'icon'
   /** A menu handle (`main`, `footer`): what `menu(section.settings.menu)` reads. */
   | 'menu'
   /** A value bound from the page (a product, `paginate`, `localization`), not something a merchant edits. */
@@ -12,7 +13,7 @@ export type FieldType =
   | 'image_pair'
   | 'overlay';
 
-export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'typography', 'icon', 'menu', 'data', 'focal_point', 'image_pair', 'overlay'] as const;
+export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'color_scheme', 'color_scheme_group', 'typography', 'icon', 'menu', 'data', 'focal_point', 'image_pair', 'overlay'] as const;
 
 /**
  * What the builder's inspector needs to know per field type: the control to draw, the shape of the stored
@@ -34,6 +35,8 @@ export const FIELD_INSPECTORS: Readonly<Record<FieldType, { control: string; val
   collection: { control: 'collection-picker', value: 'string', editable: true, localizable: false, responsive: false },
   spacing: { control: 'spacing', value: 'object', editable: true, localizable: false, responsive: true },
   alignment: { control: 'alignment', value: 'string', editable: true, localizable: false, responsive: true },
+  color_scheme: { control: 'scheme-picker', value: 'string', editable: true, localizable: false, responsive: false },
+  color_scheme_group: { control: 'scheme-group', value: 'object', editable: true, localizable: false, responsive: false },
   typography: { control: 'typography', value: 'object', editable: true, localizable: false, responsive: true },
   icon: { control: 'icon-picker', value: 'string', editable: true, localizable: false, responsive: false },
   menu: { control: 'menu-picker', value: 'string', editable: true, localizable: false, responsive: false },
@@ -86,6 +89,8 @@ function coerceScalar(f: Field, v: unknown): unknown {
     }
     case 'boolean': return v === true || v === 'true' || v === 'yes' || v === 1 ? true : v === false || v === 'false' || v === 'no' || v === 0 ? false : f.default;
     case 'select': return typeof v === 'string' && (f.options ?? []).includes(v) ? v : f.default;
+    case 'color_scheme': return typeof v === 'string' && (f.options ? f.options.includes(v) : /^[a-z][a-z0-9-]{0,31}$/.test(v)) ? v : f.default;
+    case 'color_scheme_group': return coerceSchemeGroup(v, isRecObj(f.default) ? (f.default as Record<string, ColorScheme>) : {});
     case 'alignment': return typeof v === 'string' && (ALIGNMENTS as readonly string[]).includes(v) ? v : f.default;
     case 'spacing': return coerceSpacing(v, f.min ?? 0, f.max ?? 240) ?? f.default;
     case 'focal_point': return coerceFocal(v) ?? f.default;
@@ -134,3 +139,5 @@ export function coerceSetting(f: Field, v: unknown, locale?: Locale): unknown {
 
 export const defaultsOf = (schema: FieldSchema): Record<string, unknown> =>
   Object.fromEntries(Object.entries(schema).filter(([, f]) => f.default !== undefined).map(([k, f]) => [k, f.default]));
+
+const isRecObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);

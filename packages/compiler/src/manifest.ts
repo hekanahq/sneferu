@@ -126,7 +126,7 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
   if (budgetKb !== undefined && !(typeof budgetKb === 'number' && Number.isFinite(budgetKb) && budgetKb >= 1 && budgetKb <= SCRIPT_BUDGET_GZIP_BYTES / 1024)) out.push(err('SN3081', `scriptBudgetKb must be a number from 1 to ${SCRIPT_BUDGET_GZIP_BYTES / 1024}: a theme can lower the script budget, never raise it`, at));
   if (typeof m.settings !== 'object' || m.settings === null) out.push(err('SN3021', 'settings must be an object', at));
   else out.push(...checkReservedSettings(m.settings));
-  if (out.length) return { diagnostics: out };
+  if (out.some((d) => d.severity === 'error')) return { diagnostics: out };
   const co = validateCheckout((m as { checkout?: unknown }).checkout);
   out.push(...co.diagnostics);
   const settings = normalizeFieldLabels(m.settings);

@@ -1,4 +1,4 @@
-import { flattenLocale, IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
+import { normalizeColorSchemes, flattenLocale, IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
 import { checkFiles, IMAGE_ASSET, type ThemeFile } from './files';
 import { checkSchemaExtras, type SchemaExtrasContext } from './schema-extras';
 import { validateThemeScripts, type GzipSize, type ThemeScriptsSummary } from './scripts';
@@ -144,7 +144,7 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   const authored: Record<string, unknown> = isObj(manifestJson) && isObj(manifestJson.settings) ? manifestJson.settings : {};
   const themeSettings: Record<string, unknown> = { ...(isObj(manifestTokens.colors) ? tokenSettings(manifestTokens as never) : {}), ...authored };
   const knownTokenPaths = new Set(tokenPaths(manifestTokens));
-  const schemaCx: SchemaExtrasContext = { presets: mv.manifest?.stylePresets ?? {}, tokenPaths: knownTokenPaths };
+  const schemaCx: SchemaExtrasContext = { presets: mv.manifest?.stylePresets ?? {}, tokenPaths: knownTokenPaths, schemes: normalizeColorSchemes(manifestTokens.colorSchemes).schemes };
   if (mv.manifest) checkSchemaExtras({ settingGroups: isObj(manifestJson) ? manifestJson.settingGroups : undefined }, mv.manifest.settings, 'theme.json', schemaCx, diagnostics);
   const byDir = (dir: string) => [...text.keys()].filter((p) => p.startsWith(`${dir}/`) && isTemplateFile(p)).sort();
   const nameOf = (p: string) => stripTemplateExtension(p.split('/').pop()!);
