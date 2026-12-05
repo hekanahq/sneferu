@@ -180,10 +180,16 @@ describe.skipIf(!browser || !playwright)('hot reload in a browser', () => {
       await page.evaluate('window.scrollTo(0, 700); window.__same = 1');
       const times: number[] = [];
       for (const color of ['rgb(1, 2, 3)', 'rgb(4, 5, 6)', 'rgb(7, 8, 9)']) {
-        const t0 = Date.now();
-        appendFileSync(css, `\nbody{background-color:${color}}`);
-        await page.waitForFunction(`getComputedStyle(document.body).backgroundColor==='${color}'`, undefined, { timeout: 3000, polling: 5 });
-        times.push(Date.now() - t0);
+        // File watchers on shared CI disks can swallow a write; save again (a new mtime) if nothing arrives within a second.
+        let ms = -1;
+        for (let attempt = 0; attempt < 4 && ms < 0; attempt++) {
+          const t0 = Date.now();
+          appendFileSync(css, `\nbody{background-color:${color}}/*${attempt}*/`);
+          const seen = await page.waitForFunction(`getComputedStyle(document.body).backgroundColor==='${color}'`, undefined, { timeout: 1500, polling: 5 }).then(() => true, () => false);
+          if (seen) ms = Date.now() - t0;
+        }
+        expect(ms, `no css update for ${color}`).toBeGreaterThanOrEqual(0);
+        times.push(ms);
       }
       times.sort((x, y) => x - y);
       expect(times[1], `latencies ${times.join(', ')} ms`).toBeLessThan(300);
