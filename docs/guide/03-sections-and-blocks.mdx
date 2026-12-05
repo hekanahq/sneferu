@@ -102,6 +102,11 @@ Only `type` and `label` are needed. One example of each type:
 | `product` | product handle | `"product": { "type": "product", "label": "Product" }` |
 | `collection` | collection handle | `"collection": { "type": "collection", "label": "Collection", "default": "featured" }` |
 | `menu` | menu handle | `"menu": { "type": "menu", "label": "Menu", "default": "main" }`: read it with `menu(section.settings.menu)` (see [Menus](20-menus.mdx)) |
+| `product_list` | list of product handles, at most 50 (`max` lowers it) | `"picks": { "type": "product_list", "label": "Products", "max": 8 }`: read it with `products(section.settings.picks)` |
+| `collection_list` | list of collection handles, at most 25 | `"shelves": { "type": "collection_list", "label": "Collections" }`: read it with `collections(section.settings.shelves)` |
+| `page` | page handle | `"page": { "type": "page", "label": "Page" }`: read it with `page(section.settings.page)` |
+| `radio` | one of 2 to 8 `options`, shown as buttons | `"layout": { "type": "radio", "label": "Layout", "options": ["grid", "list"], "default": "grid" }` |
+| `inline_richtext` | a line of text with `b i em strong a br` only | `"note": { "type": "inline_richtext", "label": "Note", "default": "Free <b>delivery</b>" }` |
 | `spacing` | string | `"gap": { "type": "spacing", "label": "Spacing", "default": "md" }` |
 | `typography` | string | `"font": { "type": "typography", "label": "Typography", "default": "body" }` |
 
@@ -112,6 +117,23 @@ Notes:
   `collection(section.settings.collection)` reads the collection the merchant
   picked. Any other argument is SN1105 (see
   [Data and expressions](04-data-and-expressions.mdx)).
+- `product_list` and `collection_list` store a list of handles in the order the
+  merchant chose. `products(list)` and `collections(list)` take a setting of
+  their own type and return the loaded items in that order; a handle that no
+  longer exists is skipped. Their data is loaded with the page, so a theme
+  can show up to 50 products and 25 collections picked this way. `collections()`
+  with no argument still lists every category. `page(handle)` returns
+  `{ title, body_html, handle, url }`; print `body_html` with `hk-rich-text`.
+- `inline_richtext` keeps only `b`, `i`, `em`, `strong`, `a` (a checked `href`,
+  `rel="noopener"` added) and `br`; every other tag is shown as text. Print it with
+  `hk-rich-text` (`{{ }}` escapes it).
+- `rich_text` is edited with a rich text editor in the dashboard (headings,
+  lists, links, images) and printed through the sanitiser by `hk-rich-text`.
+- `video` takes an uploaded file (mp4 or webm) or an `https` link.
+- Every setting can carry `info` (help text under the control), `placeholder`
+  (the hint in an empty text control), both `{ "ar": "…", "en": "…" }`, and
+  `unit` (`"px"`, `"%"`, `"s"`), shown beside the control. A bad one is SN3075;
+  a bad `radio`, list or `page` setting is SN3076.
 - `required`, `visible_if` (show this field only when another setting equals a
   value) and `responsive` are hints for the editor. Rendering does not enforce
   `required`; always set a sensible `default`.
@@ -128,7 +150,10 @@ each declared setting is filled and coerced:
 | `text`, `textarea`, `rich_text`, `image`, `video`, `link`, `icon`, `product`, `collection`, `menu`, `spacing`, `typography` | must be a string, else `default`; cut to `maxLength` if set |
 | `number`, `range` | numbers and numeric strings are parsed and clamped to `min`/`max`; anything else gives `default` |
 | `boolean` | `true`, `"true"`, `"yes"`, `1` → `true`; `false`, `"false"`, `"no"`, `0` → `false`; else `default` |
-| `select` | must be one of `options`, else `default` |
+| `select`, `radio` | must be one of `options`, else `default` |
+| `product_list`, `collection_list` | must be a list; each item must be a handle, duplicates are dropped, cut to the cap; else `default` |
+| `page` | must be a page handle, else `default` |
+| `inline_richtext` | a string, sanitised to `b i em strong a br`, cut to `maxLength` if set |
 | `color` | must be `#` + 3-8 hex digits or `theme:<token>`, else `default` |
 | Setting not declared in the schema | dropped; templates never see it |
 

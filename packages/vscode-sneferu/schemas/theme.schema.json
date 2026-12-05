@@ -150,6 +150,11 @@
         "link",
         "product",
         "collection",
+        "product_list",
+        "collection_list",
+        "page",
+        "radio",
+        "inline_richtext",
         "spacing",
         "typography",
         "icon"
@@ -216,7 +221,7 @@
         "equals"
        ]
       },
-      "maxLength": {
+      "info": { "type": "object", "required": ["ar", "en"], "properties": { "ar": { "type": "string", "maxLength": 300 }, "en": { "type": "string", "maxLength": 300 } }, "additionalProperties": false }, "placeholder": { "type": "object", "required": ["ar", "en"], "properties": { "ar": { "type": "string", "maxLength": 300 }, "en": { "type": "string", "maxLength": 300 } }, "additionalProperties": false }, "unit": { "type": "string", "minLength": 1, "maxLength": 12 }, "maxLength": {
        "type": "integer",
        "minimum": 1
       }

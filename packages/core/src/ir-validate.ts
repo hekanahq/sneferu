@@ -35,7 +35,7 @@ export function isSettingPath(p: readonly unknown[]): boolean {
 }
 
 /** Lookups whose one argument is a handle: a string literal, or a plain setting path (never computed from page data). */
-const HANDLE_LOOKUPS = new Set(['collection', 'product', 'menu']);
+const HANDLE_LOOKUPS = new Set(['collection', 'product', 'menu', 'page', 'products']);
 const validHandleArgs = (args: unknown): boolean => {
   if (!Array.isArray(args) || args.length !== 1) return false;
   const a = args[0];
@@ -79,7 +79,7 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
       case 'path': if (e.from !== undefined) expr(e.from, d + 1); break;
       case 'lookup':
         if (!LOOKUP_SET.has(String(e.fn))) out.push(err('SN9006', `unknown lookup ${String(e.fn)}`));
-        else if (HANDLE_LOOKUPS.has(String(e.fn)) && !validHandleArgs(e.args)) out.push(err('SN9017', `${String(e.fn)}() needs one handle: a string or a setting path`));
+        else if ((HANDLE_LOOKUPS.has(String(e.fn)) || (e.fn === 'collections' && Array.isArray(e.args) && e.args.length > 0)) && !validHandleArgs(e.args)) out.push(err('SN9017', `${String(e.fn)}() needs one handle: a string or a setting path`));
         exprs(e.args, d + 1); namedExprs(e.named, d); break;
       case 'filter': if (!FILTER_SET.has(String(e.name))) out.push(err('SN9003', `unknown filter ${String(e.name)}`)); expr(e.input, d + 1); exprs(e.args, d + 1); namedExprs(e.named, d); break;
       case 'cmp': if (!CMP_OPS.has(String(e.op))) out.push(err('SN9020', `unknown comparison ${String(e.op)}`)); expr(e.a, d + 1); expr(e.b, d + 1); break;

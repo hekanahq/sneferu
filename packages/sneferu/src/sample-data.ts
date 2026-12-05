@@ -1,6 +1,6 @@
 import { defaultUrl, type RenderContext } from '@hekana/sneferu-runtime';
 import { pickVariant, srcsetOf } from '@hekana/sneferu-components';
-import { devUrl } from './dev-routes';
+import { devUrl, PAGES } from './dev-routes';
 
 /** Sample catalogue for `sneferu dev`, in the language the page renders in. */
 const TITLES = {
@@ -154,6 +154,7 @@ export function sampleContext(locale: 'ar' | 'en', translations: Record<string, 
       image: products[MEMBERS[h][0]!]!.image, count: MEMBERS[h].length, parent: null, children: [],
     })),
     products: Object.fromEntries(products.map((p) => [p.handle, p])),
+    pages: Object.fromEntries(Object.entries(PAGES).map(([h, p]) => [h, p[locale]])),
     menus: sampleMenus(locale, url),
     translations: translations[locale] ?? {}, fallbackTranslations: translations[defaultLocale] ?? {},
     assetUrl: (p) => `/__assets/${p}`,
@@ -249,5 +250,6 @@ export function withSampleData(ctx: RenderContext, data: SampleData, replace: Re
     ...(replace.has('collections') ? { categories: Object.entries(data.collections ?? {}).map(([h, c]) => ({ handle: h, title: c.title ?? h, url: ctx.url?.(`/category/${h}`) ?? `/category/${h}`, image: (c.products[0] as { image?: { url: string } | null } | undefined)?.image ?? null, count: c.products.length, parent: null, children: [] })) } : {}),
     products: { ...(replace.has('products') ? {} : ctx.products), ...products },
     menus: { ...(replace.has('menus') ? {} : ctx.menus ?? {}), ...(data.menus ?? {}) },
+    ...(data.pages ? { pages: { ...ctx.pages, ...data.pages } } : {}),
   };
 }

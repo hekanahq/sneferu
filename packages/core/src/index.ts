@@ -15,6 +15,7 @@ export * from './fonts';
 export * from './url';
 export * from './money';
 export * from './store';
+export * from './inline-rich';
 export * from './page-types';
 export * from './context-types';
 export * from './paginate';

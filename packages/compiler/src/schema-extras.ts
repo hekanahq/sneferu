@@ -1,5 +1,5 @@
 import {
-  FIELD_INSPECTORS, STYLE_PRESET_SETTING, checkPresetAgainst, err, normalizeSettingGroups, stylePresetField, validateVisibleIf, warn,
+  FIELD_INSPECTORS, HANDLE, PAGE_HANDLE, MAX_PRODUCT_LIST, MAX_COLLECTION_LIST, STYLE_PRESET_SETTING, checkPresetAgainst, err, normalizeSettingGroups, stylePresetField, validateVisibleIf, warn,
   ALIGNMENTS, coerceSpacing, coerceFocal, coerceImagePair, overlayProblem, isResponsiveValue,
   type ColorScheme, type Diagnostic, type FieldSchema, type SettingGroup, type StylePreset,
 } from '@hekana/sneferu-core';
@@ -108,6 +108,23 @@ export function checkSchemaExtras(raw: Record<string, unknown>, settingsIn: Fiel
         out.settings = settings;
       }
     }
+    for (const key of ['info', 'placeholder'] as const) {
+      const v = (f as Record<string, unknown>)[key];
+      if (v === undefined) continue;
+      const ok = isObj(v) && typeof v.ar === 'string' && typeof v.en === 'string' && v.ar.length <= 300 && v.en.length <= 300;
+      if (!ok) diagnostics.push(err('SN3075', `${where}: ${key} must be { "ar": "…", "en": "…" } with at most 300 characters each`, at));
+    }
+    if (f.unit !== undefined && !(typeof f.unit === 'string' && f.unit.length >= 1 && f.unit.length <= 12)) diagnostics.push(err('SN3075', `${where}: unit must be a short string such as "px", "%" or "s" (at most 12 characters)`, at));
+    if (type === 'radio' && !(Array.isArray(f.options) && f.options.length >= 2 && f.options.length <= 8 && f.options.every((o) => typeof o === 'string' && o !== ''))) {
+      diagnostics.push(err('SN3076', `${where}: a radio setting needs 2 to 8 options (use select for more)`, at));
+    }
+    if (type === 'product_list' || type === 'collection_list') {
+      const cap = type === 'product_list' ? MAX_PRODUCT_LIST : MAX_COLLECTION_LIST;
+      const d = f.default;
+      if (f.max !== undefined && !(typeof f.max === 'number' && Number.isInteger(f.max) && f.max >= 1 && f.max <= cap)) diagnostics.push(err('SN3076', `${where}: max must be a whole number from 1 to ${cap}`, at));
+      if (d !== undefined && !(Array.isArray(d) && d.length <= cap && d.every((h) => typeof h === 'string' && HANDLE.test(h)))) diagnostics.push(err('SN3076', `${where}: default must be a list of at most ${cap} handles`, at));
+    }
+    if (type === 'page' && f.default !== undefined && !(typeof f.default === 'string' && PAGE_HANDLE.test(f.default))) diagnostics.push(err('SN3076', `${where}: default must be a page handle`, at));
     if (type === 'alignment') {
       if (f.options !== undefined) diagnostics.push(err('SN3071', `${where}: an alignment setting has fixed options (${ALIGNMENTS.join(', ')}); remove options`, at));
       if (f.axis !== undefined && f.axis !== 'inline' && f.axis !== 'block') diagnostics.push(err('SN3071', `${where}: axis must be "inline" or "block"`, at));

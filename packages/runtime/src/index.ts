@@ -3,7 +3,7 @@ export { evaluate, truthy } from './evaluate';
 export { FILTER_IMPLS } from './filters';
 export { Budget } from './budget';
 export { renderNodes, clampLimit, type Env } from './render';
-export { pageDependencies, MAX_PAGE_COLLECTIONS, MAX_PAGE_PRODUCTS, MAX_PAGE_MENUS, type PageDependencies, type PageDependencyOptions } from './dependencies';
+export { pageDependencies, MAX_PAGE_COLLECTIONS, MAX_PAGE_PRODUCTS, MAX_PAGE_MENUS, MAX_PAGE_PAGES, type PageDependencies, type PageDependencyOptions } from './dependencies';
 export { renderPage, prepareArtifact, settingsFor as resolveThemeSettings, MAX_LOCALE_OVERRIDES, MAX_OVERRIDE_CHARS, type ArtifactLike, type PageNode, type RenderOptions, type RenderResult } from './page';
 export { checkArtifactShape } from './shape';
 export { translate } from './translate';

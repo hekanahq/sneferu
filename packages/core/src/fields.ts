@@ -1,4 +1,5 @@
 import { coerceSchemeGroup, type ColorScheme } from './color-schemes';
+import { sanitizeInlineRich } from './inline-rich';
 import { ALIGNMENTS, coerceSpacing } from './layout-values';
 import { coerceFocal, coerceImagePair, coerceOverlay } from './media-values';
 import type { VisibleIf } from './visibility';
@@ -6,14 +7,14 @@ export type FieldType =
   | 'text' | 'textarea' | 'rich_text' | 'number' | 'range' | 'boolean' | 'select' | 'color'
   | 'image' | 'video' | 'link' | 'product' | 'collection' | 'spacing' | 'alignment' | 'color_scheme' | 'color_scheme_group' | 'typography' | 'icon'
   /** A menu handle (`main`, `footer`): what `menu(section.settings.menu)` reads. */
-  | 'menu'
+  | 'menu' | 'product_list' | 'collection_list' | 'page' | 'radio' | 'inline_richtext'
   /** A value bound from the page (a product, `paginate`, `localization`), not something a merchant edits. */
   | 'data'
   | 'focal_point'
   | 'image_pair'
   | 'overlay';
 
-export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'color_scheme', 'color_scheme_group', 'typography', 'icon', 'menu', 'data', 'focal_point', 'image_pair', 'overlay'] as const;
+export const FIELD_TYPES = ['text', 'textarea', 'rich_text', 'number', 'range', 'boolean', 'select', 'color', 'image', 'video', 'link', 'product', 'collection', 'spacing', 'alignment', 'color_scheme', 'color_scheme_group', 'typography', 'icon', 'menu', 'product_list', 'collection_list', 'page', 'radio', 'inline_richtext', 'data', 'focal_point', 'image_pair', 'overlay'] as const;
 
 /**
  * What the builder's inspector needs to know per field type: the control to draw, the shape of the stored
@@ -40,6 +41,11 @@ export const FIELD_INSPECTORS: Readonly<Record<FieldType, { control: string; val
   typography: { control: 'typography', value: 'object', editable: true, localizable: false, responsive: true },
   icon: { control: 'icon-picker', value: 'string', editable: true, localizable: false, responsive: false },
   menu: { control: 'menu-picker', value: 'string', editable: true, localizable: false, responsive: false },
+  product_list: { control: 'product-list-picker', value: 'object', editable: true, localizable: false, responsive: false },
+  collection_list: { control: 'collection-list-picker', value: 'object', editable: true, localizable: false, responsive: false },
+  page: { control: 'page-picker', value: 'string', editable: true, localizable: false, responsive: false },
+  radio: { control: 'radio', value: 'string', editable: true, localizable: false, responsive: true },
+  inline_richtext: { control: 'inline-rich-text', value: 'string', editable: true, localizable: true, responsive: false },
   data: { control: 'none', value: 'object', editable: false, localizable: false, responsive: false },
   focal_point: { control: 'focal-picker', value: 'object', editable: true, localizable: false, responsive: false },
   image_pair: { control: 'image-pair-picker', value: 'object', editable: true, localizable: false, responsive: false },
@@ -67,6 +73,12 @@ export interface Field {
   localized?: boolean;
   /** Where the builder lists the field: theme settings use colors, typography, shape, layout, buttons. */
   group?: string;
+  /** Help text under the control, in both languages. */
+  info?: { ar: string; en: string };
+  /** The hint inside an empty text control, in both languages. */
+  placeholder?: { ar: string; en: string };
+  /** A unit shown beside the control (`px`, `%`, `s`). */
+  unit?: string;
 }
 export type FieldSchema = Record<string, Field>;
 /** A field as an author writes it: the label may be "Text", { en } or { ar, en }. */
@@ -75,6 +87,22 @@ export type FieldSchemaInput = Record<string, FieldInput>;
 export type Breakpoint = 'base' | 'desktop' | 'tablet' | 'mobile';
 export type Responsive<T> = T | { base?: T; desktop?: T; tablet?: T; mobile?: T };
 
+/** A merchant can pick at most this many products / collections in one list setting. */
+export const MAX_PRODUCT_LIST = 50;
+export const MAX_COLLECTION_LIST = 25;
+/** The handle shape a product, collection or menu picker stores. */
+export const HANDLE = /^[a-z0-9][a-z0-9-]{0,99}$/;
+/** A page handle: letters of any script, digits, `-` and `_` (merchants write Arabic page slugs). */
+export const PAGE_HANDLE = /^[\p{L}\p{N}][\p{L}\p{N}_-]{0,99}$/u;
+function coerceList(v: unknown, max: number, shape: RegExp): string[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  const out: string[] = [];
+  for (const x of v) {
+    if (typeof x === 'string' && shape.test(x) && !out.includes(x)) out.push(x);
+    if (out.length >= max) break;
+  }
+  return out;
+}
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 const TOKEN = /^theme:[a-z][a-z0-9-]*$/;
 const isBp = (v: unknown): v is Record<string, unknown> =>
@@ -88,6 +116,11 @@ function coerceScalar(f: Field, v: unknown): unknown {
       return Math.min(f.max ?? Infinity, Math.max(f.min ?? -Infinity, n));
     }
     case 'boolean': return v === true || v === 'true' || v === 'yes' || v === 1 ? true : v === false || v === 'false' || v === 'no' || v === 0 ? false : f.default;
+    case 'product_list': return coerceList(v, Math.min(f.max ?? MAX_PRODUCT_LIST, MAX_PRODUCT_LIST), HANDLE) ?? f.default;
+    case 'collection_list': return coerceList(v, Math.min(f.max ?? MAX_COLLECTION_LIST, MAX_COLLECTION_LIST), HANDLE) ?? f.default;
+    case 'page': return typeof v === 'string' && PAGE_HANDLE.test(v) ? v : f.default;
+    case 'inline_richtext': return typeof v === 'string' ? sanitizeInlineRich(f.maxLength ? v.slice(0, f.maxLength) : v) : f.default;
+    case 'radio':
     case 'select': return typeof v === 'string' && (f.options ?? []).includes(v) ? v : f.default;
     case 'color_scheme': return typeof v === 'string' && (f.options ? f.options.includes(v) : /^[a-z][a-z0-9-]{0,31}$/.test(v)) ? v : f.default;
     case 'color_scheme_group': return coerceSchemeGroup(v, isRecObj(f.default) ? (f.default as Record<string, ColorScheme>) : {});
@@ -105,7 +138,7 @@ function coerceScalar(f: Field, v: unknown): unknown {
 }
 
 type Locale = 'ar' | 'en';
-const TEXTY = new Set<string>(['text', 'textarea', 'rich_text']);
+const TEXTY = new Set<string>(['text', 'textarea', 'rich_text', 'inline_richtext']);
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const cut = (f: Field, s: string) => (f.maxLength ? s.slice(0, f.maxLength) : s);
 /** A string, or the string a { ar, en } object holds for the locale (else the other locale). */
@@ -126,7 +159,7 @@ export function coerceSetting(f: Field, v: unknown, locale?: Locale): unknown {
   if (f.localized && TEXTY.has(f.type)) {
     if (locale === undefined) return v === undefined ? f.default : v;
     const s = pick(v, locale) ?? pick(f.default, locale) ?? '';
-    return cut(f, s);
+    return f.type === 'inline_richtext' ? sanitizeInlineRich(cut(f, s)) : cut(f, s);
   }
   if (v === undefined) return f.default;
   if (f.responsive && isBp(v)) {
