@@ -1,4 +1,4 @@
-<hk-section padding-y="{{ section.settings.padding_y }}" mobile-padding-y="32">
+<hk-section scheme="{{ section.settings.scheme }}" padding-y="{{ section.settings.padding_y }}" mobile-padding-y="32">
   <div class="sf-section-head">
     {% if section.settings.title %}
       <hk-heading text="{{ section.settings.title }}" level="h2" size="32" mobile-size="24" />
@@ -33,7 +33,8 @@
           "en": "Featured products"
         },
         "localized": true,
-        "maxLength": 60
+        "maxLength": 60,
+        "group": "content"
       },
       "collection": {
         "type": "collection",
@@ -41,7 +42,8 @@
           "en": "Collection",
           "ar": "القسم"
         },
-        "default": "featured"
+        "default": "featured",
+        "group": "products"
       },
       "limit": {
         "type": "range",
@@ -51,7 +53,8 @@
         },
         "min": 1,
         "max": 24,
-        "default": 8
+        "default": 8,
+        "group": "products"
       },
       "columns": {
         "type": "range",
@@ -61,7 +64,9 @@
         },
         "min": 2,
         "max": 5,
-        "default": 4
+        "default": 4,
+        "group": "products",
+        "responsive": false
       },
       "card_style": {
         "type": "select",
@@ -70,7 +75,8 @@
           "ar": "شكل الكارت"
         },
         "options": ["plain", "bordered", "shadow"],
-        "default": "plain"
+        "default": "plain",
+        "group": "style"
       },
       "image_ratio": {
         "type": "select",
@@ -79,7 +85,8 @@
           "ar": "شكل الصورة"
         },
         "options": ["1/1", "4/5", "3/4"],
-        "default": "1/1"
+        "default": "1/1",
+        "group": "style"
       },
       "show_price": {
         "type": "boolean",
@@ -87,7 +94,8 @@
           "en": "Show price",
           "ar": "إظهار السعر"
         },
-        "default": true
+        "default": true,
+        "group": "products"
       },
       "show_badge": {
         "type": "boolean",
@@ -95,7 +103,8 @@
           "en": "Show sale and sold out badge",
           "ar": "إظهار شارة الخصم ونفاد المخزون"
         },
-        "default": true
+        "default": true,
+        "group": "products"
       },
       "link_label": {
         "type": "text",
@@ -108,7 +117,8 @@
           "en": "View all"
         },
         "localized": true,
-        "maxLength": 30
+        "maxLength": 30,
+        "group": "content"
       },
       "link": {
         "type": "link",
@@ -116,7 +126,11 @@
           "en": "Link",
           "ar": "الرابط"
         },
-        "default": "/products"
+        "default": "/products",
+        "group": "content",
+        "visible_if": {
+          "setting": "link_label"
+        }
       },
       "padding_y": {
         "type": "range",
@@ -127,8 +141,40 @@
         "min": 0,
         "max": 160,
         "step": 8,
-        "default": 56
+        "default": 56,
+        "group": "style"
+      },
+      "scheme": {
+        "type": "color_scheme",
+        "label": {
+          "en": "Colour scheme",
+          "ar": "مجموعة الألوان"
+        },
+        "default": "light",
+        "group": "style"
       }
-    }
+    },
+    "settingGroups": {
+      "content": {
+        "label": {
+          "en": "Content",
+          "ar": "المحتوى"
+        }
+      },
+      "products": {
+        "label": {
+          "en": "Products",
+          "ar": "المنتجات"
+        }
+      },
+      "style": {
+        "label": {
+          "en": "Style",
+          "ar": "الشكل"
+        },
+        "collapsed": true
+      }
+    },
+    "stylePresets": ["spotlight"]
   }
 </hk-schema>

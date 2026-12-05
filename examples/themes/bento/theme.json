@@ -61,6 +61,59 @@
     "cards": {
       "radius": "16px",
       "imageRatio": "5 / 6"
+    },
+    "colorSchemes": {
+      "warm": {
+        "label": {
+          "en": "Warm",
+          "ar": "دافئ"
+        },
+        "background": "#FCF1EA",
+        "text": "#1F2433",
+        "accent": "#B4532A",
+        "button": "#1F2433",
+        "buttonText": "#FFFFFF",
+        "border": "#F7C9AF"
+      },
+      "ink": {
+        "label": {
+          "en": "Ink",
+          "ar": "داكن"
+        },
+        "background": "linear-gradient(135deg, #1F2433, #2D3447)",
+        "text": "#FFFFFF",
+        "accent": "#F7C9AF",
+        "button": "#F7C9AF",
+        "buttonText": "#1F2433",
+        "border": "#5F6474"
+      },
+      "sage": {
+        "label": {
+          "en": "Sage",
+          "ar": "مريمي"
+        },
+        "background": "#CFE3D7",
+        "text": "#1F2433",
+        "accent": "#1F2433",
+        "button": "#1F2433",
+        "buttonText": "#FFFFFF",
+        "border": "#74B8AE"
+      }
+    }
+  },
+  "stylePresets": {
+    "night": {
+      "label": {
+        "en": "Night",
+        "ar": "ليلي"
+      },
+      "settings": {
+        "scheme": "ink",
+        "padding": {
+          "top": 56,
+          "bottom": 56
+        }
+      }
     }
   }
 }
