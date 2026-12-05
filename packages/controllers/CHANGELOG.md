@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.14.0
+
+### Minor Changes
+
+- 7bcbf79: The customer object. Templates read `customer.logged_in` and `customer.first_name`, and only those. Because page HTML is shared between visitors, the server always renders them signed out and no host input can change that, so no name or email can reach a cached page. The new `hk-customer` tag (parts `out` and `in`) and `hk-customer-name` show the signed-in state in the browser: the `customer` controller asks the host's new optional `customer()` and swaps the parts, writing the first name as text. See The customer object in the language reference.
+- 5cf00ff: Editor hooks for theme code. Templates read `request.design_mode` and `request.visual_preview_mode`, both false on every store page and true only when the host passes `designMode` / `visualPreviewMode` for the theme editor. In the editor's preview frame, `installEditorHooks` turns the editor's select and clear messages into the DOM events `hk:section-select`, `hk:section-deselect`, `hk:block-select` and `hk:block-deselect` (alongside the existing `hk:section-load`), and `window.hekana.on` gains `section:select`, `section:deselect`, `block:select` and `block:deselect`. `hk-carousel` shows the slide of a selected block and holds autoplay. See the Adding JavaScript guide.
+- ae4d883: `hk-filters`: collection and search filters (price range, in stock, product options, tags). A plain GET form without JavaScript; with it, results update in place through the new optional host method `fetchPage(url, signal)`, and controllers inside swapped content start through the new `hk:content-replaced` event. New `facets` on the collection and search context (`ThemeFacets`) and a `pageSize` setting in `theme.json` (SN3090) so the theme chooses the page size.
+
+  The controllers bundle budget goes from 18 KB to 20 KB gzip: the filters controller and the in-place content swap are the last piece of the interaction set (tabs, accordion, modal, sticky add to cart, quick view, wishlist, compare, predictive search, filters). Controllers start only for tags present on the page.
+
+- 6bcd108: Interaction tags: `hk-tabs` (with `hk-tab`), `hk-accordion` (with `hk-accordion-item`, single-open option), `hk-modal`, `hk-sticky-atc`, `hk-quick-view`, `hk-wishlist` and `hk-wishlist-page`, `hk-compare` and `hk-compare-table`. They are accessible, keyboard-operable, right-to-left aware, honour reduced motion and keep 44px targets; each degrades to plain HTML without JavaScript. The controllers read new optional host members (`scope`, `products`, `quickView`, `wishlist`) and the bundle budget moves from 12 KB to 18 KB min+gzip.
+- b663446: `hk-predictive-search`: a search box that suggests products, collections, pages and queries while typing, through the new optional host method `suggest(query, signal)`. ARIA combobox and listbox, keyboard and RTL support, results cached per page, and a plain search form without JavaScript. Matching and highlighting fold Arabic spelling variants (`أ إ آ` to `ا`, `ة` to `ه`, `ى` to `ي`, diacritics and tatweel removed); `normalizeSearch` and `matchRanges` are exported from the controllers package.
+- c6b32a2: Section rendering for theme JavaScript: `hekana.sections.render(ids)` (at most 5 sections, server-rendered), `hekana.cart.summary()`, and the shared contract in core (`parseSectionRequest`, `extractSection`, `extractSections`, `SECTION_RENDER_MAX`).
+- d70e9a6: Theme JavaScript. A theme can load ES module scripts from `assets/` with `<hk-script src="assets/x.js" load="defer|idle|interaction|visible" />`, or from remote hosts listed in `theme.json` `allowedScriptHosts` (https only, a wildcard only as the first label). Inline `<script>` and `on*` attributes stay errors.
+
+  - `sneferu build`, `validate`, `push` and `dev` bundle and minify scripts with esbuild and report the gzip size. The compiler errors past 100 KB gzip in total; `scriptBudgetKb` lowers the budget and never raises it. New diagnostics SN3080 to SN3089.
+  - `window.hekana` (API 1.0.0, types in `@hekana/sneferu-controllers/hekana`): `cart` (get, add, update, remove, change and added events), `product` (current product and variant, `variantchange`), read-only `events` for the customer events with personal data removed, `locale`, `direction`, `currency`, `formatMoney`, and `on`/`off` for `section:load` and `section:unload` so scripts re-init in the editor.
+  - Isolation: each script loads inside a try/catch, one after another; a throw is logged with the script name and never reaches the runtime. `RenderContext.disableThemeScripts` (render time) and `CartHost.disableThemeScripts` (client) turn scripts off for checkout, safe mode and kill switches.
+  - New guide chapter: Adding JavaScript to your theme.
+
 ## 0.13.0
 
 ## 0.12.0

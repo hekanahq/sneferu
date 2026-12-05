@@ -1,5 +1,61 @@
 # Changelog
 
+## 0.14.0
+
+### Minor Changes
+
+- 1136224: New commands for your themes on Hekana, all with `--json`: `sneferu list` (versions and review status), `sneferu share` (a read-only preview link valid for 7 days), `sneferu open` (dev store, account page or a preview link) and `sneferu delete` (a version still in review). `list` uses the existing developer API; `share`, `open preview` and `delete` need the new Hekana endpoints described in `docs/internal/hekana-api-needs.md` and say so when the server does not have them.
+- df2c85c: `sneferu dev --store <slug>` shows your dev store's real products, categories, menus and pages (read only, saved in `.sneferu-dev/` so it works offline afterwards). Saving a stylesheet now swaps it into the open page in place, in well under 300 ms, without a reload; saving a section, block, snippet, template, group or locale swaps the page content in place and keeps the scroll position (pages that run controller scripts, and any other file, reload and come back to the same scroll position).
+- d131797: Docs truth pass. The language reference lists all 38 built-in tags and a test fails when the list drifts from the registry, guide 03 no longer says default sections cannot carry blocks, the parity note is refreshed, and the README lists `preview`.
+- 93f4b88: Merchandising setting types. New setting types `product_list` (up to 50 products), `collection_list` (up to 25), `page`, `radio` (2 to 8 options) and `inline_richtext` (keeps only `b i em strong a br`). Every setting can carry `info`, `placeholder` (both `{ ar, en }`) and `unit`. New lookups `products(list)`, `collections(list)` and `page(handle)` read what the merchant picked, in order; `pageDependencies` lists the picked handles (and a new `pages`) so the host loads them with the page, and the render context takes an optional `pages` map. New diagnostics SN3075 (bad `info`, `placeholder`, `unit`) and SN3076 (bad `radio`, list or `page` setting). The dev server has sample pages. See the settings guide and the lookups table.
+- 7991aff: `sneferu open --editor` opens the theme editor in the Hekana dashboard. `dev --store` now asks the menus endpoint for the `main` and `footer` menus by handle (the endpoint answers only for the handles it is given, so the menus were coming back empty).
+- fd374f5: Visual preview inspector. `sneferu dev` now serves `/__inspector`: desktop and mobile views side by side (widths from `tokens.breakpoints`, else 390 and 1440), an Arabic and English switch, section and block boundaries with name and type, settings and the CSS tokens in effect on hover and click, and screenshot export. The toolbar lives in its own page, so it is never part of the theme output. New `sneferu preview` command, and `snf preview --screenshots out/` writes desktop and mobile PNGs in both languages. Screenshots use `playwright-core` as an optional peer dependency; without it the CLI prints how to install it.
+- c51e93e: `sneferu check --publish-ready` is the Theme Store bar: the required checks at error level, a palette rule (no purple or pink), and Lighthouse (optional peer dependency) over the home, product and collection pages on phone and desktop, averaging at least 60 performance and 90 accessibility. The default theme now meets it (a hero preset, the missing `cart` string, the combined listing block allowed in the product section).
+- 4cf1a6d: `sneferu check`: theme checks in the command line. The ten checks that only ran inside VS Code move to a new package, `@hekana/sneferu-check`, which the CLI and the language server now share, so both report the same findings. `snf check` prints text, `--json` or `--sarif` (GitHub code scanning), exits 1 on errors (`--fail-on warning` and `never` change that), and reads `.sneferu-check.json` to turn checks off or change their level, skip files by glob, set the asset budget and list colour token pairs. A comment in a template or CSS file (`sneferu-check-disable`, `-enable`, `-disable-next-line`) switches a check off for part of a file. Fourteen new checks: `HeadingOrder`, `ColorContrast`, `TouchTarget`, `ImgDimensions`, `MissingTemplate`, `MissingGroup`, `UnusedBlock`, `UnusedSection`, `PresetMissing`, `SettingWithoutDefault`, `UntranslatedKey`, `RemoteImageInCss`, `LoopWithoutLimit` and `DeprecatedTag`. `sneferu validate --checks` runs them after the compile. Guide 29 lists every check with its fix.
+- 08f94f5: The store object. Templates read `store.email`, `store.phone`, `store.whatsapp`, `store.address`, `store.social` (`[{ network, url }]`), `store.policies` (`[{ handle, title, url }]`) and `store.payment_methods` (`[{ id, label }]`, cash on delivery first). The runtime builds `store.email_url`, `store.phone_url` and `store.whatsapp_url` from the plain values and checks every URL, so a theme cannot receive an unsafe link. The new `hk-payment-icons` tag prints the enabled payment methods, cash on delivery first, labelled in both languages. The default footer shows the store details, policies, social links and payment methods (setting `show_store_details`, on by default). The dev sample store carries all of them. See The store object in the language reference.
+- 33b49b5: Theme blocks parity: `blocks.allowed: ["@theme"]` accepts any theme block (a schema with `"private": true` is left out), blocks nest four levels deep (was two), and static blocks (`staticBlocks` in the schema, `<hk-block static="id" />` in the template) let a template place a block the merchant edits but cannot move. New diagnostic SN3077.
+- d70e9a6: Theme JavaScript. A theme can load ES module scripts from `assets/` with `<hk-script src="assets/x.js" load="defer|idle|interaction|visible" />`, or from remote hosts listed in `theme.json` `allowedScriptHosts` (https only, a wildcard only as the first label). Inline `<script>` and `on*` attributes stay errors.
+
+  - `sneferu build`, `validate`, `push` and `dev` bundle and minify scripts with esbuild and report the gzip size. The compiler errors past 100 KB gzip in total; `scriptBudgetKb` lowers the budget and never raises it. New diagnostics SN3080 to SN3089.
+  - `window.hekana` (API 1.0.0, types in `@hekana/sneferu-controllers/hekana`): `cart` (get, add, update, remove, change and added events), `product` (current product and variant, `variantchange`), read-only `events` for the customer events with personal data removed, `locale`, `direction`, `currency`, `formatMoney`, and `on`/`off` for `section:load` and `section:unload` so scripts re-init in the editor.
+  - Isolation: each script loads inside a try/catch, one after another; a throw is logged with the script name and never reaches the runtime. `RenderContext.disableThemeScripts` (render time) and `CartHost.disableThemeScripts` (client) turn scripts off for checkout, safe mode and kill switches.
+  - New guide chapter: Adding JavaScript to your theme.
+
+### Patch Changes
+
+- a03348f: `sneferu dev` waits until it is watching your files before it says it is ready, so a save made right after start is not missed.
+- Updated dependencies [5301f09]
+- Updated dependencies [7bcbf79]
+- Updated dependencies [45d3ff5]
+- Updated dependencies [5cf00ff]
+- Updated dependencies [ae4d883]
+- Updated dependencies [31c9012]
+- Updated dependencies [6bcd108]
+- Updated dependencies [27d338d]
+- Updated dependencies [63cd68d]
+- Updated dependencies [72902ae]
+- Updated dependencies [458f2fe]
+- Updated dependencies [6ac5fed]
+- Updated dependencies [ccd3a97]
+- Updated dependencies [93f4b88]
+- Updated dependencies [0f4ac21]
+- Updated dependencies [b663446]
+- Updated dependencies [c51e93e]
+- Updated dependencies [c6b32a2]
+- Updated dependencies [4cf1a6d]
+- Updated dependencies [08f94f5]
+- Updated dependencies [29ec81d]
+- Updated dependencies [33b49b5]
+- Updated dependencies [d70e9a6]
+  - @hekana/sneferu-core@0.14.0
+  - @hekana/sneferu-compiler@0.14.0
+  - @hekana/sneferu-runtime@0.14.0
+  - @hekana/sneferu-components@0.14.0
+  - @hekana/sneferu-controllers@0.14.0
+  - @hekana/sneferu-templates-default@0.14.0
+  - @hekana/prettier-plugin-sneferu@0.14.0
+  - @hekana/sneferu-check@0.14.0
+
 ## 0.13.0
 
 ### Minor Changes

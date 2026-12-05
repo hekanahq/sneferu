@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.14.0
+
+### Minor Changes
+
+- 63cd68d: `{% assign name = expr %}` and `{% capture name %}...{% endcapture %}`. A variable is visible from where it is set, also after the `if` or `for` it was set in, and keeps its value from loop pass to loop pass. Each section has its own scope, and a snippet sees its caller's variables only when they are passed with `render`. Text values are cut at 10 KB, a scope holds at most 100 variables (SN4015), and captured output counts against the output budget. New diagnostics: SN1113 (malformed assign or capture), SN2023 (name the page provides, such as `section`, `block`, `product`, `settings`, `store`), SN2024 (read before assigned, warning), SN9021 (invalid name in the IR). The formatter, language server completion and snippets know the new tags.
+- 72902ae: Liquid-familiar control flow. New directives `{% unless %}`, `{% case %}` / `{% when a, b %}`, `{% break %}`, `{% continue %}`, `{% comment %}` / `{% raw %}` blocks and `{% # note %}`; the `contains` operator (substring or array membership); `for` takes `offset:`, `reversed` and an `{% else %}` for an empty list; `forloop` gains `index0`, `rindex`, `rindex0`, `length` and `parentloop`. `{%-`, `-%}`, `{{-` and `-}}` are accepted and ignored so pasted Liquid parses. New diagnostics SN1110, SN1111, SN1112, SN2022 and SN9018 to SN9020. The prettier plugin, the language server and the VS Code grammar, snippets and completions know the new syntax.
+
+### Patch Changes
+
+- Updated dependencies [5301f09]
+- Updated dependencies [45d3ff5]
+- Updated dependencies [ae4d883]
+- Updated dependencies [31c9012]
+- Updated dependencies [27d338d]
+- Updated dependencies [63cd68d]
+- Updated dependencies [72902ae]
+- Updated dependencies [6ac5fed]
+- Updated dependencies [ccd3a97]
+- Updated dependencies [93f4b88]
+- Updated dependencies [0f4ac21]
+- Updated dependencies [33b49b5]
+- Updated dependencies [d70e9a6]
+  - @hekana/sneferu-compiler@0.14.0
+
 ## 0.13.0
 
 ### Patch Changes

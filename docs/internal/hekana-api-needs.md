@@ -11,7 +11,9 @@
 | `POST /developer/themes/:slug/versions` | `push` | see the publishing guide |
 | `POST /developer/dev-store/theme` | `push --dev-store` | `{ publicationId, revision, storeUrl }` |
 
-## Needed
+## Added on Hekana branch `feat/developer-theme-share-delete`
+
+Both endpoints below exist on that branch (not yet on master at the time of writing). The CLI calls them as written.
 
 ### Share link
 
