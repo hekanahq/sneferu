@@ -132,13 +132,17 @@ export async function runShare(slug: string, o: { version?: string; json?: boole
 
 // ---------- open ----------
 
-export type OpenTarget = 'store' | 'account' | 'preview';
+/** The Hekana dashboard's theme editor (apps/dashboard route /design). */
+export const EDITOR_URL = 'https://dashboard.hekana.com/design';
+
+export type OpenTarget = 'store' | 'account' | 'preview' | 'editor';
 
 export async function runOpen(target: string | undefined, o: { slug?: string; version?: string; json?: boolean; print?: boolean } = {}, d: LifecycleDeps = {}): Promise<CommandResult> {
   const t = (target ?? 'store') as OpenTarget;
-  if (!['store', 'account', 'preview'].includes(t)) return fail(`✖ unknown target "${sanitize(target)}": use store, account or preview <theme>`, o.json);
+  if (!['store', 'account', 'preview', 'editor'].includes(t)) return fail(`✖ unknown target "${sanitize(target)}": use store, account, editor or preview <theme>`, o.json);
   let url: string;
   if (t === 'account') url = ACCOUNT_URL;
+  else if (t === 'editor') url = EDITOR_URL;
   else {
     const a = session(d);
     if (!a.ok) return fail(a.output, o.json);

@@ -28,8 +28,8 @@ function serve(count = 4) {
   api.routes.set('GET /developer/whoami', ok({ email: 'd@e.f', devStore: { merchantId: 'm1', slug: 'dev-1', url: 'https://dev-1.hekana.store' } }));
   api.routes.set('GET /stores/m1/products?page=1&limit=50', ok({ data: Array.from({ length: count }, (_, i) => product(i + 1)), total: count }));
   api.routes.set('GET /stores/m1/categories', ok([{ slug: 'shirts', nameAr: 'قمصان', nameEn: 'Shirts' }, { slug: 'hats', nameAr: 'قبعات', nameEn: 'Hats' }]));
-  api.routes.set('GET /stores/m1/menus?locale=en', ok({ menus: { main: { handle: 'main', title: 'Main', items: [{ title: 'Shop', url: '/products' }, { title: 'About', url: '/pages/about', children: [{ title: 'Team', url: '/pages/team' }] }] } } }));
-  api.routes.set('GET /stores/m1/menus?locale=ar', ok({ menus: [{ handle: 'main', title: 'الرئيسية', items: [{ label: 'المتجر', href: '/products' }] }] }));
+  api.routes.set('GET /stores/m1/menus?handles=main,footer&locale=en', ok({ menus: { main: { handle: 'main', title: 'Main', items: [{ title: 'Shop', url: '/products' }, { title: 'About', url: '/pages/about', children: [{ title: 'Team', url: '/pages/team' }] }] } } }));
+  api.routes.set('GET /stores/m1/menus?handles=main,footer&locale=ar', ok({ menus: [{ handle: 'main', title: 'الرئيسية', items: [{ label: 'المتجر', href: '/products' }] }] }));
   api.routes.set('GET /stores/dev-1/pages', ok({ pages: [{ slug: 'about' }] }));
   api.routes.set('GET /stores/dev-1/pages/about', ok({ title: 'About us', content: '<p>Hello</p>' }));
 }
@@ -115,7 +115,7 @@ describe('fetchStoreData', () => {
 
   it('survives missing menus, categories and pages', async () => {
     serve();
-    for (const k of ['GET /stores/m1/categories', 'GET /stores/m1/menus?locale=en', 'GET /stores/m1/menus?locale=ar', 'GET /stores/dev-1/pages']) api.routes.delete(k);
+    for (const k of ['GET /stores/m1/categories', 'GET /stores/m1/menus?handles=main,footer&locale=en', 'GET /stores/m1/menus?handles=main,footer&locale=ar', 'GET /stores/dev-1/pages']) api.routes.delete(k);
     const r = await fetchStoreData({ slug: 'dev-1', root, env });
     expect(r.ok).toBe(true);
     expect(Object.keys(r.data!.en.collections!)).toEqual(['all', 'featured']);
