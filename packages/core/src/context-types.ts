@@ -106,7 +106,8 @@ export interface ThemeCustomer { logged_in: boolean; first_name: string }
 export interface ThemeLocalization { locale: 'ar' | 'en'; alternate_locale: 'ar' | 'en' | null; alternate_url: string }
 
 /** One node of a stored page or group tree: a theme section with its blocks as children. */
-export interface PageNode { id: string; type: string; props?: Record<string, unknown>; children?: PageNode[]; hidden?: boolean }
+/** `static: true` marks a block the template places itself (`<hk-block static="id" />`): its `id` is the id the schema declares in `staticBlocks`. */
+export interface PageNode { id: string; type: string; props?: Record<string, unknown>; children?: PageNode[]; hidden?: boolean; static?: boolean }
 /**
  * The shared section groups of an installation: one tree per group, rendered on every page.
  * A group that is absent falls back to the theme's defaults (artifact.groups); an empty array

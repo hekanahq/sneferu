@@ -157,11 +157,11 @@ describe('nested blocks (a container section)', () => {
     for (let i = 1; i < depth; i += 1) panel = `{"type":"panel","blocks":[${panel}]}`;
     return `{"sections":[{"type":"box","blocks":[${panel}]}]}`;
   };
-  it('allows section > block > block and rejects a third level', () => {
-    const ok = compileTheme(files(sections(2)), registry, { defaults: false });
+  it('allows four levels of blocks and rejects a fifth', () => {
+    const ok = compileTheme(files(sections(4)), registry, { defaults: false });
     expect(ok.diagnostics.map(formatDiagnostic)).toEqual([]);
-    const deep = compileTheme(files(sections(3)), registry, { defaults: false });
+    const deep = compileTheme(files(sections(5)), registry, { defaults: false });
     expect(deep.diagnostics.map(formatDiagnostic).join('\n')).toContain('SN3029');
-    expect(deep.diagnostics.map(formatDiagnostic).join('\n')).toContain('blocks nest at most 2 levels deep');
+    expect(deep.diagnostics.map(formatDiagnostic).join('\n')).toContain('blocks nest at most 4 levels deep');
   });
 });

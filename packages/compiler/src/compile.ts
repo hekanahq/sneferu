@@ -1,4 +1,4 @@
-import { normalizeColorSchemes, flattenLocale, IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
+import { ANY_THEME_BLOCK, MAX_STATIC_BLOCKS, STATIC_BLOCK_ID, type StaticBlockDecl, normalizeColorSchemes, flattenLocale, IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
 import { checkFiles, IMAGE_ASSET, type ThemeFile } from './files';
 import { checkSchemaExtras, type SchemaExtrasContext } from './schema-extras';
 import { validateThemeScripts, type GzipSize, type ThemeScriptsSummary } from './scripts';
@@ -14,7 +14,7 @@ import { announcementFiles, appBlockFiles, customHtmlFiles } from './app-blocks'
 export type { ThemeFile } from './files';
 
 export interface SectionSchema {
-  name: { ar: string; en: string }; version: number; settings: FieldSchema; blocks?: { allowed: string[]; max: number }; presets?: unknown[];
+  name: { ar: string; en: string }; version: number; settings: FieldSchema; blocks?: { allowed: string[]; max: number }; staticBlocks?: StaticBlockDecl[]; private?: boolean; presets?: unknown[];
   /** Where the builder offers the section: page types (`product`), exact alternates (`product.codes`) or groups (`header`). Absent: everywhere. */
   templates?: string[];
   /** Labelled, collapsible groups the editor folds the settings into (`settingGroups` in the schema). */
@@ -81,8 +81,17 @@ function asSchema(raw: unknown, file: string, out: Diagnostic[], cx: SchemaExtra
     if (!ok) out.push(err('SN3040', `<hk-schema> templates must be a list of page types (${PAGE_TYPES.join(', ')}, or an alternate such as product.codes) and groups (${GROUP_NAMES.join(', ')})`, { file }));
     else templates = [...new Set(list as string[])];
   }
+  if (s.private !== undefined && typeof s.private !== 'boolean') out.push(err('SN3042', '<hk-schema> private must be true or false', { file }));
+  let staticBlocks: StaticBlockDecl[] | undefined;
+  if (s.staticBlocks !== undefined) {
+    const list = s.staticBlocks;
+    const ok = Array.isArray(list) && list.length <= MAX_STATIC_BLOCKS && list.every((d) => isObj(d) && typeof d.id === 'string' && STATIC_BLOCK_ID.test(d.id) && typeof d.type === 'string' && d.type !== '') && new Set((list as StaticBlockDecl[]).map((d) => d.id)).size === list.length;
+    if (!ok) out.push(err('SN3077', `<hk-schema> staticBlocks must be a list of at most ${MAX_STATIC_BLOCKS} { "id", "type" } entries with distinct lower-case ids`, { file }));
+    else staticBlocks = (list as StaticBlockDecl[]).map((d) => ({ id: d.id, type: d.type }));
+  }
+  if (isObj(s.blocks) && s.blocks.allowed !== undefined && !(Array.isArray(s.blocks.allowed) && s.blocks.allowed.every((t) => typeof t === 'string'))) out.push(err('SN3042', '<hk-schema> blocks.allowed must be a list of block names, or "@theme" for any theme block', { file }));
   const extras = checkSchemaExtras(s as Record<string, unknown>, settings.schema, file, cx, out);
-  return { name: name ?? { ar: file, en: file }, version: typeof s.version === 'number' ? s.version : 1, settings: extras.settings, ...(extras.settingGroups ? { settingGroups: extras.settingGroups } : {}), ...(extras.stylePresets ? { stylePresets: extras.stylePresets } : {}), ...(s.blocks ? { blocks: s.blocks as SectionSchema['blocks'] } : {}), ...(templates ? { templates } : {}), ...(s.presets ? { presets: Array.isArray(s.presets) ? s.presets.map(presetLabels) : s.presets as unknown[] } : {}) };
+  return { name: name ?? { ar: file, en: file }, version: typeof s.version === 'number' ? s.version : 1, settings: extras.settings, ...(extras.settingGroups ? { settingGroups: extras.settingGroups } : {}), ...(extras.stylePresets ? { stylePresets: extras.stylePresets } : {}), ...(s.blocks ? { blocks: s.blocks as SectionSchema['blocks'] } : {}), ...(staticBlocks ? { staticBlocks } : {}), ...(s.private === true ? { private: true } : {}), ...(templates ? { templates } : {}), ...(s.presets ? { presets: Array.isArray(s.presets) ? s.presets.map(presetLabels) : s.presets as unknown[] } : {}) };
 }
 
 /** Snippet names a tree renders, in order of first appearance. */
@@ -160,7 +169,7 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
     const own = isObj(parsed.schema) && isObj(parsed.schema.settings) ? parsed.schema.settings : {};
     const checked = hasErrors(parsed.diagnostics) ? [] : validateTemplate(parsed.nodes, { file: path, registry, snippets: snippetNames, kind,
       ...(templateName !== undefined ? { templateName } : {}),
-      ...(kind === 'section' || kind === 'block' ? { settingsSchema: own } : {}), themeSettings, tokenPaths: knownTokenPaths });
+      ...(kind === 'section' || kind === 'block' ? { settingsSchema: own, staticBlockIds: isObj(parsed.schema) && Array.isArray(parsed.schema.staticBlocks) ? parsed.schema.staticBlocks.filter(isObj).map((d) => String(d.id)) : [] } : {}), themeSettings, tokenPaths: knownTokenPaths });
     diagnostics.push(...checked);
     const ir = lower(parsed.nodes, registry);
     // the runtime re-checks every artifact; refuse here anything it would refuse there
@@ -233,8 +242,8 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   const assets = files.filter((f) => f.path.startsWith('assets/')).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).map((f) => ({ path: f.path, size: f.bytes.byteLength, hash: hash64(Array.from(f.bytes, (b) => String.fromCharCode(b)).join('')) }));
 
   for (const a of assets) if (!/\.(css|js)$/.test(a.path) && !IMAGE_ASSET.test(a.path)) diagnostics.push(warn('SN3034', `asset '${a.path}' is not served on the store (only images and scripts loaded by <hk-script> are)`, { file: a.path }));
-  for (const [name, b] of Object.entries(sections)) for (const t of b.schema.blocks?.allowed ?? []) if (!Object.hasOwn(blocks, t)) diagnostics.push(err('SN3042', `section '${name}' allows block '${t}', which is not in blocks/`, { file: fileOf(`sections/${name}`) }));
-  for (const [name, b] of Object.entries(blocks)) for (const t of b.schema.blocks?.allowed ?? []) if (!Object.hasOwn(blocks, t)) diagnostics.push(err('SN3042', `block '${name}' allows block '${t}', which is not in blocks/`, { file: fileOf(`blocks/${name}`) }));
+  for (const [name, b] of Object.entries(sections)) for (const t of b.schema.blocks?.allowed ?? []) if (t !== ANY_THEME_BLOCK && !Object.hasOwn(blocks, t)) diagnostics.push(err('SN3042', `section '${name}' allows block '${t}', which is not in blocks/`, { file: fileOf(`sections/${name}`) }));
+  for (const [name, b] of Object.entries(blocks)) for (const t of b.schema.blocks?.allowed ?? []) if (t !== ANY_THEME_BLOCK && !Object.hasOwn(blocks, t)) diagnostics.push(err('SN3042', `block '${name}' allows block '${t}', which is not in blocks/`, { file: fileOf(`blocks/${name}`) }));
 
   // migrations: how a merchant's stored settings and pages carry over when the theme updates
   const migrationFiles = [...text.keys()].filter((p) => p.startsWith('migrations/')).sort().map((path) => {

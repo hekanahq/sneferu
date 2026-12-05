@@ -200,6 +200,8 @@ A default section can start with blocks. Each entry is `{ "type", "settings"? }`
 - Each `type` must be a file in `blocks/` (SN3028).
 - The section must allow the type in `blocks.allowed`, and the list may not be
   longer than `blocks.max` (SN3029).
+- Blocks nest up to four levels deep: a block can allow other blocks in its own
+  `blocks.allowed`. A fifth level is refused (SN3029).
 - The blocks render with the ids `default-<section index>-<block index>`, for
   example `default-0-1`.
 
@@ -371,6 +373,36 @@ How it works:
   3. Run `npx sneferu validate` and look at the preview: you see the
      empty state.
 </Steps>
+
+### Any theme block: `@theme`
+
+`blocks.allowed` takes the name `"@theme"` to accept every block in `blocks/`,
+including ones added later:
+
+```json
+"blocks": { "allowed": ["@theme"], "max": 12 }
+```
+
+A block that sets `"private": true` in its schema is left out of `@theme`; list
+it by name (`["@theme", "gift-wrap"]`) to allow it. `@theme` works in sections
+and in blocks, so a block can hold any block, up to four levels deep.
+
+### Static blocks
+
+A static block is one the template places itself. The merchant can edit its
+settings but cannot add, remove or move it. Declare it in the schema and place it
+with `<hk-block static="id" />`:
+
+```html
+<hk-block static="badge" />
+<hk-schema>{"name":"Row","settings":{},
+  "staticBlocks":[{"id":"badge","type":"tag"}]}</hk-schema>
+```
+
+Up to eight per section or block, with distinct lower-case ids (SN3077). When
+nothing is saved the block renders with its defaults. Static blocks are not in
+`section.blocks` or `block.blocks`; they stay in `section.static_blocks` and
+`block.static_blocks`, keyed by id.
 
 ## Snippets vs blocks
 

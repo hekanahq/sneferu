@@ -64,7 +64,7 @@ describe('groups', () => {
     expect(bad([{ type: 'a' }])).toEqual(['SN3028']);
     expect(bad([1, 2, 3, 4].map(() => ({ type: 'link' })))).toEqual(['SN3029']);
     expect(bad([{ id: 'x', type: 'link' }], ['y'])).toEqual(['SN3038']);
-    expect(bad([{ type: 'link', blocks: [{ type: 'link', blocks: [{ type: 'link' }] }] }])).toContain('SN3029');
+    expect(bad([{ type: 'link', blocks: [{ type: 'link', blocks: [{ type: 'link', blocks: [{ type: 'link', blocks: [{ type: 'link' }] }] }] }] }])).toContain('SN3029');
   });
 });
 

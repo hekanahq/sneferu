@@ -52,11 +52,12 @@ describe('pageDependencies', () => {
     const a = { ...artifact(), templateSections: { index: [{ type: 'faq', settings: {}, blocks: [{ type: 'shelf', settings: {}, blocks: [{ type: 'shelf', settings: { list: 'nested-one' } }] }] }] } };
     expect(pageDependencies(a, { template: 'index' }).collections).toContain('nested-one');
   });
-  it('reads default blocks only as deep as the renderer does (two levels under a section)', () => {
+  it('reads default blocks only as deep as the renderer does (four levels under a section)', () => {
     const deep = { type: 'shelf', settings: { list: 'too-deep' } };
-    const a = { ...artifact(), templateSections: { index: [{ type: 'faq', settings: {}, blocks: [{ type: 'shelf', settings: {}, blocks: [{ type: 'shelf', settings: { list: 'level-two' }, blocks: [deep] }] }] }] } };
-    const c = pageDependencies(a, { template: 'index' }).collections;
-    expect(c).toContain('level-two');
+    const sh = (list: string, kids: unknown[] = []) => ({ type: 'shelf', settings: { list }, blocks: kids });
+    const a = { ...artifact(), templateSections: { index: [{ type: 'faq', settings: {}, blocks: [sh('l1', [sh('l2', [sh('l3', [sh('level-four', [deep])])])])] }] } };
+    const c = pageDependencies(a as never, { template: 'index' }).collections;
+    expect(c).toContain('level-four');
     expect(c).not.toContain('too-deep');
   });
   it('ignores empty or invalid handles and caps at 8', () => {
