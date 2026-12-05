@@ -82,7 +82,7 @@ hero section and a grid of sample products, in English, left to right.
 | Address | `http://127.0.0.1:4100` (local only; `--port` changes the port) |
 | Language | The theme's `defaultLocale`. `?locale=<code>` shows another locale the theme lists in `locales` |
 | Other templates | `http://127.0.0.1:4100/__template/<name>` renders `templates/<name>.snf` |
-| Live reload | Saving any file recompiles and reloads the open page |
+| Live reload | Saving a stylesheet in `assets/` swaps it in place within a fraction of a second: no reload, the scroll position and anything you opened stay. Saving a section, block, snippet, template, group or locale file recompiles and swaps the page content in place (a page that runs controller scripts reloads instead, and comes back to the same scroll position). Any other file (`theme.json`, the layout, fixtures, scripts) reloads the page |
 | Errors | A theme that does not compile shows the diagnostics list instead of the page |
 | CSS | Every `assets/*.css` file (top level of `assets/`) is inlined after the token variables |
 | Assets | `asset_url('logo.svg')` points at `/__assets/logo.svg` |
@@ -164,6 +164,18 @@ cart, page, 404), the sections, blocks and snippets they use, tokens in
 is the same thing. Everything in it
 is editable by the merchant: see [Make everything editable](19-make-everything-editable.mdx).
 
+## Your dev store's data: `dev --store`
+
+By default `dev` shows sample products, or your [fixtures](24-theme-fixtures.mdx). To see the theme with the catalogue, menus and pages of your own dev store, sign in once (`sneferu login`) and run:
+
+```bash
+sneferu dev --store dev-0a1b2c3d     # the slug sneferu whoami prints
+```
+
+`dev` reads the store once at start (up to 100 products, their categories, the menus and up to 10 pages, in Arabic and English), prints what it found, and uses it as the base data: the shop, cart and collection pages show real products and the header and footer show the real menus. It never writes anything to the store, and it only reads your own dev store. The developer key is sent only to look the store up; the catalogue itself is public.
+
+The data is saved to `.sneferu-dev/store-<slug>.json` (the folder is already ignored by `dev`'s watcher). If the store cannot be reached the next time, `dev` says so and uses that copy, so you can keep working offline. Fixtures and `data.json` still win over the store, key by key, so you can pin a product while the rest comes from the store.
+
 ## Check: `validate`
 
 ```bash
@@ -203,7 +215,7 @@ npx sneferu build --out out  # another output folder
 | Command | Arguments | Options |
 | - | - | - |
 | `init [dir]` | folder to create, default `my-theme` | `--force` write into a non-empty folder; `--template <name>` what to scaffold (default `starter`); `--list` list the templates. Also writes an `AGENTS.md` for AI coding agents (see [Build themes with AI agents](22-build-with-ai-agents.mdx)) |
-| `dev [dir]` | theme folder, default `.` | `--port <n>` default `4100`; `--data <file>` sample data JSON, default `.sneferu-dev/data.json` when it exists |
+| `dev [dir]` | theme folder, default `.` | `--port <n>` default `4100`; `--data <file>` sample data JSON, default `.sneferu-dev/data.json` when it exists; `--store <slug>` use the products, menus and pages of your dev store (see below) |
 | `validate [dir]` | theme folder, default `.` | |
 | `build [dir]` | theme folder, default `.` | `--out <dir>` default `dist` |
 | `format [dir]` | theme folder, default `.` | `--check` only report files that are not formatted and exit `1` (for CI). Formats `.snf` files, `theme.json` and `locales/` with Prettier and the Sneferu plugin; see [Format your theme](10-format-your-theme.mdx) |

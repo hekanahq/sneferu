@@ -24,16 +24,33 @@ export function googleFontsHref(manifest: ManifestLike, locale: 'ar' | 'en'): st
 
 const styleSafe = (css: string): string => css.replace(/<\/style/gi, '<\\/style');
 
+/**
+ * Live reload for the dev page. "css": swap the theme stylesheet in place. "html": fetch the page again and
+ * swap the body and the generated styles, keeping scroll and the open page (only when no controller script is on
+ * the page, because those bind to the old nodes). Anything else, or a failed swap: reload and come back to the
+ * same scroll position.
+ */
+export const HOT_SCRIPT = `(()=>{const hot=__HOT__;const K='sn_scroll:'+location.pathname+location.search;const y=sessionStorage.getItem(K);if(y!==null){sessionStorage.removeItem(K);addEventListener('load',()=>scrollTo(0,+y))}
+const full=()=>{sessionStorage.setItem(K,String(scrollY));location.reload()};
+const es=new EventSource('/__events');
+es.onmessage=async e=>{try{
+if(e.data==='reload')return full();
+if(e.data==='css'){const t=document.querySelector('style[data-sn=theme]');const r=await fetch('/__theme.css',{cache:'no-store'});if(!t||!r.ok)return full();t.textContent=await r.text();return}
+if(e.data==='html'){if(!hot)return full();const r=await fetch(location.href,{cache:'no-store'});if(!r.ok)return full();const d=new DOMParser().parseFromString(await r.text(),'text/html');
+for(const k of ['css','theme']){const a=document.querySelector('style[data-sn='+k+']'),b=d.querySelector('style[data-sn='+k+']');if(a&&b)a.textContent=b.textContent}
+const keep=[...document.body.children].filter(n=>n.tagName==='SCRIPT');document.body.replaceChildren(...[...d.body.childNodes].filter(n=>n.nodeName!=='SCRIPT'),...keep);dispatchEvent(new Event('sneferu:hot'));return}
+}catch{full()}}})()`;
+
 export function devPage(artifact: { manifest: ManifestLike }, o: { body: string; locale: 'ar' | 'en'; css: string; themeCss: string; reloadScript: boolean; template?: string; hostScript?: string }): string {
   const dir = o.locale === 'ar' ? 'rtl' : 'ltr';
   const href = googleFontsHref(artifact.manifest, o.locale);
   const fontLink = href ? `<link rel="stylesheet" href="${escapeAttr(href)}">` : '';
-  const reload = o.reloadScript ? "<script>const es=new EventSource('/__events');es.onmessage=e=>{if(e.data==='reload')location.reload()}</script>" : '';
+  const reload = o.reloadScript ? `<script>${HOT_SCRIPT.replace('__HOT__', o.hostScript ? 'false' : 'true')}</script>` : '';
   return `<!doctype html><html lang="${o.locale}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + (o.template ? `<meta name="sneferu-template" content="${escapeAttr(o.template)}">` : '') + `<title>${escapeAttr(artifact.manifest.id)} · Sneferu dev</title>`
     + fontLink
     + `<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Cairo',sans-serif}${themeTokenCss(artifact.manifest)}${styleSafe(themeFontCss(artifact.manifest, o.locale, ''))}</style>`
-    + `<style>${styleSafe(o.css)}</style><style>${styleSafe(o.themeCss)}</style></head><body>${o.body}${o.hostScript ? `<script type="module">${o.hostScript.replace(/<\/script/gi, '<\\/script')}</script>` : ''}${reload}</body></html>`;
+    + `<style data-sn="css">${styleSafe(o.css)}</style><style data-sn="theme">${styleSafe(o.themeCss)}</style></head><body>${o.body}${o.hostScript ? `<script type="module">${o.hostScript.replace(/<\/script/gi, '<\\/script')}</script>` : ''}${reload}</body></html>`;
 }
 
 /**

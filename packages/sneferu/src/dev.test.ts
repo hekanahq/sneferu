@@ -23,7 +23,7 @@ describe('dev page', () => {
   it('builds a full RTL document with reload script only in dev', () => {
     const html = devPage(artifact as never, { body: '<div data-hk-theme="esports">x</div>', locale: 'ar', css: '.a{}', themeCss: '.b{}', reloadScript: true });
     expect(html.startsWith('<!doctype html><html lang="ar" dir="rtl">')).toBe(true);
-    expect(html).toContain('<style>.a{}</style>');
+    expect(html).toContain('<style data-sn="css">.a{}</style>');
     expect(html).toContain("new EventSource('/__events')");
     expect(devPage(artifact as never, { body: '', locale: 'en', css: '', themeCss: '', reloadScript: false })).not.toContain('EventSource');
   });
