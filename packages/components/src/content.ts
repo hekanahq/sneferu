@@ -1,6 +1,7 @@
-import { escapeAttr, escapeText, safeUrl, toStr, type HkTag, type TagRenderContext } from '@hekana/sneferu-core';
+import { coerceImagePair, coerceImageValue, escapeAttr, escapeText, focalPosition, safeUrl, toStr, type HkTag, type TagRenderContext } from '@hekana/sneferu-core';
 import { colorVar, oneOf, px, responsiveCss, safeImageSrc } from './css';
 import { passthrough } from './attrs';
+import { aspectOf, fitOf, FITS, pictureHtml, RATIOS } from './media-css';
 import { sanitizeRichText } from './sanitize';
 import { dimAttr, sizesAttr, srcsetOf } from './image-src';
 import { tagIcon } from './icon';
@@ -47,36 +48,39 @@ export const hkText: HkTag = {
   render(p, c) { textCss(`.sn-${c.id}`, p, c.css); const x = passthrough(p); return `<p class="sn-${c.id}${x.cls}"${x.attrs}>${escapeText(toStr(p.text))}</p>`; },
 };
 
-const ASPECT = oneOf(['1/1', '4/5', '3/4', '16/9', '21/9'] as const);
 export const hkImage: HkTag = {
   name: 'hk-image', version: 1, category: 'media',
   props: {
     src: { type: 'image', label: L('الصورة', 'Image') },
+    mobileSrc: { type: 'image', label: L('صورة الجوال', 'Mobile image') },
     alt: { type: 'text', label: L('وصف الصورة', 'Alt text'), default: '' },
     width: { type: 'number', label: L('العرض', 'Width'), min: 16, max: 2400 },
     height: { type: 'number', label: L('الارتفاع', 'Height'), min: 16, max: 2400 },
     sizes: { type: 'text', label: L('أحجام الصورة', 'Image sizes'), default: '100vw' },
-    aspectRatio: { type: 'select', label: L('النسبة', 'Aspect ratio'), options: ['1/1', '4/5', '3/4', '16/9', '21/9'] },
-    fit: { type: 'select', label: L('الملاءمة', 'Fit'), options: ['cover', 'contain'], default: 'cover' },
+    aspectRatio: { type: 'select', label: L('النسبة', 'Aspect ratio'), options: [...RATIOS] },
+    fit: { type: 'select', label: L('الملاءمة', 'Fit'), options: [...FITS], default: 'cover' },
+    focal: { type: 'focal_point', label: L('نقطة التركيز', 'Focal point') },
+    priority: { type: 'boolean', label: L('صورة أعلى الصفحة (تحميل فوري)', 'Above the fold (load first)'), default: false },
     loading: { type: 'select', label: L('التحميل', 'Loading'), options: ['lazy', 'eager'], default: 'lazy' },
     radius: { type: 'number', label: L('استدارة', 'Radius'), min: 0, max: 200 },
   },
   allowedParents: '*', allowedChildren: [], responsive: [], bindable: '*', editor: ed('صورة', 'Image', 'media'),
+  validate: (l) => [
+    ...(l['aspect-ratio'] !== undefined && !l['aspect-ratio'].includes('{') && aspectOf(l['aspect-ratio']) === null ? [`aspect-ratio="${l['aspect-ratio'].slice(0, 20)}" must be a ratio such as 16/9 or 4:5`] : []),
+    ...(l.fit !== undefined && !l.fit.includes('{') && !(FITS as readonly string[]).includes(l.fit) ? [`fit="${l.fit.slice(0, 20)}" is not one of ${FITS.join(', ')}`] : []),
+    ...(l.loading !== undefined && !l.loading.includes('{') && l.loading !== 'lazy' && l.loading !== 'eager' ? [`loading="${l.loading.slice(0, 20)}" is not one of lazy, eager`] : []),
+  ],
   render(p, c) {
-    const raw = typeof p.src === 'string' ? p.src : typeof p.src === 'object' && p.src !== null ? toStr((p.src as { url?: unknown }).url) : '';
-    if (!safeImageSrc(raw)) return '';
+    const pair = coerceImagePair(p.src);
+    const mobile = p.mobileSrc !== undefined ? coerceImageValue(p.mobileSrc) : pair?.mobile;
     const s = `.sn-${c.id}`;
-    c.css(`${s}{display:block;width:100%;height:auto;object-fit:${p.fit === 'contain' ? 'contain' : 'cover'}}`);
-    const ar = ASPECT(p.aspectRatio); if (ar) c.css(`${s}{aspect-ratio:${ar}}`);
+    const pos = focalPosition(p.focal);
+    c.css(`${s}{display:block;width:100%;height:auto;object-fit:${fitOf(p.fit)}${pos ? `;object-position:${pos}` : ''}}`);
+    const ar = aspectOf(p.aspectRatio); if (ar) c.css(`${s}{aspect-ratio:${ar}}`);
     const w = px(p.width, 2400); if (w) c.css(`${s}{max-width:${w}}`);
     const r = px(p.radius, 200); if (r) c.css(`${s}{border-radius:${r}}`);
-    const eager = p.loading === 'eager';
     const x = passthrough(p);
-    const srcset = srcsetOf(p.src);
-    const set = srcset === '' ? '' : ` srcset="${escapeAttr(srcset)}" sizes="${escapeAttr(sizesAttr(p.sizes))}"`;
-    const dw = dimAttr(p.width), dh = dimAttr(p.height);
-    const dims = `${dw ? ` width="${dw}"` : ''}${dh ? ` height="${dh}"` : ''}`;
-    return `<img class="sn-${c.id}${x.cls}"${x.attrs} src="${escapeAttr(raw)}"${set}${dims} alt="${escapeAttr(toStr(p.alt))}" loading="${eager ? 'eager' : 'lazy'}" decoding="async"${eager ? ' fetchpriority="high"' : ''}>`;
+    return pictureHtml(c, { desktop: pair?.desktop, mobile, alt: toStr(p.alt), cls: `sn-${c.id}${x.cls}`, attrs: x.attrs, sizes: p.sizes, priority: p.priority === true || p.loading === 'eager', width: p.width, height: p.height });
   },
 };
 

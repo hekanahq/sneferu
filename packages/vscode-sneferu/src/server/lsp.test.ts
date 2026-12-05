@@ -68,7 +68,7 @@ describe('completion', () => {
     expect(align.insertText).toBe('align="${1|start,center,end,stretch|}"');
   });
   it('enum values inside an attribute', () => {
-    expect(labels(envAt(STARTER, 'sections/hero.snf', '<hk-image aspect-ratio="§'))).toEqual(['1/1', '4/5', '3/4', '16/9', '21/9']);
+    expect(labels(envAt(STARTER, 'sections/hero.snf', '<hk-image aspect-ratio="§'))).toEqual(['1/1', '5/4', '4/3', '3/2', '2/1', '16/9', '21/9', '4/5', '3/4', '2/3', '9/16']);
     expect(labels(envAt(STARTER, 'sections/hero.snf', '<hk-section background="§'))).toContain('theme:accent');
   });
   it('filters after |', () => {

@@ -62,6 +62,75 @@
           "label": {
             "en": "Margin"
           }
+        },
+        {
+          "name": "backgroundImage",
+          "attr": "background-image",
+          "type": "image_pair",
+          "responsive": false,
+          "label": {
+            "en": "Background image"
+          }
+        },
+        {
+          "name": "backgroundFocal",
+          "attr": "background-focal",
+          "type": "focal_point",
+          "responsive": false,
+          "label": {
+            "en": "Focal point"
+          }
+        },
+        {
+          "name": "backgroundFit",
+          "attr": "background-fit",
+          "type": "select",
+          "default": "cover",
+          "options": [
+            "cover",
+            "contain"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Image fit"
+          }
+        },
+        {
+          "name": "backgroundOverlay",
+          "attr": "background-overlay",
+          "type": "overlay",
+          "responsive": false,
+          "label": {
+            "en": "Overlay"
+          }
+        },
+        {
+          "name": "backgroundVideo",
+          "attr": "background-video",
+          "type": "video",
+          "responsive": false,
+          "label": {
+            "en": "Background video"
+          }
+        },
+        {
+          "name": "backgroundPoster",
+          "attr": "background-poster",
+          "type": "image",
+          "responsive": false,
+          "label": {
+            "en": "Video poster"
+          }
+        },
+        {
+          "name": "backgroundPriority",
+          "attr": "background-priority",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Above the fold (load first)"
+          }
         }
       ]
     },
@@ -117,6 +186,75 @@
           "responsive": false,
           "label": {
             "en": "Margin"
+          }
+        },
+        {
+          "name": "backgroundImage",
+          "attr": "background-image",
+          "type": "image_pair",
+          "responsive": false,
+          "label": {
+            "en": "Background image"
+          }
+        },
+        {
+          "name": "backgroundFocal",
+          "attr": "background-focal",
+          "type": "focal_point",
+          "responsive": false,
+          "label": {
+            "en": "Focal point"
+          }
+        },
+        {
+          "name": "backgroundFit",
+          "attr": "background-fit",
+          "type": "select",
+          "default": "cover",
+          "options": [
+            "cover",
+            "contain"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Image fit"
+          }
+        },
+        {
+          "name": "backgroundOverlay",
+          "attr": "background-overlay",
+          "type": "overlay",
+          "responsive": false,
+          "label": {
+            "en": "Overlay"
+          }
+        },
+        {
+          "name": "backgroundVideo",
+          "attr": "background-video",
+          "type": "video",
+          "responsive": false,
+          "label": {
+            "en": "Background video"
+          }
+        },
+        {
+          "name": "backgroundPoster",
+          "attr": "background-poster",
+          "type": "image",
+          "responsive": false,
+          "label": {
+            "en": "Video poster"
+          }
+        },
+        {
+          "name": "backgroundPriority",
+          "attr": "background-priority",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Above the fold (load first)"
           }
         }
       ]
@@ -866,6 +1004,15 @@
           }
         },
         {
+          "name": "mobileSrc",
+          "attr": "mobile-src",
+          "type": "image",
+          "responsive": false,
+          "label": {
+            "en": "Mobile image"
+          }
+        },
+        {
           "name": "alt",
           "attr": "alt",
           "type": "text",
@@ -913,10 +1060,16 @@
           "type": "select",
           "options": [
             "1/1",
+            "5/4",
+            "4/3",
+            "3/2",
+            "2/1",
+            "16/9",
+            "21/9",
             "4/5",
             "3/4",
-            "16/9",
-            "21/9"
+            "2/3",
+            "9/16"
           ],
           "responsive": false,
           "label": {
@@ -930,11 +1083,33 @@
           "default": "cover",
           "options": [
             "cover",
-            "contain"
+            "contain",
+            "fill",
+            "none",
+            "scale-down"
           ],
           "responsive": false,
           "label": {
             "en": "Fit"
+          }
+        },
+        {
+          "name": "focal",
+          "attr": "focal",
+          "type": "focal_point",
+          "responsive": false,
+          "label": {
+            "en": "Focal point"
+          }
+        },
+        {
+          "name": "priority",
+          "attr": "priority",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Above the fold (load first)"
           }
         },
         {
@@ -1174,6 +1349,48 @@
           "label": {
             "en": "Loop"
           }
+        },
+        {
+          "name": "background",
+          "attr": "background",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Background video (no controls; poster only when motion is reduced)"
+          }
+        },
+        {
+          "name": "overlay",
+          "attr": "overlay",
+          "type": "overlay",
+          "responsive": false,
+          "label": {
+            "en": "Overlay"
+          }
+        },
+        {
+          "name": "focal",
+          "attr": "focal",
+          "type": "focal_point",
+          "responsive": false,
+          "label": {
+            "en": "Focal point"
+          }
+        },
+        {
+          "name": "fit",
+          "attr": "fit",
+          "type": "select",
+          "default": "cover",
+          "options": [
+            "cover",
+            "contain"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Fit"
+          }
         }
       ]
     },
@@ -1280,6 +1497,78 @@
           "responsive": false,
           "label": {
             "en": "Aspect ratio"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-illustration",
+      "category": "media",
+      "label": {
+        "en": "Illustration"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "svg",
+          "attr": "svg",
+          "type": "textarea",
+          "maxLength": 40000,
+          "responsive": false,
+          "label": {
+            "en": "SVG markup"
+          }
+        },
+        {
+          "name": "src",
+          "attr": "src",
+          "type": "image",
+          "responsive": false,
+          "label": {
+            "en": "Image file"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "responsive": false,
+          "label": {
+            "en": "Label for screen readers (leave empty if decorative)"
+          }
+        },
+        {
+          "name": "width",
+          "attr": "width",
+          "type": "number",
+          "min": 16,
+          "max": 1600,
+          "responsive": false,
+          "label": {
+            "en": "Width"
+          }
+        },
+        {
+          "name": "height",
+          "attr": "height",
+          "type": "number",
+          "min": 16,
+          "max": 1600,
+          "responsive": false,
+          "label": {
+            "en": "Height (image file)"
+          }
+        },
+        {
+          "name": "color",
+          "attr": "color",
+          "type": "color",
+          "responsive": false,
+          "label": {
+            "en": "Colour (currentColor)"
           }
         }
       ]

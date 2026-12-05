@@ -25,7 +25,7 @@ const PROD = { title: 'P "1"', url: '/p', price: 1000, compare_at: 1200, image: 
 
 describe('content and commerce tags', () => {
   it('registers the base set', () => {
-    expect([...r.names()].sort()).toEqual(['hk-badge', 'hk-button', 'hk-card', 'hk-cell', 'hk-cluster', 'hk-columns', 'hk-container', 'hk-grid', 'hk-heading', 'hk-icon', 'hk-image', 'hk-price', 'hk-product-card', 'hk-product-grid', 'hk-rich-text', 'hk-script', 'hk-search-form', 'hk-section', 'hk-stack', 'hk-text',
+    expect([...r.names()].sort()).toEqual(['hk-badge', 'hk-button', 'hk-card', 'hk-cell', 'hk-cluster', 'hk-columns', 'hk-container', 'hk-grid', 'hk-heading', 'hk-icon', 'hk-illustration', 'hk-image', 'hk-price', 'hk-product-card', 'hk-product-grid', 'hk-rich-text', 'hk-script', 'hk-search-form', 'hk-section', 'hk-stack', 'hk-text',
       'hk-add-to-cart', 'hk-cart-count', 'hk-cart-drawer', 'hk-cart-items', 'hk-cart-summary', 'hk-locale-switch', 'hk-pagination', 'hk-payment-icons', 'hk-product-gallery', 'hk-section-group', 'hk-variant-picker', 'hk-inline-checkout', 'hk-app-block', 'hk-custom-html', 'hk-announcement', 'hk-newsletter-form', 'hk-combined-listing', 'hk-contact-form', 'hk-video', 'hk-map', 'hk-countdown', 'hk-carousel', 'hk-menu-drawer'].sort());
   });
   it('heading/text escape and choose level', () => {
@@ -58,7 +58,7 @@ describe('content and commerce tags', () => {
       'hk-variant-picker': { product: { id: 'p1', variants: [{ id: 'a', title: 'A', options: [] }, { id: 'b', title: 'B', options: [] }] }  },
       'hk-inline-checkout': { product: { id: 'p1', handle: 'p' } },
       'hk-announcement': { m1: 'x' },
-      'hk-video': { src: 'https://youtu.be/dQw4w9WgXcQ' }, 'hk-map': { lat: 30, lng: 31 },
+      'hk-video': { src: 'https://youtu.be/dQw4w9WgXcQ' }, 'hk-illustration': { svg: '<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>' }, 'hk-map': { lat: 30, lng: 31 },
       'hk-countdown': { ends: '2030-01-01T00:00:00Z' },
       'hk-app-block': { app: 'customer_subscriptions', block: 'subscribe', product: { id: 'p1', handle: 'p' } } };
     for (const name of r.names()) {
@@ -171,7 +171,7 @@ describe('content and commerce tags', () => {
       const { html, css } = render('hk-image', { src: 'https://cdn.x/a.webp', width: 640, height: 480 });
       expect(html).toBe('<img class="sn-c1" src="https://cdn.x/a.webp" width="640" height="480" alt="" loading="lazy" decoding="async">');
       expect(css.join('')).toContain('max-width:640px');
-      expect(render('hk-image', { src: { url: 'https://cdn.x/a.webp', width: 300, height: 200 } }).html).not.toMatch(/width=|height=/);
+      expect(render('hk-image', { src: { url: 'https://cdn.x/a.webp', width: 300, height: 200 } }).html).toContain('width="300" height="200"');
       expect(render('hk-image', { src: 'https://cdn.x/a.webp', width: 'x" onload="y', height: -3 }).html).not.toMatch(/width=|height=|onload/);
     });
     it('product card gets srcset and sizes when the image has a srcset, and is 0.2 byte-identical when it has none', () => {

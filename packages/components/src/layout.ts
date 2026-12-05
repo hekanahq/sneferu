@@ -2,9 +2,17 @@ import type { HkTag } from '@hekana/sneferu-core';
 import { spacingLength } from '@hekana/sneferu-core';
 import { BP_MEDIA, colorVar, oneOf, px, responsiveCss, spacingRules } from './css';
 import { passthrough } from './attrs';
+import { backdropHtml } from './media-css';
 
 const L = (ar: string, en: string) => ({ ar, en });
 const editor = (ar: string, en: string, group = 'layout') => ({ label: L(ar, en), group, insertable: true });
+
+/** The `background-*` props of a section or container, as the backdrop layer takes them. */
+const backdropOf = (p: Record<string, unknown>) => ({ image: p.backgroundImage, focal: p.backgroundFocal, fit: p.backgroundFit, overlay: p.backgroundOverlay, video: p.backgroundVideo, poster: p.backgroundPoster, priority: p.backgroundPriority });
+/** Compile-time check of the literal background props (SN3072). */
+const backdropCheck = (l: Record<string, string>): string[] => [
+  ...(l['background-fit'] !== undefined && !l['background-fit'].includes('{') && !(['cover', 'contain'] as readonly string[]).includes(l['background-fit']) ? [`background-fit="${l['background-fit'].slice(0, 20)}" is not one of cover, contain`] : []),
+];
 
 export const hkSection: HkTag = {
   name: 'hk-section', version: 1, category: 'layout',
@@ -14,8 +22,16 @@ export const hkSection: HkTag = {
     paddingY: { type: 'number', label: L('المسافة الرأسية', 'Vertical padding'), min: 0, max: 240, default: 64, responsive: true },
     padding: { type: 'spacing', label: L('الحشو', 'Padding'), max: 240, responsive: true },
     margin: { type: 'spacing', label: L('الهامش', 'Margin'), max: 240, responsive: true },
+    backgroundImage: { type: 'image_pair', label: L('صورة الخلفية', 'Background image') },
+    backgroundFocal: { type: 'focal_point', label: L('نقطة التركيز', 'Focal point') },
+    backgroundFit: { type: 'select', label: L('ملاءمة الصورة', 'Image fit'), options: ['cover', 'contain'], default: 'cover' },
+    backgroundOverlay: { type: 'overlay', label: L('طبقة التعتيم', 'Overlay') },
+    backgroundVideo: { type: 'video', label: L('فيديو الخلفية', 'Background video') },
+    backgroundPoster: { type: 'image', label: L('صورة الفيديو', 'Video poster') },
+    backgroundPriority: { type: 'boolean', label: L('صورة أعلى الصفحة (تحميل فوري)', 'Above the fold (load first)'), default: false },
   },
   allowedParents: '*', allowedChildren: '*', responsive: ['paddingY'], bindable: '*', editor: editor('قسم', 'Section'),
+  validate: backdropCheck,
   render(p, c) {
     const s = `.sn-${c.id}`;
     const bg = colorVar(p.background);
@@ -25,7 +41,8 @@ export const hkSection: HkTag = {
     if (p.padding !== undefined) spacingRules(s, 'padding', p.padding).forEach(c.css);
     if (p.margin !== undefined) spacingRules(s, 'margin', p.margin).forEach(c.css);
     const x = passthrough(p);
-    return `<section class="sn-${c.id}${x.cls}"${x.attrs}><div class="sn-inner">${c.renderChildren()}</div></section>`;
+    const bgl = backdropHtml(c, backdropOf(p));
+    return `<section class="sn-${c.id}${bgl ? ' sn-has-bg' : ''}${x.cls}"${x.attrs}>${bgl}<div class="sn-inner">${c.renderChildren()}</div></section>`;
   },
 };
 
@@ -36,8 +53,16 @@ export const hkContainer: HkTag = {
     paddingX: { type: 'number', label: L('المسافة الأفقية', 'Horizontal padding'), min: 0, max: 120, default: 16, responsive: true },
     padding: { type: 'spacing', label: L('الحشو', 'Padding'), max: 240, responsive: true },
     margin: { type: 'spacing', label: L('الهامش', 'Margin'), max: 240, responsive: true },
+    backgroundImage: { type: 'image_pair', label: L('صورة الخلفية', 'Background image') },
+    backgroundFocal: { type: 'focal_point', label: L('نقطة التركيز', 'Focal point') },
+    backgroundFit: { type: 'select', label: L('ملاءمة الصورة', 'Image fit'), options: ['cover', 'contain'], default: 'cover' },
+    backgroundOverlay: { type: 'overlay', label: L('طبقة التعتيم', 'Overlay') },
+    backgroundVideo: { type: 'video', label: L('فيديو الخلفية', 'Background video') },
+    backgroundPoster: { type: 'image', label: L('صورة الفيديو', 'Video poster') },
+    backgroundPriority: { type: 'boolean', label: L('صورة أعلى الصفحة (تحميل فوري)', 'Above the fold (load first)'), default: false },
   },
   allowedParents: '*', allowedChildren: '*', responsive: ['paddingX'], bindable: '*', editor: editor('حاوية', 'Container'),
+  validate: backdropCheck,
   render(p, c) {
     const s = `.sn-${c.id}`;
     const mw = px(p.maxWidth, 1920);
@@ -46,7 +71,8 @@ export const hkContainer: HkTag = {
     if (p.padding !== undefined) spacingRules(s, 'padding', p.padding).forEach(c.css);
     if (p.margin !== undefined) spacingRules(s, 'margin', p.margin).forEach(c.css);
     const x = passthrough(p);
-    return `<div class="sn-${c.id}${x.cls}"${x.attrs}>${c.renderChildren()}</div>`;
+    const bgl = backdropHtml(c, backdropOf(p));
+    return `<div class="sn-${c.id}${bgl ? ' sn-has-bg' : ''}${x.cls}"${x.attrs}>${bgl}${c.renderChildren()}</div>`;
   },
 };
 

@@ -1,5 +1,6 @@
 import { escapeAttr, escapeText, parseVideoUrl, toStr, type HkTag, type TagRenderContext } from '@hekana/sneferu-core';
 import { passthrough } from './attrs';
+import { backdropHtml } from './media-css';
 import { oneOf, safeImageSrc } from './css';
 import { str } from './strings';
 
@@ -42,15 +43,27 @@ export const hkVideo: HkTag = {
     poster: { type: 'image', label: L('صورة الغلاف (لملف فيديو)', 'Cover image (video files)') },
     autoplay: { type: 'boolean', label: L('تشغيل تلقائي بدون صوت', 'Autoplay, muted'), default: false },
     loop: { type: 'boolean', label: L('تكرار', 'Loop'), default: false },
+    background: { type: 'boolean', label: L('فيديو خلفية (بدون أزرار، يتوقف عند تقليل الحركة)', 'Background video (no controls; poster only when motion is reduced)'), default: false },
+    overlay: { type: 'overlay', label: L('طبقة التعتيم', 'Overlay') },
+    focal: { type: 'focal_point', label: L('نقطة التركيز', 'Focal point') },
+    fit: { type: 'select', label: L('الملاءمة', 'Fit'), options: ['cover', 'contain'], default: 'cover' },
   },
   allowedParents: '*', allowedChildren: [], responsive: [], bindable: '*',
   strings: MEDIA_STRINGS,
   editor: { label: L('فيديو', 'Video'), group: 'media', insertable: true },
   a11y: { labelProp: 'label' },
+  validate: (l) => (l.background === 'true' && l.src !== undefined && !l.src.includes('{') && parseVideoUrl(l.src)?.provider !== 'file' ? ['a background video must be a video file (.mp4 or .webm), not a YouTube or Vimeo link'] : []),
   render(p, c) {
     const v = parseVideoUrl(p.src);
     if (!v) return '';
     const s = `.sn-${c.id}`;
+    if (p.background === true) {
+      const layer = backdropHtml(c, { video: p.src, poster: p.poster, focal: p.focal, fit: p.fit, overlay: p.overlay });
+      if (layer === '') return '';
+      c.css(`${s}{position:relative;overflow:hidden;aspect-ratio:${ratio(p.aspect, '16:9')}}`);
+      const x = passthrough(p);
+      return `<div class="sn-${c.id} sn-has-bg sn-bg-video${x.cls}"${x.attrs} aria-hidden="true">${layer}</div>`;
+    }
     (c.cssOnce ?? c.css)(FRAME_CSS);
     c.css(`${s}{aspect-ratio:${ratio(p.aspect, '16:9')}}`);
     const autoplay = p.autoplay === true;
