@@ -10,6 +10,12 @@ const TITLES = {
     'Netflix gift card', 'Spotify subscription', 'Google Play gift card', 'YouTube Premium subscription', 'iTunes gift card', 'Monthly game pass'],
 } as const;
 const PRICES = [52000, 47500, 24900, 31500, 44900, 51500, 38000, 19900, 27500, 32900, 41000, 29900];
+const POLICY = {
+  return: { ar: 'سياسة الإرجاع', en: 'Return policy' },
+  shipping: { ar: 'سياسة الشحن', en: 'Shipping policy' },
+  privacy: { ar: 'سياسة الخصوصية', en: 'Privacy policy' },
+  terms: { ar: 'الشروط والأحكام', en: 'Terms of service' },
+} as const;
 const STORE = { ar: 'متجر تجريبي', en: 'Sample store' } as const;
 const COLLECTION = {
   featured: { ar: 'مختارات', en: 'Featured' },
@@ -131,7 +137,16 @@ export function sampleContext(locale: 'ar' | 'en', translations: Record<string, 
   const url = opts.devLinks ? (p: string) => { const s = defaultUrl(p, 'ar'); return s.startsWith('/') && !/^\/(en|ar)([/?#]|$)/.test(s) ? devUrl(s, locale, defaultLocale) : s; } : (p: string) => defaultUrl(p, locale);
   return {
     locale, dir: locale === 'ar' ? 'rtl' : 'ltr', currency: 'EGP',
-    store: { name: STORE[locale] },
+    store: {
+      name: STORE[locale],
+      email: 'hello@example.com',
+      phone: '01000000000',
+      whatsapp: '01000000000',
+      address: locale === 'ar' ? '١٢ شارع التحرير، القاهرة' : '12 Tahrir Street, Cairo',
+      social: [{ network: 'instagram', url: 'https://instagram.com/example' }, { network: 'facebook', url: 'https://facebook.com/example' }],
+      policies: (['return', 'shipping', 'privacy', 'terms'] as const).map((h) => ({ handle: h, title: POLICY[h][locale], url: url(`/policy/${h}`) })),
+      payment_methods: ['card', 'cod', 'fawry', 'instapay'],
+    },
     settings: {}, data: {},
     collections: Object.fromEntries((Object.keys(COLLECTION) as (keyof typeof COLLECTION)[]).map((h) => [h, { title: COLLECTION[h][locale], products: MEMBERS[h].map((i) => products[i]!) }])),
     categories: CATEGORIES.map((h) => ({

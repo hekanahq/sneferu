@@ -65,6 +65,22 @@
       <div class="sf-footer-contact">
         {% for block in section.blocks %}{% if block.type == 'contact-line' %}<hk-block of="{{ block }}" />{% endif %}{% endfor %}
       </div>
+      {% if section.settings.show_store_details %}
+        <div class="sf-footer-store">
+          {% if store.phone %}<a href="{{ store.phone_url }}" dir="ltr">{{ store.phone }}</a>{% endif %}
+          {% if store.whatsapp %}<a href="{{ store.whatsapp_url }}" rel="noopener" dir="ltr">{{ t('whatsapp') }}</a>{% endif %}
+          {% if store.email %}<a href="{{ store.email_url }}" dir="ltr">{{ store.email }}</a>{% endif %}
+          {% if store.address %}
+            <p>{{ store.address }}</p>
+          {% endif %}
+          {% for policy in store.policies %}<a href="{{ policy.url }}">{{ policy.title }}</a>{% endfor %}
+          {% for link in store.social %}<a
+              href="{{ link.url }}"
+              rel="noopener"
+              class="sf-footer-social"
+            >{{ link.network }}</a>{% endfor %}
+        </div>
+      {% endif %}
     </div>
     <div class="sf-footer-bottom">
       <p class="sf-copyright">
@@ -74,6 +90,7 @@
       <div class="sf-payments" aria-label="{{ t('payment_methods') }}">
         {% for block in section.blocks %}{% if block.type == 'payment-method' %}<hk-block of="{{ block }}" />{% endif %}{% endfor %}
       </div>
+      {% if section.settings.show_store_details %}<hk-payment-icons label="{{ t('payment_methods') }}" />{% endif %}
       {% if section.settings.show_language %}<hk-locale-switch />{% endif %}
     </div>
   </hk-container>
@@ -130,6 +147,14 @@
         },
         "options": ["light", "primary", "accent"],
         "default": "light"
+      },
+      "show_store_details": {
+        "type": "boolean",
+        "label": {
+          "en": "Show store contact, policies, social links and payment methods",
+          "ar": "إظهار بيانات التواصل والسياسات وروابط التواصل الاجتماعي وطرق الدفع"
+        },
+        "default": true
       },
       "show_language": {
         "type": "boolean",

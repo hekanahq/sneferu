@@ -18,11 +18,12 @@ import { hkContactForm } from './contact';
 import { hkVideo, hkMap } from './media';
 import { hkCountdown } from './countdown';
 import { hkScript } from './script';
+import { hkPaymentIcons } from './payment-icons';
 import { hkCarousel } from './carousel';
 import { hkMenuDrawer } from './menu-drawer';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkCluster, hkGrid, hkCell, hkColumns, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkCountdown, hkScript, hkCarousel, hkMenuDrawer, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkPaymentIcons, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkCountdown, hkScript, hkCarousel, hkMenuDrawer, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();
