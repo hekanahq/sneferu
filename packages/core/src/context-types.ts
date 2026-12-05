@@ -98,6 +98,11 @@ export interface ThemeRequest {
   /** True only when the page is rendered as a section-library thumbnail; false on every storefront render. */
   visual_preview_mode: boolean;
 }
+/**
+ * The shopper, as templates see it on the server: always signed out. The page HTML is cached and
+ * shared, so it never carries a name; `<hk-customer>` and `<hk-customer-name>` fill the real values in the browser.
+ */
+export interface ThemeCustomer { logged_in: boolean; first_name: string }
 export interface ThemeLocalization { locale: 'ar' | 'en'; alternate_locale: 'ar' | 'en' | null; alternate_url: string }
 
 /** One node of a stored page or group tree: a theme section with its blocks as children. */

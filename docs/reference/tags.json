@@ -1943,6 +1943,43 @@
       ]
     },
     {
+      "name": "hk-customer",
+      "category": "ui",
+      "label": {
+        "en": "Customer state"
+      },
+      "allowedChildren": [
+        "hk-part"
+      ],
+      "parts": [
+        "in",
+        "out"
+      ],
+      "responsive": [],
+      "props": []
+    },
+    {
+      "name": "hk-customer-name",
+      "category": "ui",
+      "label": {
+        "en": "Customer name"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "fallback",
+          "attr": "fallback",
+          "type": "text",
+          "maxLength": 40,
+          "responsive": false,
+          "label": {
+            "en": "Fallback text"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-newsletter-form",
       "category": "ui",
       "label": {

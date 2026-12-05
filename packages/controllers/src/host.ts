@@ -127,6 +127,8 @@ export interface CartHost {
   loadScript?(url: string): Promise<unknown>;
   /** Renders sections of the current page on the server: ids in, `{id: html}` out (at most 5 ids). */
   renderSections?(ids: string[]): Promise<Record<string, string>>;
+  /** Who is signed in, from the browser's own session. Never part of the shared page HTML. */
+  customer?(): Promise<{ loggedIn: boolean; firstName?: string } | null>;
 }
 
 export interface ThemeVariant {
