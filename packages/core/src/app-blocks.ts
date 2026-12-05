@@ -70,7 +70,7 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
     settings: { heading },
     name: { ar: 'اشتراك في المنتج', en: 'Product subscription' },
     description: {
-      ar: 'يعرض خطط الاشتراك للمنتج ونموذج الاشتراك. يظهر فقط لو التطبيق مفعّل وفيه خطة للمنتج.',
+      ar: 'يعرض خطط الاشتراك للمنتج ونموذج الاشتراك. يظهر فقط إذا كان التطبيق مفعّلًا وتوجد خطة للمنتج.',
       en: 'Shows the subscription plans for the product and the subscribe form. Appears only when the app is installed and the product has a plan.',
     },
   },
@@ -135,7 +135,7 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
     settings: { heading, limit: productLimit },
     name: { ar: 'شريط العرض المحدود', en: 'Flash sale banner' },
     description: {
-      ar: 'يعرض العرض الشغال حاليا والوقت المتبقي ومنتجاته. يختفي لما مفيش عرض.',
+      ar: 'يعرض العرض الحالي والوقت المتبقي ومنتجاته. يختفي عندما لا يوجد عرض.',
       en: 'Shows the running sale, the time left and its products. Hidden when no sale is running.',
     },
   },
@@ -146,9 +146,9 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
     templates: ['product'],
     context: 'product',
     settings: { heading, limit: productLimit },
-    name: { ar: 'بيتشتروا مع بعض', en: 'Frequently bought together' },
+    name: { ar: 'تُشترى معًا', en: 'Frequently bought together' },
     description: {
-      ar: 'منتجات بتتشترى مع المنتج ده، مع خصم الباقة لو التاجر عامل واحد. يظهر فقط لو فيه اقتراحات.',
+      ar: 'منتجات تُشترى مع هذا المنتج، مع خصم الباقة إذا وضع التاجر واحدًا. يظهر فقط إذا وُجدت اقتراحات.',
       en: 'Products bought with this one, with the bundle discount when the store has one. Appears only when there are suggestions.',
     },
   },
@@ -159,9 +159,9 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
     templates: ['product'],
     context: 'product',
     settings: { heading, limit: productLimit },
-    name: { ar: 'كمّل الطقم', en: 'Complete the look' },
+    name: { ar: 'أكمل الطقم', en: 'Complete the look' },
     description: {
-      ar: 'منتجات يختارها التاجر تكمّل المنتج ده. يظهر فقط لو فيه اقتراحات.',
+      ar: 'منتجات يختارها التاجر لتكمّل هذا المنتج. يظهر فقط إذا وُجدت اقتراحات.',
       en: 'Products the store picks to go with this one. Appears only when there are suggestions.',
     },
   },
@@ -174,7 +174,7 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
     settings: { heading, limit: productLimit },
     name: { ar: 'اقتراحات السلة', en: 'Cart suggestions' },
     description: {
-      ar: 'منتجات مقترحة حسب اللي في السلة. يظهر فقط لو فيه اقتراحات.',
+      ar: 'منتجات مقترحة حسب محتوى السلة. يظهر فقط إذا وُجدت اقتراحات.',
       en: 'Products suggested from what is in the cart. Appears only when there are suggestions.',
     },
   },

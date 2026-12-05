@@ -18,7 +18,7 @@
         "type": "text",
         "label": {
           "en": "Heading (read by screen readers)",
-          "ar": "العنوان (بيقراه قارئ الشاشة)"
+          "ar": "العنوان (يقرؤه قارئ الشاشة)"
         },
         "localized": true,
         "default": {

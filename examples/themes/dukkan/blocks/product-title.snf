@@ -35,7 +35,7 @@
         "type": "range",
         "label": {
           "en": "Size on phones",
-          "ar": "الحجم على الموبايل"
+          "ar": "الحجم على الهاتف"
         },
         "min": 16,
         "max": 48,

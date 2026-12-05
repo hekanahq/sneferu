@@ -30,7 +30,7 @@
         "localized": true,
         "default": {
           "en": "How to pick the right one",
-          "ar": "إزاي تختار صح"
+          "ar": "كيف تختار الأنسب"
         },
         "maxLength": 60
       },
@@ -43,7 +43,7 @@
         "localized": true,
         "default": {
           "en": "Short guides before you buy.",
-          "ar": "إرشادات قصيرة قبل ما تشتري."
+          "ar": "إرشادات قصيرة قبل الشراء."
         },
         "maxLength": 120
       },

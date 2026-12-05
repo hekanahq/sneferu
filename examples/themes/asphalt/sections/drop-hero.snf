@@ -81,7 +81,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "هوديز وسنيكرز وكابات بتنزل بكميات محدودة.",
+          "ar": "هوديز وسنيكرز وقبعات تُطرح بكميات محدودة.",
           "en": "Hoodies, sneakers and caps in limited runs."
         },
         "maxLength": 120
@@ -94,7 +94,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تسوق الدروب",
+          "ar": "تسوّق الدروب",
           "en": "Shop the drop"
         },
         "maxLength": 24

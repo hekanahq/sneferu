@@ -19,7 +19,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "المفتاح بيوصلك على الإيميل بعد الدفع.",
+          "ar": "يصلك المفتاح على البريد الإلكتروني بعد الدفع.",
           "en": "The key arrives by email after you pay."
         },
         "localized": true,

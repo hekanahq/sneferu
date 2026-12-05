@@ -92,7 +92,7 @@
           "ar": "السطر الأخير"
         },
         "default": {
-          "ar": "بتاعتك",
+          "ar": "الخاصة بك",
           "en": "Energy"
         },
         "localized": true,
@@ -118,7 +118,7 @@
           "ar": "الزر الرئيسي"
         },
         "default": {
-          "ar": "تسوق التشكيلة",
+          "ar": "تسوّق التشكيلة",
           "en": "Shop the Drop"
         },
         "localized": true,

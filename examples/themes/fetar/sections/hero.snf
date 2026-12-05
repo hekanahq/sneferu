@@ -84,7 +84,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "اطلب دلوقتي",
+          "ar": "اطلب الآن",
           "en": "Order now"
         },
         "localized": true,

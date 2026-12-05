@@ -17,7 +17,7 @@
           "ar": "السؤال"
         },
         "default": {
-          "ar": "هل ممكن أرجّع المنتج؟",
+          "ar": "هل يمكنني إرجاع المنتج؟",
           "en": "Can I return a product?"
         },
         "localized": true,
@@ -30,7 +30,7 @@
           "ar": "الإجابة"
         },
         "default": {
-          "ar": "المنتجات الرقمية مش بتترجّع بعد التحميل، لكن لو في مشكلة في الملف كلمنا ونحلها معاك.",
+          "ar": "لا تُسترجع المنتجات الرقمية بعد التحميل، لكن إذا وُجدت مشكلة في الملف تواصل معنا وسنحلّها.",
           "en": "Digital products are not returned after download, but if the file has a problem, write to us and we will sort it out."
         },
         "localized": true,

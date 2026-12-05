@@ -67,7 +67,7 @@
         },
         "default": {
           "en": "Shop now",
-          "ar": "تسوق الآن"
+          "ar": "تسوّق الآن"
         },
         "localized": true,
         "maxLength": 30

@@ -53,7 +53,7 @@
         "type": "image",
         "label": {
           "en": "Image (black tile when empty)",
-          "ar": "صورة (مربع أسود لو فاضية)"
+          "ar": "صورة (مربع أسود إذا كان فارغًاة)"
         },
         "default": ""
       }

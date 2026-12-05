@@ -80,7 +80,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "plain"

@@ -27,7 +27,7 @@
   {
     "name": {
       "en": "Top-up cards",
-      "ar": "كروت الشحن"
+      "ar": "بطاقات الشحن"
     },
     "version": 1,
     "blocks": {
@@ -39,7 +39,7 @@
         "type": "text",
         "label": {
           "en": "Heading (empty hides it)",
-          "ar": "العنوان (فاضي يخفيه)"
+          "ar": "العنوان (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "",
@@ -105,6 +105,22 @@
         },
         "default": "/products"
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Top-up cards",
+          "ar": "بطاقات الشحن"
+        },
+        "blocks": [
+          {
+            "type": "tab"
+          },
+          {
+            "type": "tab"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

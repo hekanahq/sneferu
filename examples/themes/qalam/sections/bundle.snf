@@ -48,7 +48,7 @@
         "type": "text",
         "label": {
           "en": "Small tag (empty hides it)",
-          "ar": "وسم صغير (فاضي يخفيه)"
+          "ar": "وسم صغير (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "",

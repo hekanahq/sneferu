@@ -15,11 +15,11 @@
         },
         "show_newsletter": false,
         "newsletter_title": {
-          "ar": "عايز تسأل عن صنف؟",
+          "ar": "هل تريد السؤال عن صنف؟",
           "en": "Want to ask about a coffee?"
         },
         "newsletter_text": {
-          "ar": "كلمنا على واتساب.",
+          "ar": "تواصل معنا على واتساب.",
           "en": "Message us on WhatsApp."
         },
         "newsletter_label": {
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -149,7 +149,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",

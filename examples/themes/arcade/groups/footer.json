@@ -6,7 +6,7 @@
       "settings": {
         "menu": "footer",
         "about_text": {
-          "ar": "كروت الألعاب وباقات الشحن بالجنيه المصري. الكود بيوصلك على الإيميل بعد الدفع الأونلاين.",
+          "ar": "بطاقات الألعاب وباقات الشحن بالجنيه المصري. يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Gift cards and game top-ups in Egyptian pounds. Your code arrives by email after online payment."
         },
         "copyright": {
@@ -17,11 +17,11 @@
         "show_language": false,
         "scheme": "dark",
         "newsletter_title": {
-          "ar": "عروض الكروت على الإيميل",
+          "ar": "عروض البطاقات على البريد الإلكتروني",
           "en": "Card offers by email"
         },
         "newsletter_text": {
-          "ar": "لما ينزل كارت جديد أو عرض، هنبعتلك.",
+          "ar": "عند صدور بطاقة جديدة أو عرض سنرسله لك.",
           "en": "When a new card or offer drops, we will email you."
         },
         "newsletter_label": {
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -46,7 +46,7 @@
               "type": "footer-link",
               "settings": {
                 "label": {
-                  "ar": "كل الكروت",
+                  "ar": "كل البطاقات",
                   "en": "All cards"
                 },
                 "url": "/products"
@@ -57,7 +57,7 @@
               "type": "footer-link",
               "settings": {
                 "label": {
-                  "ar": "كروت الهدايا",
+                  "ar": "بطاقات الهدايا",
                   "en": "Gift cards"
                 },
                 "url": "/category/gift-cards"
@@ -113,7 +113,7 @@
               "type": "footer-link",
               "settings": {
                 "label": {
-                  "ar": "إزاي تستخدم الكود",
+                  "ar": "كيف تستخدم الكود",
                   "en": "How to redeem"
                 },
                 "url": "/pages/how-to-redeem"
@@ -196,7 +196,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "كارت بنكي",
+              "ar": "بطاقة بنكي",
               "en": "Bank card"
             },
             "icon": "credit-card"
@@ -207,7 +207,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "محفظة موبايل",
+              "ar": "محفظة هاتف",
               "en": "Mobile wallet"
             },
             "icon": "smartphone"

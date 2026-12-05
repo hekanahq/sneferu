@@ -16,6 +16,22 @@
     "blocks": {
       "allowed": ["amount"],
       "max": 3
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Amount selector",
+          "ar": "اختيار القيمة"
+        },
+        "blocks": [
+          {
+            "type": "amount"
+          },
+          {
+            "type": "amount"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

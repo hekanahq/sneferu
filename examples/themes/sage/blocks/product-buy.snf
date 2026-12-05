@@ -17,7 +17,7 @@
         "type": "text",
         "label": {
           "en": "Button text (default: the store's)",
-          "ar": "نص الزر (الافتراضي بتاع المتجر)"
+          "ar": "نص الزر (الافتراضي الخاص بالمتجر)"
         },
         "default": "",
         "localized": true,

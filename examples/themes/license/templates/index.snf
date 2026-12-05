@@ -12,7 +12,7 @@
             "type": "feature",
             "settings": {
               "text": {
-                "ar": "مفتاح الترخيص على الإيميل بعد الدفع",
+                "ar": "مفتاح الترخيص على البريد الإلكتروني بعد الدفع",
                 "en": "Licence key by email after payment"
               }
             }
@@ -48,7 +48,7 @@
             "type": "feature",
             "settings": {
               "text": {
-                "ar": "اشتري من الموبايل أو الكمبيوتر",
+                "ar": "اشترِ من الهاتف أو الحاسوب",
                 "en": "Buy from your phone or computer"
               }
             }
@@ -57,7 +57,7 @@
             "type": "feature",
             "settings": {
               "text": {
-                "ar": "تقدر تجدد قبل ما الترخيص يخلص",
+                "ar": "يمكنك التجديد قبل انتهاء الترخيص",
                 "en": "Renew before your licence ends"
               }
             }
@@ -75,7 +75,7 @@
             "type": "feature",
             "settings": {
               "text": {
-                "ar": "مساعدة في التفعيل لو احتجت",
+                "ar": "مساعدة في التفعيل إذا احتجت",
                 "en": "Help with activation if you need it"
               }
             }
@@ -92,11 +92,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "المفتاح بيوصلني إزاي؟",
+                "ar": "كيف يصلني المفتاح؟",
                 "en": "How do I receive my key?"
               },
               "answer": {
-                "ar": "بعد ما الدفع أونلاين يتم، بيوصلك إيميل فيه مفتاح الترخيص ورابط التحميل.",
+                "ar": "بعد إتمام الدفع أونلاين يصلك بريد إلكتروني فيه مفتاح الترخيص ورابط التحميل.",
                 "en": "Once your online payment goes through, you get an email with the licence key and the download link."
               }
             }
@@ -105,11 +105,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "ينفع أدفع عند الاستلام؟",
+                "ar": "هل يمكنني الدفع عند الاستلام؟",
                 "en": "Can I pay cash on delivery?"
               },
               "answer": {
-                "ar": "لأ، المنتجات رقمية فالدفع أونلاين بس، وده اللي بيخلّي المفتاح يوصلك على طول.",
+                "ar": "لا، المنتجات رقمية لذا الدفع أونلاين فقط، وهذا ما يجعل المفتاح يصلك فورًا.",
                 "en": "No. These are digital products, so payment is online only, which is what lets the key reach you right away."
               }
             }
@@ -118,11 +118,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "أركّب البرنامج على كام جهاز؟",
+                "ar": "على كم جهازًا أركّب البرنامج؟",
                 "en": "How many devices can I install on?"
               },
               "answer": {
-                "ar": "عدد الأجهزة المسموح بيه مكتوب في صفحة كل برنامج قبل ما تشتري.",
+                "ar": "عدد الأجهزة المسموح به مكتوب في صفحة كل برنامج قبل الشراء.",
                 "en": "The device limit is written on each app's page before you buy."
               }
             }
@@ -131,11 +131,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "الإيميل موصلش، أعمل إيه؟",
+                "ar": "البريد الإلكتروني موصلش، أعمل إيه؟",
                 "en": "The email did not arrive. What now?"
               },
               "answer": {
-                "ar": "بص في الرسائل غير المرغوب فيها الأول، ولو مش لاقيه كلّمنا من صفحة التواصل وابعت رقم الطلب.",
+                "ar": "تحقق من الرسائل غير المرغوب فيها أولًا، وإذا لم تجده تواصل معنا من صفحة التواصل وأرسل رقم الطلب.",
                 "en": "Check your spam folder first. If it is not there, contact us from the contact page with your order number."
               }
             }

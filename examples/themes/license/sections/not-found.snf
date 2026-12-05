@@ -4,7 +4,7 @@
       <p class="ls-nf-code" aria-hidden="true">{{ section.settings.code }}</p>
     {% endif %}
     {% if section.settings.image %}
-      <hk-image src="{{ section.settings.image }}" alt="" width="280" />
+      <hk-image src="{{ section.settings.image }}" alt="" width="280" height="280" />
     {% endif %}
     {% if section.settings.title %}
       <h1 class="ls-title ls-nf-title">{{ section.settings.title }}</h1>
@@ -27,7 +27,7 @@
   {
     "name": {
       "en": "Page not found",
-      "ar": "صفحة مش موجودة"
+      "ar": "صفحة غير موجودة"
     },
     "version": 1,
     "templates": ["404"],
@@ -57,7 +57,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "الصفحة دي مش موجودة",
+          "ar": "هذه الصفحة غير موجودة",
           "en": "This page does not exist"
         },
         "localized": true,
@@ -70,7 +70,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "ممكن الرابط اتغير أو اتمسح. ابدأ من الرئيسية.",
+          "ar": "ربما تغيّر الرابط أو حُذفت الصفحة. ابدأ من الرئيسية.",
           "en": "The link may have changed or been removed. Start from the home page."
         },
         "localized": true,
@@ -91,7 +91,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "ارجع للرئيسية",
+          "ar": "ارجع إلى الرئيسية",
           "en": "Back to the home page"
         },
         "localized": true,

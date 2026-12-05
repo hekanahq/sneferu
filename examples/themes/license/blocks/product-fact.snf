@@ -31,7 +31,7 @@
           "ar": "القيمة"
         },
         "default": {
-          "ar": "على الإيميل بعد الدفع",
+          "ar": "على البريد الإلكتروني بعد الدفع",
           "en": "By email after payment"
         },
         "localized": true,

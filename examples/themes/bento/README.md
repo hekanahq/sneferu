@@ -28,7 +28,7 @@ sections/             bento-header, bento-footer, announcement-bar, bento, tabs,
                       product-main, collection-main, related-products, search-main, cart-main,
                       not-found, page-main
 blocks/               shelf, tab, perk, menu-link, menu-sub-link, footer-column, footer-link,
-                      social-link, contact-line, payment-method, product-* blocks, chip
+                      social-link, contact-line, payment-method, product-* blocks
 snippets/             product-card, price, button, glyph
 locales/              ar.json, en.json (same keys)
 assets/theme.css      all styling, colours only through var(--hk-color-*)

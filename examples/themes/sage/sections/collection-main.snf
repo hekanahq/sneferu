@@ -125,7 +125,7 @@
           "ar": "عنوان القسم الفاضي"
         },
         "default": {
-          "ar": "القسم ده لسه فاضي",
+          "ar": "هذا القسم فارغ حاليًا",
           "en": "Nothing here yet"
         },
         "localized": true,
@@ -138,7 +138,7 @@
           "ar": "نص القسم الفاضي"
         },
         "default": {
-          "ar": "جرّب قسم تاني، أو ارجع لكل المنتجات.",
+          "ar": "جرّب قسمًا آخر، أو ارجع إلى كل المنتجات.",
           "en": "Try another category, or go back to all products."
         },
         "localized": true,

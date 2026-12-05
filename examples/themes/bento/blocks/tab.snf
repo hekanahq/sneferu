@@ -24,7 +24,7 @@
         "type": "link",
         "label": {
           "en": "Link (a page, or #<collection handle> for a shelf on this page)",
-          "ar": "الرابط (صفحة، أو #اسم-القسم لرف في الصفحة دي)"
+          "ar": "الرابط (صفحة، أو #اسم-القسم لقسم في هذه الصفحة)"
         },
         "default": "#shop"
       },

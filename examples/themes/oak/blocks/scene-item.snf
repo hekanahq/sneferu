@@ -65,7 +65,7 @@
         "type": "product",
         "label": {
           "en": "Product (empty hides the pin)",
-          "ar": "المنتج (فاضي يخفي الدبوس)"
+          "ar": "المنتج (فارغ يخفي الدبوس)"
         },
         "default": "floor-lamp"
       }

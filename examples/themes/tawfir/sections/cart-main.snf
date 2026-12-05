@@ -76,7 +76,7 @@
           "ar": "عنوان السلة الفاضية"
         },
         "default": {
-          "ar": "السلة فاضية",
+          "ar": "السلة فارغة",
           "en": "Your cart is empty"
         },
         "maxLength": 50,

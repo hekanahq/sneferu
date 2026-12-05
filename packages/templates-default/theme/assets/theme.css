@@ -49,9 +49,18 @@
 @media (max-width:759px){
   .sf-search-toggle{position:static}
   .sf-search-panel{inset-inline:var(--hk-space-3,16px);width:auto}
-  .sf-nav{order:5;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}
-  .sf-subnav{position:static;display:flex;border:0;padding:0}
-  .sf-nav-item{display:flex;align-items:center}
+}
+.sf-drawer-nav{display:grid;gap:2px}
+.sf-drawer-link{display:flex;align-items:center;min-height:44px;padding-inline:var(--hk-space-2,8px);color:inherit;text-decoration:none;font-weight:500}
+.sf-drawer-link:hover,.sf-drawer-link[aria-current=true]{text-decoration:underline}
+.sf-drawer-sub{padding-inline-start:calc(var(--hk-space-2,8px) * 3);font-weight:400}
+.sf-drawer-deep{padding-inline-start:calc(var(--hk-space-2,8px) * 5);font-weight:400}
+@media (max-width:63.9375rem){
+  .sf-nav{display:none}
+  .sf-header-bar{flex-wrap:nowrap;gap:var(--hk-space-1,4px)}
+  .sf-logo{min-width:0;flex:0 1 auto}
+  .sf-logo-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sf-header-actions{flex-shrink:0}
 }
 
 /* footer */
@@ -67,8 +76,7 @@
 .sf-footer-links a:hover,.sf-contact-line a:hover,.sf-social:hover{text-decoration:underline}
 .sf-contact-line{display:flex;align-items:center;gap:8px;margin:0}
 .sf-footer-store{display:flex;flex-wrap:wrap;align-items:center;gap:var(--hk-space-2,8px) var(--hk-space-3,16px)}.sf-footer-store a{display:inline-flex;align-items:center;min-height:44px;color:inherit}.sf-footer-store p{margin:0}.sf-footer-social{text-transform:capitalize}
-.sf-social-list,.sf-payments{display:flex;flex-wrap:wrap;gap:var(--hk-space-2,8px)}
-.sf-payment{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:var(--hk-radius-sm,6px);font-size:13px}
+.sf-social-list{display:flex;flex-wrap:wrap;gap:var(--hk-space-2,8px)}
 .sf-footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--hk-space-3,16px);margin-block-start:var(--hk-space-4,24px);padding-block-start:var(--hk-space-3,16px);border-block-start:1px solid color-mix(in srgb,currentColor 15%,transparent);font-size:14px}
 .sf-copyright{margin:0}
 .sf-newsletter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--hk-space-3,16px);margin-block-end:var(--hk-space-4,24px);padding:var(--hk-space-4,24px);border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:var(--hk-radius-lg,12px)}

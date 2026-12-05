@@ -42,7 +42,7 @@
 .ls-announce.ls-scheme-navy { background: var(--hk-color-secondary); }
 .ls-announce { padding-block: 8px; text-align: center; font-size: 13px; }
 .ls-announce-text { margin: 0; }
-.ls-announce a { display: inline-flex; align-items: center; min-height: 28px; text-decoration: underline; text-underline-offset: 3px; }
+.ls-announce a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Header */
 .ls-header { position: relative; z-index: 20; padding-block: 14px; border-bottom: 1px solid var(--hk-color-line); }

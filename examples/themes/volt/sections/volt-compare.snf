@@ -47,7 +47,7 @@
 <hk-schema>
   {
     "name": {
-      "ar": "مقارنة جنب بعض",
+      "ar": "مقارنة جنبًا إلى جنب",
       "en": "Compare row"
     },
     "version": 1,

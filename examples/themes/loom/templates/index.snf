@@ -70,7 +70,7 @@
               },
               "label": {
                 "en": "Pick your piece",
-                "ar": "اختار قطعتك"
+                "ar": "اختر قطعتك"
               },
               "link": "/products"
             }
@@ -100,7 +100,7 @@
               },
               "label": {
                 "en": "Receive it at your door",
-                "ar": "استلمها لحد بابك"
+                "ar": "استلمها حتى باب بيتك"
               },
               "link": "/products"
             }

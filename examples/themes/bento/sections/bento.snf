@@ -16,6 +16,22 @@
     "blocks": {
       "allowed": ["shelf"],
       "max": 4
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Bento shelves",
+          "ar": "رفوف بينتو"
+        },
+        "blocks": [
+          {
+            "type": "shelf"
+          },
+          {
+            "type": "shelf"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

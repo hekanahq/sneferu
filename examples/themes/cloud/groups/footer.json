@@ -17,7 +17,7 @@
         {
           "id": "col-age",
           "type": "footer-column",
-          "settings": { "title": { "ar": "تسوق حسب العمر", "en": "Shop by age" } },
+          "settings": { "title": { "ar": "تسوّق حسب العمر", "en": "Shop by age" } },
           "blocks": [
             {
               "id": "col-age-1",

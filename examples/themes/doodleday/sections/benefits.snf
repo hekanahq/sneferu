@@ -8,7 +8,7 @@
   {
     "name": {
       "en": "Why choose us",
-      "ar": "ليه تختارنا"
+      "ar": "لماذا تختارنا"
     },
     "version": 1,
     "blocks": {
@@ -19,7 +19,7 @@
       {
         "name": {
           "en": "Why choose us",
-          "ar": "ليه تختارنا"
+          "ar": "لماذا تختارنا"
         }
       }
     ],
@@ -31,7 +31,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "ليه دودل داي؟",
+          "ar": "لماذا دودل داي؟",
           "en": "Why Choose DoodleDay?"
         },
         "localized": true,

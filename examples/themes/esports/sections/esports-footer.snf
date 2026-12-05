@@ -95,7 +95,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (the link columns show when none is picked or it has no links)",
-          "ar": "القائمة (أعمدة الروابط بتظهر لو مفيش قائمة أو مفيهاش روابط)"
+          "ar": "القائمة (تظهر أعمدة الروابط إذا لم توجد قائمة أو كانت بلا روابط)"
         },
         "default": "footer"
       },
@@ -106,7 +106,7 @@
           "ar": "نبذة عن المتجر"
         },
         "default": {
-          "ar": "كروت هدايا وشحن ألعاب بالجنيه المصري. الكود بيوصلك على الإيميل بعد الدفع الأونلاين.",
+          "ar": "بطاقات هدايا وشحن ألعاب بالجنيه المصري. يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Gift cards and game top-ups in Egyptian pounds. Your code arrives by email after online payment."
         },
         "localized": true,
@@ -157,7 +157,7 @@
           "ar": "عنوان النشرة"
         },
         "default": {
-          "ar": "عروضنا توصلك الأول",
+          "ar": "عروضنا تصلك أولًا",
           "en": "Get offers first"
         },
         "localized": true,
@@ -174,7 +174,7 @@
           "ar": "نص النشرة"
         },
         "default": {
-          "ar": "باقات جديدة وخصومات على الإيميل.",
+          "ar": "باقات جديدة وخصومات على البريد الإلكتروني.",
           "en": "New packs and discounts, by email."
         },
         "localized": true,

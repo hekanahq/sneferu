@@ -56,7 +56,7 @@
         "type": "image",
         "label": {
           "en": "Photo behind the text (optional, replaces the product arches)",
-          "ar": "صورة خلف النص (اختياري، بتحل محل أقواس المنتجات)"
+          "ar": "صورة خلف النص (اختيارية، تحل محل أقواس المنتجات)"
         },
         "default": ""
       },
@@ -119,7 +119,7 @@
           "ar": "الزر الأساسي"
         },
         "default": {
-          "ar": "تسوّقي دلوقتي",
+          "ar": "تسوّقي الآن",
           "en": "Shop now"
         },
         "localized": true,

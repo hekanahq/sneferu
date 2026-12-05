@@ -6,7 +6,7 @@
       "settings": {
         "menu": "footer",
         "about_text": {
-          "ar": "كورسات وكتب وقوالب لمصممي الواجهات. كل المنتجات رقمية: رابط التحميل بيوصلك على الإيميل بعد الدفع أونلاين.",
+          "ar": "دورات وكتب وقوالب لمصممي الواجهات. كل المنتجات رقمية: يصلك رابط التحميل على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Courses, e-books and templates for interface designers. Every product is digital: your download link is emailed after online payment."
         },
         "copyright": {
@@ -161,7 +161,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "كارت بنكي",
+              "ar": "بطاقة بنكي",
               "en": "Bank card"
             },
             "icon": "credit-card"
@@ -172,7 +172,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "محفظة موبايل",
+              "ar": "محفظة هاتف",
               "en": "Mobile wallet"
             },
             "icon": "smartphone"

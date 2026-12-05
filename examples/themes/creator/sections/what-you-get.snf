@@ -10,7 +10,7 @@
   {
     "name": {
       "en": "What you get",
-      "ar": "هتاخد إيه"
+      "ar": "ماذا ستحصل عليه"
     },
     "version": 1,
     "blocks": {
@@ -25,12 +25,28 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "هتاخد إيه مع كل منتج",
+          "ar": "ماذا ستحصل عليه مع كل منتج",
           "en": "What you get with every product"
         },
         "localized": true,
         "maxLength": 80
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "What you get",
+          "ar": "ماذا ستحصل عليه"
+        },
+        "blocks": [
+          {
+            "type": "get-item"
+          },
+          {
+            "type": "get-item"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

@@ -51,7 +51,7 @@
         "type": "select",
         "label": {
           "en": "Layout (row: photo beside text, grid: square photos)",
-          "ar": "الشكل (صف: الصورة جنب النص، شبكة: صور مربعة)"
+          "ar": "الشكل (صف: الصورة بجانب النص، شبكة: صور مربعة)"
         },
         "options": ["row", "grid"],
         "default": "row"
@@ -88,7 +88,7 @@
         "type": "text",
         "label": {
           "en": "Link text (empty hides it)",
-          "ar": "نص الرابط (فاضي يخفيه)"
+          "ar": "نص الرابط (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "عرض الكل",

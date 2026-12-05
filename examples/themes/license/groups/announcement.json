@@ -5,7 +5,7 @@
       "type": "announcement-bar",
       "settings": {
         "text": {
-          "ar": "الدفع أونلاين، والمفتاح يوصلك على الإيميل بعد الدفع",
+          "ar": "الدفع أونلاين، والمفتاح يصلك على البريد الإلكتروني بعد الدفع",
           "en": "Pay online and get your key by email after payment"
         },
         "link": "/products",

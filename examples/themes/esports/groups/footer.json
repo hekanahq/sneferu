@@ -14,7 +14,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -46,7 +46,7 @@
               "type": "footer-link",
               "settings": {
                 "label": {
-                  "ar": "كروت الهدايا",
+                  "ar": "بطاقات الهدايا",
                   "en": "Gift cards"
                 },
                 "url": "/category/gift-cards"
@@ -162,7 +162,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "كارت بنكي",
+              "ar": "بطاقة بنكي",
               "en": "Bank card"
             },
             "icon": "credit-card"
@@ -173,7 +173,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "محفظة موبايل",
+              "ar": "محفظة هاتف",
               "en": "Mobile wallet"
             },
             "icon": "smartphone"

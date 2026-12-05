@@ -15,7 +15,7 @@
         },
         "show_newsletter": true,
         "newsletter_title": {
-          "ar": "عندك سؤال عن منتج؟",
+          "ar": "هل لديك سؤال عن منتج؟",
           "en": "A question about a product?"
         },
         "newsletter_text": {
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },

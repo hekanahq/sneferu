@@ -31,7 +31,7 @@ const tick = () => new Promise((ok) => setTimeout(ok, 0));
 
 describe('server markup and controllers agree', () => {
   it('declares the controllers the page needs', () => {
-    expect(mount().controllers.sort()).toEqual(['add-to-cart', 'cart-count', 'cart-drawer', 'cart-items', 'cart-summary', 'gallery', 'variant-picker']);
+    expect(mount().controllers.sort()).toEqual(['add-to-cart', 'cart-count', 'cart-drawer', 'cart-items', 'cart-summary', 'gallery', 'menu-drawer', 'variant-picker']);
   });
   it('picking a variant updates price, add-to-cart variant and gallery; the quantity rules hold; add reaches the host', async () => {
     mount();

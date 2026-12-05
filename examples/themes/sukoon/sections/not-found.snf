@@ -2,7 +2,7 @@
   <div class="sk-empty sk-not-found">
     <span class="sk-tile" aria-hidden="true"><hk-icon name="sparkles" /></span>
     {% if section.settings.image %}
-      <hk-image src="{{ section.settings.image }}" alt="" width="320" />
+      <hk-image src="{{ section.settings.image }}" alt="" width="320" height="320" />
     {% endif %}
     {% if section.settings.title %}
       <hk-heading text="{{ section.settings.title }}" level="h1" size="36" mobile-size="28" align="center" />

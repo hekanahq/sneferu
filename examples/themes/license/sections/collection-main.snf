@@ -119,7 +119,7 @@
           "ar": "عنوان عند عدم وجود منتجات"
         },
         "default": {
-          "ar": "مفيش برامج هنا لسه",
+          "ar": "لا توجد برامج هنا بعد",
           "en": "No apps here yet"
         },
         "localized": true,
@@ -132,7 +132,7 @@
           "ar": "نص عند عدم وجود منتجات"
         },
         "default": {
-          "ar": "جرب قسم تاني أو ارجع لكل البرامج.",
+          "ar": "جرّب قسمًا آخر أو ارجع إلى كل البرامج.",
           "en": "Try another collection or go back to all apps."
         },
         "localized": true,

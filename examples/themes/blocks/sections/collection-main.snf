@@ -46,7 +46,7 @@
     <div class="bk-empty">
       <span class="bk-tile" aria-hidden="true"><hk-icon name="gift" /></span>
       {% if section.settings.empty_image %}
-        <hk-image src="{{ section.settings.empty_image }}" alt="" width="240" />
+        <hk-image src="{{ section.settings.empty_image }}" alt="" width="240" height="240" />
       {% endif %}
       {% if section.settings.empty_title %}
         <h2 class="bk-empty-title">{{ section.settings.empty_title }}</h2>
@@ -121,7 +121,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "shadow"
@@ -166,7 +166,7 @@
           "ar": "عنوان القسم الفاضي"
         },
         "default": {
-          "ar": "مفيش منتجات هنا لسه",
+          "ar": "لا توجد منتجات هنا بعد",
           "en": "No products here yet"
         },
         "localized": true,
@@ -179,7 +179,7 @@
           "ar": "نص القسم الفاضي"
         },
         "default": {
-          "ar": "جرب قسم تاني أو ارجع للمتجر.",
+          "ar": "جرّب قسمًا آخر أو ارجع إلى المتجر.",
           "en": "Try another collection or go back to the shop."
         },
         "localized": true,

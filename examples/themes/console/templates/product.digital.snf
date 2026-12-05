@@ -29,7 +29,7 @@
               "icon": "mail",
               "tone": "muted",
               "text": {
-                "ar": "الكود بيوصلك على الإيميل بعد الدفع الأونلاين.",
+                "ar": "يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين.",
                 "en": "The code arrives by email after online payment."
               }
             }
@@ -40,7 +40,7 @@
               "icon": "shield-check",
               "tone": "plain",
               "text": {
-                "ar": "اتأكد إن منطقة حسابك هي نفس منطقة الكارت قبل الشراء.",
+                "ar": "تأكد أن منطقة حسابك هي نفس منطقة البطاقة قبل الشراء.",
                 "en": "Check that your account region matches the card region before you buy."
               }
             }
@@ -61,7 +61,7 @@
             "settings": {
               "icon": "shopping-cart",
               "title": {
-                "ar": "اختار الكارت",
+                "ar": "اختر البطاقة",
                 "en": "Pick a card"
               },
               "text": {
@@ -79,7 +79,7 @@
                 "en": "Pay online"
               },
               "text": {
-                "ar": "ادفع بكارت أو محفظة موبايل بشكل آمن.",
+                "ar": "ادفع بكارت أو محفظة هاتف بشكل آمن.",
                 "en": "Pay by card or mobile wallet, securely."
               }
             }
@@ -93,7 +93,7 @@
                 "en": "Get the code"
               },
               "text": {
-                "ar": "الكود بيوصلك على الإيميل أوتوماتيك بعد تأكيد الدفع.",
+                "ar": "يصلك الكود على البريد الإلكتروني تلقائيًا بعد تأكيد الدفع.",
                 "en": "The code is emailed to you automatically once payment is confirmed."
               }
             }
@@ -107,11 +107,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "الكود بيوصل إمتى؟",
+                "ar": "متى يصل الكود؟",
                 "en": "When does the code arrive?"
               },
               "answer": {
-                "ar": "بعد ما الدفع الأونلاين يتأكد، الكود بيتبعت أوتوماتيك على الإيميل اللي كتبته في الطلب.",
+                "ar": "بعد تأكيد الدفع أونلاين يُرسل الكود تلقائيًا إلى البريد الإلكتروني الذي كتبته في الطلب.",
                 "en": "Once your online payment is confirmed, the code is sent automatically to the email on your order."
               }
             }
@@ -124,7 +124,7 @@
                 "en": "The code did not work. What now?"
               },
               "answer": {
-                "ar": "كلمنا ومعاك رقم الطلب، وهنراجع الكود معاك.",
+                "ar": "تواصل معنا ومعك رقم الطلب، وسنراجع الكود معك.",
                 "en": "Contact us with your order number and we will check the code with you."
               }
             }

@@ -33,7 +33,7 @@
         "type": "textarea",
         "label": {
           "en": "Text (empty hides the item)",
-          "ar": "النص (فاضي يخفي القسم)"
+          "ar": "النص (فارغ يخفي القسم)"
         },
         "default": {
           "ar": "",

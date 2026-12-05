@@ -46,7 +46,7 @@
         },
         "default": {
           "en": "Build a routine that fits your day",
-          "ar": "كوّن روتينك اللي يناسب يومك"
+          "ar": "كوّن روتينك الذي يناسب يومك"
         },
         "localized": true,
         "maxLength": 70
@@ -59,7 +59,7 @@
         },
         "default": {
           "en": "Browse by what you are looking for and pick what suits you.",
-          "ar": "اتصفح حسب اللي بتدور عليه واختار اللي يناسبك."
+          "ar": "تصفّح حسب ما تبحث عنه واختر ما يناسبك."
         },
         "localized": true,
         "maxLength": 140

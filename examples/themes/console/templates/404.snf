@@ -46,7 +46,7 @@
             "settings": {
               "icon": "smartphone",
               "label": {
-                "ar": "موبايل",
+                "ar": "هاتف",
                 "en": "Mobile"
               },
               "link": "/category/top-ups"

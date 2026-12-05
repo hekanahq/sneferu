@@ -36,7 +36,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "1. ادفع أونلاين واختار القيمة.",
+                "ar": "1. ادفع أونلاين واختر القيمة.",
                 "en": "1. Pay online and pick the amount."
               },
               "icon": "key",
@@ -47,7 +47,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "2. الكود بيوصلك على الإيميل أوتوماتيك.",
+                "ar": "2. يصلك الكود على البريد الإلكتروني تلقائيًا.",
                 "en": "2. The code reaches your email automatically."
               },
               "icon": "mail",
@@ -69,7 +69,7 @@
             "type": "product-description",
             "settings": {
               "title": {
-                "ar": "إزاي تستخدم الكود",
+                "ar": "كيف تستخدم الكود",
                 "en": "How to use the code"
               }
             }

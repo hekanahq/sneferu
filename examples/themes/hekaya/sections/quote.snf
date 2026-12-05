@@ -32,7 +32,7 @@
         "type": "text",
         "label": {
           "en": "Caption (empty hides it)",
-          "ar": "التعليق (فاضي يخفيه)"
+          "ar": "التعليق (يُخفى إذا كان فارغًا)"
         },
         "localized": true,
         "default": {

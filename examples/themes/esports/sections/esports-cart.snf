@@ -5,7 +5,7 @@
       <hk-part name="empty">
         <div class="es-empty-state">
           {% if section.settings.empty_image %}
-            <hk-image src="{{ section.settings.empty_image }}" alt="" width="200" />
+            <hk-image src="{{ section.settings.empty_image }}" alt="" width="200" height="200" />
           {% else %}
             <hk-icon name="shopping-cart" size="40" class="ic" />
           {% endif %}
@@ -110,7 +110,7 @@
           "ar": "ملاحظة تحت الملخص"
         },
         "default": {
-          "ar": "الكود بيتبعتلك على الإيميل بعد الدفع الأونلاين.",
+          "ar": "يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Your code is emailed after online payment."
         },
         "localized": true,
@@ -120,7 +120,7 @@
         "type": "boolean",
         "label": {
           "en": "Show a continue shopping button",
-          "ar": "إظهار زر كمّل تسوق"
+          "ar": "إظهار زر متابعة التسوق"
         },
         "default": true
       },
@@ -128,10 +128,10 @@
         "type": "text",
         "label": {
           "en": "Continue button",
-          "ar": "زر كمّل تسوق"
+          "ar": "زر متابعة التسوق"
         },
         "default": {
-          "ar": "كمّل تسوق",
+          "ar": "متابعة التسوق",
           "en": "Continue shopping"
         },
         "localized": true,
@@ -145,7 +145,7 @@
         "type": "link",
         "label": {
           "en": "Continue link",
-          "ar": "رابط كمّل تسوق"
+          "ar": "رابط متابعة التسوق"
         },
         "default": "/products",
         "visible_if": {
@@ -168,7 +168,7 @@
           "ar": "عنوان السلة الفاضية"
         },
         "default": {
-          "ar": "سلتك فاضية",
+          "ar": "سلتك فارغة",
           "en": "Your cart is empty"
         },
         "localized": true,
@@ -181,7 +181,7 @@
           "ar": "نص السلة الفاضية"
         },
         "default": {
-          "ar": "اختار كارت وهيظهر هنا.",
+          "ar": "اختر بطاقة وستظهر هنا.",
           "en": "Pick a card and it will show up here."
         },
         "localized": true,
@@ -194,7 +194,7 @@
           "ar": "زر السلة الفاضية"
         },
         "default": {
-          "ar": "شوف الكروت",
+          "ar": "تصفّح البطاقات",
           "en": "Browse cards"
         },
         "localized": true,

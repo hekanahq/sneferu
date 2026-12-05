@@ -25,7 +25,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "ممكن يعجبهم كمان",
+          "ar": "قد يعجبهم أيضًا",
           "en": "More to play with"
         },
         "localized": true,
@@ -43,7 +43,7 @@
         "type": "range",
         "label": {
           "en": "Products to fetch (one more than shown, so the row stays full when the current product is in it)",
-          "ar": "عدد المنتجات المجلوبة (واحد زيادة عن المعروض عشان الصف يفضل كامل لو المنتج الحالي فيه)"
+          "ar": "عدد المنتجات المجلوبة (واحد زائد عن المعروض ليبقى الصف كاملًا إذا كان المنتج الحالي ضمنها)"
         },
         "min": 1,
         "max": 12,
@@ -63,7 +63,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "plain"

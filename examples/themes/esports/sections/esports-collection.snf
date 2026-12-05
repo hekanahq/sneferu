@@ -115,7 +115,7 @@
           "ar": "عنوان الصفحة الفاضية"
         },
         "default": {
-          "ar": "مفيش حاجة هنا لسه",
+          "ar": "لا يوجد شيء هنا بعد",
           "en": "Nothing here yet"
         },
         "localized": true,
@@ -128,7 +128,7 @@
           "ar": "نص الصفحة الفاضية"
         },
         "default": {
-          "ar": "جرب قسم تاني أو دور على لعبتك.",
+          "ar": "جرّب قسمًا آخر أو ابحث عن لعبتك.",
           "en": "Try another category or search for your game."
         },
         "localized": true,

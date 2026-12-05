@@ -27,7 +27,7 @@
           "type": "menu-link",
           "settings": {
             "label": {
-              "ar": "هتاخد إيه",
+              "ar": "ماذا ستحصل عليه",
               "en": "What you get"
             },
             "url": "/#what"

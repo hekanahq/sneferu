@@ -34,9 +34,9 @@ const P: P[] = [
 ];
 
 const COLLECTIONS: Record<string, { en: string; ar: string; en_d: string; ar_d: string; of: string[] }> = {
-  featured: { en: 'Featured', ar: 'مختارات', en_d: 'Our everyday favourites.', ar_d: 'اللي بنرشحه كل يوم.', of: ['cotton-tee', 'ceramic-mug', 'desk-lamp', 'sneakers', 'water-bottle', 'scented-candle'] },
-  new: { en: 'New arrivals', ar: 'وصل حديثًا', en_d: 'Just landed.', ar_d: 'لسه واصل.', of: ['zip-hoodie', 'water-bottle', 'sunglasses', 'scented-candle', 'daily-backpack', 'canvas-tote'] },
-  sale: { en: 'Sale', ar: 'تخفيضات', en_d: 'Reduced prices while stock lasts.', ar_d: 'أسعار مخفضة لحد نفاد الكمية.', of: ['canvas-tote', 'ceramic-mug', 'sneakers', 'daily-backpack'] },
+  featured: { en: 'Featured', ar: 'مختارات', en_d: 'Our everyday favourites.', ar_d: 'ما نرشحه كل يوم.', of: ['cotton-tee', 'ceramic-mug', 'desk-lamp', 'sneakers', 'water-bottle', 'scented-candle'] },
+  new: { en: 'New arrivals', ar: 'وصل حديثًا', en_d: 'Just landed.', ar_d: 'وصل للتو.', of: ['zip-hoodie', 'water-bottle', 'sunglasses', 'scented-candle', 'daily-backpack', 'canvas-tote'] },
+  sale: { en: 'Sale', ar: 'تخفيضات', en_d: 'Reduced prices while stock lasts.', ar_d: 'أسعار مخفضة حتى نفاد الكمية.', of: ['canvas-tote', 'ceramic-mug', 'sneakers', 'daily-backpack'] },
 };
 
 const svg = (label: string, hue: string, shade: boolean): string =>
@@ -75,9 +75,9 @@ const T = {
 
 const PAGES: Record<L, Record<'about' | 'contact' | 'faq', { title: string; body_html: string }>> = {
   ar: {
-    about: { title: 'من نحن', body_html: '<h2>متجر صغير بيهتم بالتفاصيل</h2><p>بنختار منتجات يومية بسيطة وبنوصلها لحد باب البيت.</p><p>الصفحة دي نص تجريبي بيظهر في المعاينة.</p>' },
-    contact: { title: 'تواصل معنا', body_html: '<p>الإيميل: hello@example.com</p><p>الموبايل: 01000000000</p><p>من السبت للخميس، من 10 الصبح لـ 6 المسا.</p>' },
-    faq: { title: 'الأسئلة الشائعة', body_html: '<h3>الشحن بياخد قد إيه؟</h3><p>من يومين لـ 4 أيام عمل داخل مصر.</p><h3>ينفع أرجّع المنتج؟</h3><p>أيوه، خلال 14 يوم لو المنتج لسه جديد.</p><h3>طرق الدفع؟</h3><p>الدفع عند الاستلام أو بالكارت.</p>' },
+    about: { title: 'من نحن', body_html: '<h2>متجر صغير يهتم بالتفاصيل</h2><p>نختار منتجات يومية بسيطة ونوصلها حتى باب البيت.</p><p>هذه الصفحة نص تجريبي يظهر في المعاينة.</p>' },
+    contact: { title: 'تواصل معنا', body_html: '<p>البريد الإلكتروني: hello@example.com</p><p>الهاتف: 01000000000</p><p>من السبت إلى الخميس، من 10 صباحًا إلى 6 مساءً.</p>' },
+    faq: { title: 'الأسئلة الشائعة', body_html: '<h3>كم يستغرق الشحن؟</h3><p>من يومين إلى 4 أيام عمل داخل مصر.</p><h3>هل يمكنني إرجاع المنتج؟</h3><p>نعم، خلال 14 يومًا إذا كان المنتج ما زال جديدًا.</p><h3>طرق الدفع؟</h3><p>الدفع عند الاستلام أو بالبطاقة.</p>' },
   },
   en: {
     about: { title: 'About us', body_html: '<h2>A small store that cares about details</h2><p>We pick simple everyday products and deliver them to your door.</p><p>This page is placeholder copy shown in previews.</p>' },

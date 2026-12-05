@@ -8,7 +8,7 @@
         "scheme": "light",
         "show_newsletter": false,
         "about_text": {
-          "ar": "حرف وقطع بتراث مصري: خيامية وكليم ونحاس. الدفع عند الاستلام وتوصيل لكل المحافظات.",
+          "ar": "حِرف وقطع من التراث المصري: خيامية وكليم ونحاس. الدفع عند الاستلام والتوصيل لكل المحافظات.",
           "en": "Egyptian heritage pieces: khayamiya, kilim and brass. Cash on delivery, delivered across Egypt."
         },
         "copyright": {
@@ -16,7 +16,7 @@
           "en": "All rights reserved"
         },
         "newsletter_title": {
-          "ar": "كلمنا على واتساب",
+          "ar": "تواصل معنا على واتساب",
           "en": "Talk to us on WhatsApp"
         },
         "newsletter_text": {
@@ -37,7 +37,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },

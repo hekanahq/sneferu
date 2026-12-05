@@ -27,12 +27,28 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "أسئلة بتتسأل كتير",
+          "ar": "أسئلة شائعة",
           "en": "Common questions"
         },
         "localized": true,
         "maxLength": 80
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Questions",
+          "ar": "أسئلة"
+        },
+        "blocks": [
+          {
+            "type": "faq-item"
+          },
+          {
+            "type": "faq-item"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

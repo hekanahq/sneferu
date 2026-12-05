@@ -101,7 +101,7 @@ describe('starter theme end to end', () => {
     const r = renderPage(artifact!, { template: 'index', ctx: sampleContext('ar', artifact!.locales, 'en'), registry });
     expect(r.diagnostics).toEqual([]);
     expect(r.html).toContain('dir="rtl"');
-    expect(r.html).toContain('تسوق دلوقتي');
+    expect(r.html).toContain('تسوّق الآن');
     expect(r.html.match(/class="sf-card sf-card-plain"/g)).toHaveLength(6);
     expect(r.html).toContain('520.00 ج.م');
     expect(r.css).toContain('@media (max-width:639px)');

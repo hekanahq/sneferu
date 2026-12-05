@@ -155,7 +155,7 @@ describe('dev server, English-only theme', () => {
     // the language switch names the other language in that language: the one Arabic word on an English page
     expect(en.replace(/<a [^>]*hreflang="ar"[^>]*>[^<]*<\/a>/g, '')).not.toMatch(/[\u0600-\u06FF]/);
     expect((await get(port, '/?locale=en')).body).toBe(en);
-    expect((await get(port, '/?locale=ar')).body).toContain('كارت بلايستيشن');
+    expect((await get(port, '/?locale=ar')).body).toContain('بطاقة بلايستيشن');
     s.close(); s.server.close();
   });
 });

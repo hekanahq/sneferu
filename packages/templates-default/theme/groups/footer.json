@@ -6,7 +6,7 @@
       "settings": {
         "menu": "footer",
         "about_text": {
-          "ar": "متجر بيقدم منتجات مختارة ويوصلها لحد عندك.",
+          "ar": "متجر يقدّم منتجات مختارة ويوصلها إلى باب بيتك.",
           "en": "A store with a carefully chosen range, delivered to your door."
         }
       },
@@ -14,7 +14,7 @@
         {
           "id": "col-shop",
           "type": "footer-column",
-          "settings": { "title": { "ar": "تسوق", "en": "Shop" } },
+          "settings": { "title": { "ar": "تسوّق", "en": "Shop" } },
           "blocks": [
             {
               "id": "col-shop-products",
@@ -49,16 +49,6 @@
               "settings": { "label": { "ar": "التسليم", "en": "Delivery" }, "url": "/pages/shipping" }
             }
           ]
-        },
-        {
-          "id": "pay-cod",
-          "type": "payment-method",
-          "settings": { "label": { "ar": "الدفع عند الاستلام", "en": "Cash on delivery" }, "icon": "banknote" }
-        },
-        {
-          "id": "pay-card",
-          "type": "payment-method",
-          "settings": { "label": { "ar": "كارت بنكي", "en": "Bank card" }, "icon": "credit-card" }
         }
       ]
     }

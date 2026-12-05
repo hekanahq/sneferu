@@ -87,7 +87,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (the link columns show when none is picked or it has no links)",
-          "ar": "القائمة (أعمدة الروابط بتظهر لو مفيش قائمة أو مفيهاش روابط)"
+          "ar": "القائمة (تظهر أعمدة الروابط إذا لم توجد قائمة أو كانت بلا روابط)"
         },
         "default": ""
       },
@@ -163,7 +163,7 @@
           "ar": "نص صندوق التواصل"
         },
         "default": {
-          "ar": "اختار منتجك وكمّل الطلب من صفحته، أو كلمنا لو محتاج تسأل عن حاجة.",
+          "ar": "اختر منتجك وأكمل الطلب من صفحته، أو تواصل معنا إذا أردت السؤال عن أي شيء.",
           "en": "Pick a product and finish the order from its page, or message us if you have a question."
         },
         "localized": true,
@@ -194,7 +194,7 @@
         "type": "link",
         "label": {
           "en": "Contact link (WhatsApp or chat link; the button is hidden when empty)",
-          "ar": "رابط التواصل (واتساب أو شات؛ الزر بيختفي لو فاضي)"
+          "ar": "رابط التواصل (واتساب أو محادثة؛ يختفي الزر إذا كان فارغًا)"
         },
         "default": "",
         "visible_if": {

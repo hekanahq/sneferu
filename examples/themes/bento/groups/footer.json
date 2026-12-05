@@ -13,7 +13,7 @@
         },
         "show_language": true,
         "about_text": {
-          "ar": "كل المنتجات ملفات رقمية: رابط التحميل بيوصلك على الإيميل بعد الدفع أونلاين. الدفع عند الاستلام غير متاح.",
+          "ar": "كل المنتجات ملفات رقمية: يصلك رابط التحميل على البريد الإلكتروني بعد الدفع أونلاين. الدفع عند الاستلام غير متاح.",
           "en": "Every product is a digital file: your download link is emailed after online payment. Cash on delivery is not available."
         }
       },
@@ -114,7 +114,7 @@
           "settings": {
             "icon": "mail",
             "text": {
-              "ar": "اكتبلنا على الإيميل",
+              "ar": "اكتبلنا على البريد الإلكتروني",
               "en": "Write to us by email"
             },
             "url": ""
@@ -149,7 +149,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "كارت بنكي",
+              "ar": "بطاقة بنكي",
               "en": "Bank card"
             },
             "icon": "credit-card"
@@ -160,7 +160,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "محفظة موبايل",
+              "ar": "محفظة هاتف",
               "en": "Mobile wallet"
             },
             "icon": "smartphone"

@@ -22,7 +22,7 @@ describe('sneferu check', () => {
   it('passes the starter with no errors', () => {
     const r = runCheck(dir);
     expect(r.exitCode).toBe(0);
-    expect(r.output).toMatch(/0 errors/);
+    expect(r.output).toMatch(/no findings/);
   });
 
   it('prints findings as file:line:col and exits 0 for warnings', () => {

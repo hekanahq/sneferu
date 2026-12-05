@@ -30,7 +30,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "تسليم فوري على الإيميل بعد الدفع الأونلاين.",
+                "ar": "تسليم فوري على البريد الإلكتروني بعد الدفع الأونلاين.",
                 "en": "Instant delivery by email after online payment."
               },
               "icon": "zap",
@@ -47,7 +47,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "اتأكد إن منطقة حسابك هي نفسها المكتوبة في وصف الكارت.",
+                "ar": "تأكد أن منطقة حسابك هي نفسها المكتوبة في وصف البطاقة.",
                 "en": "Check that your account region matches the one in the description."
               },
               "icon": "globe",

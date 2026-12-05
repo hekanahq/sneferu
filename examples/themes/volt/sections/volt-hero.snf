@@ -89,7 +89,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "موبايل ولابتوب بتصميم نظيف",
+          "ar": "هاتف ولابتوب بتصميم نظيف",
           "en": "A smartphone and a laptop"
         },
         "maxLength": 100
@@ -141,7 +141,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تسوق الأجهزة",
+          "ar": "تسوّق الأجهزة",
           "en": "Shop devices"
         },
         "maxLength": 24
@@ -157,7 +157,7 @@
       "button2_label": {
         "type": "text",
         "label": {
-          "ar": "الزر التاني (فاضي يخفيه)",
+          "ar": "الزر التاني (يُخفى إذا كان فارغًا)",
           "en": "Second button (empty hides it)"
         },
         "localized": true,

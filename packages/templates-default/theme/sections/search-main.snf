@@ -19,7 +19,7 @@
     {% else %}
       <div class="sf-empty">
         {% if section.settings.no_results_image %}
-          <hk-image src="{{ section.settings.no_results_image }}" alt="" width="240" />
+          <hk-image src="{{ section.settings.no_results_image }}" alt="" width="240" height="240" />
         {% endif %}
         {% if section.settings.no_results_title %}
           <h2 class="sf-empty-title">{{ section.settings.no_results_title }}</h2>
@@ -73,7 +73,7 @@
           "ar": "نص قبل البحث"
         },
         "default": {
-          "ar": "اكتب اسم المنتج اللي بتدور عليه.",
+          "ar": "اكتب اسم المنتج الذي تبحث عنه.",
           "en": "Type the name of what you are looking for."
         },
         "localized": true,
@@ -93,7 +93,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "plain"
@@ -138,7 +138,7 @@
           "ar": "عنوان عدم وجود نتائج"
         },
         "default": {
-          "ar": "ملقيناش نتايج",
+          "ar": "لم نجد نتائج",
           "en": "No results found"
         },
         "localized": true,
@@ -151,7 +151,7 @@
           "ar": "نص عدم وجود نتائج"
         },
         "default": {
-          "ar": "جرب كلمة تانية أو تصفح كل المنتجات.",
+          "ar": "جرّب كلمة أخرى أو تصفّح كل المنتجات.",
           "en": "Try another word or browse all products."
         },
         "localized": true,

@@ -34,7 +34,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "كروت مختارة",
+          "ar": "بطاقات مختارة",
           "en": "Featured cards"
         },
         "maxLength": 60

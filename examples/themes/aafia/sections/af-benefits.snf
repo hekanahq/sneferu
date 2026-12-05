@@ -22,7 +22,7 @@
         "type": "text",
         "label": {
           "en": "Heading (empty hides it)",
-          "ar": "العنوان (فاضي يخفيه)"
+          "ar": "العنوان (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "en": "",

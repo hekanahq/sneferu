@@ -72,7 +72,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "اختار حبوبك واطلبها كاملة أو مطحونة على مزاجك.",
+          "ar": "اختر حبوبك واطلبها كاملة أو مطحونة حسب رغبتك.",
           "en": "Pick your beans and order them whole or ground."
         },
         "localized": true,
@@ -85,7 +85,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "تسوق الحبوب",
+          "ar": "تسوّق الحبوب",
           "en": "Shop the beans"
         },
         "localized": true,

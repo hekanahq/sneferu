@@ -15,11 +15,11 @@
         },
         "show_newsletter": true,
         "newsletter_title": {
-          "ar": "عندك سؤال عن منتج؟",
+          "ar": "هل لديك سؤال عن منتج؟",
           "en": "Questions about a product?"
         },
         "newsletter_text": {
-          "ar": "كلمنا على واتساب ونساعدك تختار.",
+          "ar": "تواصل معنا على واتساب ونساعدك في الاختيار.",
           "en": "Message us on WhatsApp and we will help you choose."
         },
         "newsletter_label": {
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -149,7 +149,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",

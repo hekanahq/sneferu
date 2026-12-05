@@ -28,7 +28,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "إزاي توصل لترخيصك",
+          "ar": "كيف تصل إلى ترخيصك",
           "en": "How you get your licence"
         },
         "localized": true,
@@ -44,6 +44,22 @@
         "localized": true,
         "maxLength": 80
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Steps",
+          "ar": "الخطوات"
+        },
+        "blocks": [
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

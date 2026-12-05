@@ -21,7 +21,7 @@
   {
     "name": {
       "en": "Hero with prescription card",
-      "ar": "البانر مع كارت الروشتة"
+      "ar": "البانر مع بطاقة الروشتة"
     },
     "version": 1,
     "templates": ["index"],
@@ -30,7 +30,7 @@
         "type": "text",
         "label": {
           "en": "Page heading (read by screen readers)",
-          "ar": "عنوان الصفحة (بيقراه قارئ الشاشة)"
+          "ar": "عنوان الصفحة (يقرؤه قارئ الشاشة)"
         },
         "localized": true,
         "default": {
@@ -64,11 +64,11 @@
         "type": "text",
         "label": {
           "en": "Card heading",
-          "ar": "عنوان الكارت"
+          "ar": "عنوان البطاقة"
         },
         "localized": true,
         "default": {
-          "ar": "ابعت الروشتة على واتساب",
+          "ar": "أرسل الروشتة على واتساب",
           "en": "Send your prescription on WhatsApp"
         },
         "maxLength": 50
@@ -77,11 +77,11 @@
         "type": "text",
         "label": {
           "en": "Card text",
-          "ar": "نص الكارت"
+          "ar": "نص البطاقة"
         },
         "localized": true,
         "default": {
-          "ar": "هنرد عليك بالمتاح عندنا",
+          "ar": "سنرد عليك بالمتاح لدينا",
           "en": "We reply with what we have in stock"
         },
         "maxLength": 80
@@ -90,7 +90,7 @@
         "type": "icon",
         "label": {
           "en": "Card icon",
-          "ar": "أيقونة الكارت"
+          "ar": "أيقونة البطاقة"
         },
         "default": "plus"
       },
@@ -98,7 +98,7 @@
         "type": "link",
         "label": {
           "en": "Card link (WhatsApp or contact page)",
-          "ar": "رابط الكارت (واتساب أو صفحة التواصل)"
+          "ar": "رابط البطاقة (واتساب أو صفحة التواصل)"
         },
         "default": "/pages/contact"
       },

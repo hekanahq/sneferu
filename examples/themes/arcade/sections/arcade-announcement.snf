@@ -25,10 +25,10 @@
         "type": "text",
         "label": {
           "en": "Text (empty hides the bar)",
-          "ar": "النص (لو فاضي الشريط بيختفي)"
+          "ar": "النص (يختفي الشريط إذا كان فارغًا)"
         },
         "default": {
-          "ar": "الكود بيوصلك على الإيميل أول ما الدفع الأونلاين يتأكد.",
+          "ar": "يصلك الكود على البريد الإلكتروني فور تأكيد الدفع أونلاين.",
           "en": "Your code is emailed as soon as online payment is confirmed."
         },
         "localized": true,

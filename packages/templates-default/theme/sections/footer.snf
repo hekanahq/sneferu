@@ -87,9 +87,6 @@
         {% if store.name %}© {{ store.name }}{% if section.settings.copyright %}. {{ section.settings.copyright }}{% endif %}{% elsif section.settings.copyright %}©
           {{ section.settings.copyright }}{% endif %}
       </p>
-      <div class="sf-payments" aria-label="{{ t('payment_methods') }}">
-        {% for block in section.blocks %}{% if block.type == 'payment-method' %}<hk-block of="{{ block }}" />{% endif %}{% endfor %}
-      </div>
       {% if section.settings.show_store_details %}<hk-payment-icons label="{{ t('payment_methods') }}" />{% endif %}
       {% if section.settings.show_language %}<hk-locale-switch />{% endif %}
     </div>
@@ -104,7 +101,7 @@
     "version": 1,
     "templates": ["footer"],
     "blocks": {
-      "allowed": ["footer-column", "social-link", "contact-line", "payment-method"],
+      "allowed": ["footer-column", "social-link", "contact-line"],
       "max": 24
     },
     "settings": {
@@ -112,7 +109,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (the link columns show when none is picked or it has no links)",
-          "ar": "القائمة (أعمدة الروابط بتظهر لو مفيش قائمة أو مفيهاش روابط)"
+          "ar": "القائمة (تظهر أعمدة الروابط إذا لم توجد قائمة أو كانت بلا روابط)"
         },
         "default": ""
       },
@@ -179,7 +176,7 @@
           "ar": "عنوان النشرة"
         },
         "default": {
-          "ar": "خليك على اطلاع",
+          "ar": "ابقَ على اطلاع",
           "en": "Stay in the loop"
         },
         "localized": true,
@@ -196,7 +193,7 @@
           "ar": "نص النشرة"
         },
         "default": {
-          "ar": "عروض وجديد المتجر على الإيميل.",
+          "ar": "عروض وجديد المتجر على البريد الإلكتروني.",
           "en": "Offers and news from the store, by email."
         },
         "localized": true,

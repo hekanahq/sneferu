@@ -71,7 +71,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "plain"
@@ -105,7 +105,7 @@
         "type": "text",
         "label": {
           "en": "Link text (empty hides it)",
-          "ar": "نص الرابط (فاضي يخفيه)"
+          "ar": "نص الرابط (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "عرض الكل",

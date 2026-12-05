@@ -101,7 +101,7 @@
         "type": "text",
         "label": {
           "en": "Link text (empty hides it)",
-          "ar": "نص الرابط (فاضي يخفيه)"
+          "ar": "نص الرابط (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "",

@@ -23,11 +23,11 @@
         "type": "text",
         "label": {
           "en": "Heading (empty hides it)",
-          "ar": "العنوان (فاضي يخفيه)"
+          "ar": "العنوان (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "en": "From the studio to your door",
-          "ar": "من الاستوديو لحد بابك"
+          "ar": "من الاستوديو حتى بابك"
         },
         "localized": true,
         "maxLength": 60

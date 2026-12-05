@@ -6,7 +6,7 @@
       "settings": {
         "menu": "",
         "about_text": {
-          "ar": "متجر صغير بنعرض فيه منتجاتنا بالصور. اختار اللي يعجبك واطلبه من صفحته.",
+          "ar": "متجر صغير نعرض فيه منتجاتنا بالصور. اختر ما يعجبك واطلبه من صفحته.",
           "en": "A small shop where we show our products in photos. Pick what you like and order it from its page."
         },
         "copyright": {
@@ -23,7 +23,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },

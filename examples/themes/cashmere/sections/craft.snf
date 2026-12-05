@@ -82,7 +82,7 @@
         "type": "text",
         "label": {
           "en": "Button (empty hides it)",
-          "ar": "الزر (فاضي يخفيه)"
+          "ar": "الزر (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "تعرف علينا",

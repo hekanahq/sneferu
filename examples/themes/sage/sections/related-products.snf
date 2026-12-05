@@ -18,7 +18,7 @@
   {
     "name": {
       "en": "More products",
-      "ar": "منتجات تانية"
+      "ar": "منتجات أخرى"
     },
     "version": 1,
     "templates": ["product", "404", "cart"],
@@ -30,7 +30,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "كمّل مع منتجات تانية",
+          "ar": "تابع مع منتجات أخرى",
           "en": "More to try"
         },
         "localized": true,

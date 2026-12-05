@@ -85,7 +85,7 @@
         "type": "text",
         "label": {
           "en": "Badge on the photo (empty hides it)",
-          "ar": "شارة على الصورة (فاضي يخفيها)"
+          "ar": "شارة على الصورة (يُخفى إذا كان فارغًاا)"
         },
         "default": {
           "ar": "جديد",
@@ -108,7 +108,7 @@
         "type": "link",
         "label": {
           "en": "Shop mark link in the strip (your Instagram page, for example; plain tile when empty)",
-          "ar": "رابط رمز المتجر في الشريط (صفحة إنستجرام مثلًا؛ بيفضل مربع عادي لو فاضي)"
+          "ar": "رابط رمز المتجر في الشريط (صفحة إنستجرام مثلًا؛ يبقى مربعًا عاديًا إذا كان فارغًا)"
         },
         "default": ""
       },
@@ -129,7 +129,7 @@
         "type": "text",
         "label": {
           "en": "Second button text (empty hides it)",
-          "ar": "نص الزر التاني (فاضي يخفيه)"
+          "ar": "نص الزر التاني (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "كل المنتجات",

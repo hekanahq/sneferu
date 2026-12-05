@@ -16,7 +16,7 @@
         "show_newsletter": true,
         "newsletter_title": {
           "en": "Buying in quantity?",
-          "ar": "بتشتري بكميات؟"
+          "ar": "هل تشتري بكميات؟"
         },
         "newsletter_text": {
           "en": "Send us the list and we reply with a quote.",
@@ -24,7 +24,7 @@
         },
         "newsletter_label": {
           "en": "Contact us on WhatsApp",
-          "ar": "كلمنا على واتساب"
+          "ar": "تواصل معنا على واتساب"
         },
         "newsletter_link": "/pages/contact",
         "show_language": true,
@@ -37,7 +37,7 @@
           "settings": {
             "title": {
               "en": "Shop",
-              "ar": "تسوق"
+              "ar": "تسوّق"
             }
           },
           "blocks": [
@@ -114,7 +114,7 @@
               "settings": {
                 "label": {
                   "en": "Contact",
-                  "ar": "تواصل معانا"
+                  "ar": "تواصل معنا"
                 },
                 "url": "/pages/contact"
               }
@@ -139,7 +139,7 @@
           "settings": {
             "label": {
               "en": "Email",
-              "ar": "الإيميل"
+              "ar": "البريد الإلكتروني"
             },
             "url": "/pages/contact",
             "icon": "mail"

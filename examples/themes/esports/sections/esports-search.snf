@@ -94,10 +94,10 @@
         "type": "text",
         "label": {
           "en": "No results title",
-          "ar": "عنوان مفيش نتايج"
+          "ar": "عنوان لا توجد نتائج"
         },
         "default": {
-          "ar": "مفيش نتايج",
+          "ar": "لا توجد نتائج",
           "en": "No results"
         },
         "localized": true,
@@ -107,10 +107,10 @@
         "type": "textarea",
         "label": {
           "en": "No results text",
-          "ar": "نص مفيش نتايج"
+          "ar": "نص لا توجد نتائج"
         },
         "default": {
-          "ar": "اتأكد من الكتابة أو اتفرج على كل المنتجات.",
+          "ar": "تأكد من الكتابة أو تصفّح كل المنتجات.",
           "en": "Check the spelling or browse all products."
         },
         "localized": true,
@@ -120,7 +120,7 @@
         "type": "text",
         "label": {
           "en": "No results button",
-          "ar": "زر مفيش نتايج"
+          "ar": "زر لا توجد نتائج"
         },
         "default": {
           "ar": "كل المنتجات",

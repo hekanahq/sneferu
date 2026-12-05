@@ -19,7 +19,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "الكود بيوصلك على الإيميل بعد الدفع.",
+          "ar": "يصلك الكود على البريد الإلكتروني بعد الدفع.",
           "en": "The code arrives by email after you pay."
         },
         "localized": true,

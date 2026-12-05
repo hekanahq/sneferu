@@ -18,11 +18,11 @@ export interface DevRoute {
 const ALL = { ar: { handle: 'all', title: 'كل المنتجات' }, en: { handle: 'all', title: 'All products' } } as const;
 export const PAGES: Record<string, Record<Locale, ThemeContentPage>> = {
   about: {
-    ar: { handle: 'about', title: 'من نحن', body_html: '<p>متجر صغير بيبيع كروت الهدايا والاشتراكات الرقمية.</p><p>الكود بيوصلك على الإيميل بعد الدفع على طول.</p>', url: '/pages/about' },
+    ar: { handle: 'about', title: 'من نحن', body_html: '<p>متجر صغير يبيع بطاقات الهدايا والاشتراكات الرقمية.</p><p>يصلك الكود على البريد الإلكتروني فور الدفع.</p>', url: '/pages/about' },
     en: { handle: 'about', title: 'About us', body_html: '<h2>A small digital store</h2><p>We sell gift cards and subscriptions. Codes arrive by email right after you pay.</p><ul><li>Instant delivery</li><li>Support in Arabic and English</li></ul>', url: '/en/pages/about' },
   },
   shipping: {
-    ar: { handle: 'shipping', title: 'التسليم', body_html: '<p>المنتجات الرقمية بتتسلم فورًا. المنتجات اللي بتتفعل بإيدينا بتاخد يوم.</p>', url: '/pages/shipping' },
+    ar: { handle: 'shipping', title: 'التسليم', body_html: '<p>تُسلَّم المنتجات الرقمية فورًا. أما المنتجات التي نفعّلها يدويًا فتستغرق يومًا.</p>', url: '/pages/shipping' },
     en: { handle: 'shipping', title: 'Delivery', body_html: '<p>Digital products are delivered instantly. Manually activated products take up to a day.</p>', url: '/en/pages/shipping' },
   },
 };

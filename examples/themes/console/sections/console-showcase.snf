@@ -83,11 +83,11 @@
         "type": "text",
         "label": {
           "en": "Note on products delivered as a code",
-          "ar": "ملاحظة على المنتجات اللي بتتسلم ككود"
+          "ar": "ملاحظة على المنتجات التي تُسلَّم ككود"
         },
         "localized": true,
         "default": {
-          "ar": "الكود بيوصلك على الإيميل بعد الدفع الأونلاين.",
+          "ar": "يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Your code arrives by email after online payment."
         },
         "maxLength": 80

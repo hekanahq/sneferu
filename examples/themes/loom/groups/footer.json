@@ -16,11 +16,11 @@
         "show_newsletter": false,
         "newsletter_title": {
           "en": "Questions about a piece?",
-          "ar": "عايز تسأل عن قطعة؟"
+          "ar": "هل تريد السؤال عن قطعة؟"
         },
         "newsletter_text": {
           "en": "Message us on WhatsApp.",
-          "ar": "كلمنا على واتساب."
+          "ar": "تواصل معنا على واتساب."
         },
         "newsletter_label": {
           "ar": "تواصل معنا",
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -149,7 +149,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",

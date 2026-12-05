@@ -75,7 +75,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "تسوق دلوقتي",
+          "ar": "تسوّق الآن",
           "en": "Shop now"
         },
         "localized": true,
@@ -152,6 +152,22 @@
         "step": 8,
         "default": 88
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Hero",
+          "ar": "البانر الرئيسي"
+        },
+        "blocks": [
+          {
+            "type": "chip"
+          },
+          {
+            "type": "chip"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

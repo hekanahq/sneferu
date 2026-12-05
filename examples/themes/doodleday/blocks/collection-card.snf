@@ -59,7 +59,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "شوية فوضى وكتير لطافة",
+          "ar": "قليل من الفوضى وكثير من اللطافة",
           "en": "A little messy. A lot of cute."
         },
         "localized": true,
@@ -72,7 +72,7 @@
           "ar": "نص الزر"
         },
         "default": {
-          "ar": "تسوق المجموعة",
+          "ar": "تسوّق المجموعة",
           "en": "Shop Collection"
         },
         "localized": true,

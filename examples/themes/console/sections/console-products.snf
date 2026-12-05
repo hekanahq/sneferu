@@ -31,7 +31,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "كل الكروت",
+          "ar": "كل البطاقات",
           "en": "All cards"
         },
         "maxLength": 60

@@ -53,11 +53,11 @@
                 "en": "Cute Chaos"
               },
               "text": {
-                "ar": "شوية فوضى وكتير لطافة",
+                "ar": "قليل من الفوضى وكثير من اللطافة",
                 "en": "A little messy. A lot of cute."
               },
               "button": {
-                "ar": "تسوق المجموعة",
+                "ar": "تسوّق المجموعة",
                 "en": "Shop Collection"
               },
               "link": "/products",
@@ -81,7 +81,7 @@
                 "en": "Soft colors. Bigger dreams."
               },
               "button": {
-                "ar": "تسوق المجموعة",
+                "ar": "تسوّق المجموعة",
                 "en": "Shop Collection"
               },
               "link": "/products",
@@ -105,7 +105,7 @@
                 "en": "Classic vibes. New stories."
               },
               "button": {
-                "ar": "تسوق المجموعة",
+                "ar": "تسوّق المجموعة",
                 "en": "Shop Collection"
               },
               "link": "/products",
@@ -210,7 +210,7 @@
                 "en": "Original designs"
               },
               "text": {
-                "ar": "رسومات معمولة للتعبير عن نفسك",
+                "ar": "رسومات مصنوعة للتعبير عن نفسك",
                 "en": "Artwork made for self-expression"
               }
             }
@@ -222,11 +222,11 @@
               "icon": "star",
               "tone": "yellow",
               "title": {
-                "ar": "بتتعمل عند الطلب",
+                "ar": "تُصنع عند الطلب",
                 "en": "Made on demand"
               },
               "text": {
-                "ar": "بتتجهز بعد ما تطلبها",
+                "ar": "تُجهَّز بعد الطلب",
                 "en": "Produced after you order"
               }
             }

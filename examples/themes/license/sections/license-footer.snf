@@ -86,7 +86,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (the link columns show when none is picked or it has no links)",
-          "ar": "القائمة (أعمدة الروابط بتظهر لو مفيش قائمة أو مفيهاش روابط)"
+          "ar": "القائمة (تظهر أعمدة الروابط إذا لم توجد قائمة أو كانت بلا روابط)"
         },
         "default": "footer"
       },
@@ -97,7 +97,7 @@
           "ar": "نبذة عن المتجر"
         },
         "default": {
-          "ar": "منتجات رقمية: مفتاح الترخيص ورابط التحميل بيوصلوا على الإيميل بعد الدفع أونلاين. الدفع عند الاستلام مش متاح.",
+          "ar": "منتجات رقمية: يصلك مفتاح الترخيص ورابط التحميل على البريد الإلكتروني بعد الدفع أونلاين. الدفع عند الاستلام غير متاح.",
           "en": "Digital products: the licence key and download link are emailed after online payment. Cash on delivery is not available."
         },
         "localized": true,
@@ -148,7 +148,7 @@
           "ar": "عنوان النشرة"
         },
         "default": {
-          "ar": "خليك على اطلاع",
+          "ar": "ابقَ على اطلاع",
           "en": "Stay in the loop"
         },
         "localized": true,
@@ -165,7 +165,7 @@
           "ar": "نص النشرة"
         },
         "default": {
-          "ar": "جديد البرامج والتجديدات على الإيميل.",
+          "ar": "جديد البرامج والتجديدات على البريد الإلكتروني.",
           "en": "New apps and renewal reminders, by email."
         },
         "localized": true,

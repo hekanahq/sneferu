@@ -76,7 +76,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "تسوق العدد",
+          "ar": "تسوّق العدد",
           "en": "Shop tools"
         },
         "localized": true,
@@ -103,7 +103,7 @@
         "type": "text",
         "label": {
           "en": "Second button (empty hides it)",
-          "ar": "الزر الثاني (فاضي يخفيه)"
+          "ar": "الزر الثاني (يُخفى إذا كان فارغًا)"
         },
         "default": {
           "ar": "أسعار الجملة",

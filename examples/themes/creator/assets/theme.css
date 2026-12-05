@@ -151,7 +151,7 @@
   text-shadow: 0 1px 8px color-mix(in srgb, var(--hk-color-primary) 70%, transparent);
 }
 .cr-dots { display: flex; justify-content: center; margin-top: 16px; }
-.cr-dots a { display: grid; place-items: center; width: 28px; height: 44px; }
+.cr-dots a { display: grid; place-items: center; width: 44px; height: 44px; }
 .cr-dots a::after { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--hk-color-line); }
 .cr-dots a:first-child::after { background: var(--hk-color-text); }
 .cr-dots a:nth-child(even) { display: none; }

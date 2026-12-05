@@ -57,7 +57,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "دوّري في المتجر",
+          "ar": "ابحثي في المتجر",
           "en": "Search the store"
         },
         "localized": true,
@@ -89,10 +89,10 @@
         "type": "text",
         "label": {
           "en": "No results title",
-          "ar": "عنوان مفيش نتايج"
+          "ar": "عنوان لا توجد نتائج"
         },
         "default": {
-          "ar": "مفيش نتايج",
+          "ar": "لا توجد نتائج",
           "en": "No results"
         },
         "localized": true,
@@ -102,10 +102,10 @@
         "type": "textarea",
         "label": {
           "en": "No results text",
-          "ar": "نص مفيش نتايج"
+          "ar": "نص لا توجد نتائج"
         },
         "default": {
-          "ar": "جرّب كلمة تانية، أو تصفّح كل المنتجات.",
+          "ar": "جرّب كلمة أخرى، أو تصفّح كل المنتجات.",
           "en": "Try another word, or browse all products."
         },
         "localized": true,
@@ -115,7 +115,7 @@
         "type": "text",
         "label": {
           "en": "No results button",
-          "ar": "زر مفيش نتايج"
+          "ar": "زر لا توجد نتائج"
         },
         "default": {
           "ar": "كل المنتجات",

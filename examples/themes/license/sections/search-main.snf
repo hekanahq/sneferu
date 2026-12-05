@@ -62,7 +62,7 @@
           "ar": "نص قبل البحث"
         },
         "default": {
-          "ar": "اكتب اسم البرنامج اللي بتدور عليه.",
+          "ar": "اكتب اسم البرنامج الذي تبحث عنه.",
           "en": "Type the name of the app you are looking for."
         },
         "localized": true,
@@ -94,7 +94,7 @@
           "ar": "عنوان عند عدم وجود نتائج"
         },
         "default": {
-          "ar": "ملقيناش نتايج",
+          "ar": "لم نجد نتائج",
           "en": "No results found"
         },
         "localized": true,
@@ -107,7 +107,7 @@
           "ar": "نص عند عدم وجود نتائج"
         },
         "default": {
-          "ar": "جرب كلمة تانية أو شوف كل البرامج.",
+          "ar": "جرّب كلمة أخرى أو تصفّح كل البرامج.",
           "en": "Try another word or browse all apps."
         },
         "localized": true,

@@ -31,7 +31,7 @@
         "type": "link",
         "label": {
           "en": "Link (hidden when empty)",
-          "ar": "الرابط (بيختفي لو فاضي)"
+          "ar": "الرابط (يختفي إذا كان فارغًا)"
         },
         "default": ""
       },

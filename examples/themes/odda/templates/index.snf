@@ -218,11 +218,11 @@
             "settings": {
               "glyph": "tap",
               "title": {
-                "ar": "اختار قطر الماسورة",
+                "ar": "اختر قطر الماسورة",
                 "en": "Pick the pipe size"
               },
               "text": {
-                "ar": "إزاي تعرف المقاس قبل ما تشتري.",
+                "ar": "كيف تعرف المقاس قبل الشراء.",
                 "en": "How to read the size before you buy."
               },
               "link": "/pages/about"
@@ -233,7 +233,7 @@
             "settings": {
               "glyph": "bulb",
               "title": {
-                "ar": "اختار درجة الإضاءة",
+                "ar": "اختر درجة الإضاءة",
                 "en": "Choose the light tone"
               },
               "text": {

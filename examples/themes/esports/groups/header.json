@@ -39,7 +39,7 @@
           "type": "menu-link",
           "settings": {
             "label": {
-              "ar": "كروت الهدايا",
+              "ar": "بطاقات الهدايا",
               "en": "Gift cards"
             },
             "url": "/category/gift-cards"

@@ -4,8 +4,8 @@ import { devUrl, PAGES } from './dev-routes';
 
 /** Sample catalogue for `sneferu dev`, in the language the page renders in. */
 const TITLES = {
-  ar: ['كارت بلايستيشن', 'شدات ببجي', 'جواهر فري فاير', 'رصيد ستيم', 'اشتراك شهر', 'كارت إكس بوكس',
-    'كارت نتفلكس', 'اشتراك سبوتيفاي', 'كارت جوجل بلاي', 'اشتراك يوتيوب بريميوم', 'كارت آيتونز', 'اشتراك لعبة شهري'],
+  ar: ['بطاقة بلايستيشن', 'شدات ببجي', 'جواهر فري فاير', 'رصيد ستيم', 'اشتراك شهر', 'بطاقة إكس بوكس',
+    'بطاقة نتفلكس', 'اشتراك سبوتيفاي', 'بطاقة جوجل بلاي', 'اشتراك يوتيوب بريميوم', 'بطاقة آيتونز', 'اشتراك لعبة شهري'],
   en: ['PlayStation gift card', 'PUBG UC pack', 'Free Fire diamonds', 'Steam wallet credit', 'One-month subscription', 'Xbox gift card',
     'Netflix gift card', 'Spotify subscription', 'Google Play gift card', 'YouTube Premium subscription', 'iTunes gift card', 'Monthly game pass'],
 } as const;
@@ -20,7 +20,7 @@ const STORE = { ar: 'متجر تجريبي', en: 'Sample store' } as const;
 const COLLECTION = {
   featured: { ar: 'مختارات', en: 'Featured' },
   new: { ar: 'وصل حديثا', en: 'New arrivals' },
-  'gift-cards': { ar: 'كروت الهدايا', en: 'Gift cards' },
+  'gift-cards': { ar: 'بطاقات الهدايا', en: 'Gift cards' },
   subscriptions: { ar: 'الاشتراكات', en: 'Subscriptions' },
 } as const;
 /** Which of the 12 sample products each collection holds. */
@@ -34,7 +34,7 @@ const MEMBERS: Record<keyof typeof COLLECTION, number[]> = {
 /** How each sample product is delivered: subscriptions are activated by hand, the rest are codes. */
 const DIGITAL_KIND = (i: number): 'code' | 'manual' => (MEMBERS.subscriptions.includes(i) ? 'manual' : 'code');
 const DELIVERY = {
-  ar: { code: 'الكود بيوصلك على الإيميل بعد الدفع على طول.', manual: 'بيتفعل على حسابك خلال يوم من الدفع.' },
+  ar: { code: 'يصلك الكود على البريد الإلكتروني فور الدفع.', manual: 'يُفعَّل على حسابك خلال يوم من الدفع.' },
   en: { code: 'The code arrives by email right after you pay.', manual: 'Activated on your account within a day of payment.' },
 } as const;
 /** The store category a sample product belongs to; products 2 and 3 have none. */

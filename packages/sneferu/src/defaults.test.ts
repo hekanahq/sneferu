@@ -54,7 +54,7 @@ describe('the default store', () => {
     expect(r.html).toContain('data-hk-bind="price"');
     expect(r.html).toContain('<h1');
     expect(r.html).toContain('PUBG UC pack');
-    expect(r.controllers.sort()).toEqual(['add-to-cart', 'cart-count', 'cart-drawer', 'cart-items', 'cart-summary', 'gallery', 'variant-picker']);
+    expect(r.controllers.sort()).toEqual(['add-to-cart', 'cart-count', 'cart-drawer', 'cart-items', 'cart-summary', 'gallery', 'menu-drawer', 'variant-picker']);
   });
   it('collection page lists products and paginates; search shows results or a no-results state', () => {
     const c = page(a, '/products', 'en');
