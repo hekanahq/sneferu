@@ -25,9 +25,11 @@ import { stickyAtc } from './sticky-atc';
 import { quickView } from './quick-view';
 import { wishlist, wishlistPage } from './wishlist';
 import { compare, compareTable } from './compare';
+import { predictiveSearch } from './predictive-search';
 
 export type { CartHost, CartLine, CartText, ContactMessage, ThemeProduct, ThemeVariant, ProductSummary, QuickViewProduct, QuickViewVariant, SuggestLink, SuggestResult, WishlistHost } from './host';
 export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE, EVENT_WISHLIST_CHANGE, EVENT_COMPARE_CHANGE } from './host';
+export { normalizeSearch, matchRanges } from './search-normalize';
 export { MSG_CHECKOUT_HEIGHT, MSG_CHECKOUT_LINE, MSG_CHECKOUT_READY } from './inline-checkout';
 export { MSG_APP_BLOCK_HEIGHT, MSG_APP_BLOCK_UNAVAILABLE } from './app-block';
 
@@ -57,6 +59,7 @@ const controllers: Array<[string, Ctl]> = [
   ['wishlist-page', wishlistPage],
   ['compare', compare],
   ['compare-table', compareTable],
+  ['predictive-search', predictiveSearch],
 ];
 
 const started = new WeakMap<object, () => void>();

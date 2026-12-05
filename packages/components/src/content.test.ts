@@ -20,13 +20,13 @@ const render = (tag: string, props: Record<string, unknown>, children: Kids = ''
 };
 /** hk-product-card's markup in 0.2, before parts existed. */
 const CARD_02 = '<a class="sn-product-card" href="/p"><img src="https://cdn.x/1.webp" alt="P &quot;1&quot;" loading="lazy" decoding="async"><span class="sn-title">P "1"</span><span class="sn-c1-p sn-price"><span class="sn-now">10.00 ج.م</span> <s class="sn-was">12.00 ج.م</s></span></a>';
-const OWN_A11Y = new Set(['hk-icon', 'hk-newsletter-form', 'hk-contact-form', 'hk-search-form', 'hk-countdown', 'hk-carousel', 'hk-menu-drawer', 'hk-tabs', 'hk-modal', 'hk-wishlist', 'hk-compare']);
+const OWN_A11Y = new Set(['hk-icon', 'hk-newsletter-form', 'hk-contact-form', 'hk-search-form', 'hk-countdown', 'hk-carousel', 'hk-menu-drawer', 'hk-tabs', 'hk-modal', 'hk-wishlist', 'hk-compare', 'hk-predictive-search']);
 const PROD = { title: 'P "1"', url: '/p', price: 1000, compare_at: 1200, image: { url: 'https://cdn.x/1.webp' } };
 
 describe('content and commerce tags', () => {
   it('registers the base set', () => {
     expect([...r.names()].sort()).toEqual(['hk-badge', 'hk-button', 'hk-card', 'hk-cell', 'hk-cluster', 'hk-columns', 'hk-container', 'hk-grid', 'hk-heading', 'hk-icon', 'hk-illustration', 'hk-image', 'hk-price', 'hk-product-card', 'hk-product-grid', 'hk-rich-text', 'hk-script', 'hk-search-form', 'hk-section', 'hk-stack', 'hk-text',
-      'hk-add-to-cart', 'hk-cart-count', 'hk-cart-drawer', 'hk-cart-items', 'hk-cart-summary', 'hk-locale-switch', 'hk-pagination', 'hk-payment-icons', 'hk-product-gallery', 'hk-section-group', 'hk-variant-picker', 'hk-inline-checkout', 'hk-app-block', 'hk-custom-html', 'hk-announcement', 'hk-newsletter-form', 'hk-combined-listing', 'hk-contact-form', 'hk-video', 'hk-map', 'hk-countdown', 'hk-carousel', 'hk-menu-drawer', 'hk-tabs', 'hk-tab', 'hk-accordion', 'hk-accordion-item', 'hk-modal', 'hk-sticky-atc', 'hk-quick-view', 'hk-wishlist', 'hk-wishlist-page', 'hk-compare', 'hk-compare-table'].sort());
+      'hk-add-to-cart', 'hk-cart-count', 'hk-cart-drawer', 'hk-cart-items', 'hk-cart-summary', 'hk-locale-switch', 'hk-pagination', 'hk-payment-icons', 'hk-product-gallery', 'hk-section-group', 'hk-variant-picker', 'hk-inline-checkout', 'hk-app-block', 'hk-custom-html', 'hk-announcement', 'hk-newsletter-form', 'hk-combined-listing', 'hk-contact-form', 'hk-video', 'hk-map', 'hk-countdown', 'hk-carousel', 'hk-menu-drawer', 'hk-tabs', 'hk-tab', 'hk-accordion', 'hk-accordion-item', 'hk-modal', 'hk-sticky-atc', 'hk-quick-view', 'hk-wishlist', 'hk-wishlist-page', 'hk-compare', 'hk-compare-table', 'hk-predictive-search'].sort());
   });
   it('heading/text escape and choose level', () => {
     expect(render('hk-heading', { text: '<b>كروت</b>', level: 'h1' }).html).toBe('<h1 class="sn-c1">&lt;b&gt;كروت&lt;/b&gt;</h1>');

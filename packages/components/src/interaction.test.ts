@@ -30,6 +30,8 @@ const CASES: Array<[string, string, Record<string, unknown>, 'ar' | 'en']> = [
   ['wishlist page ar', 'hk-wishlist-page', {}, 'ar'],
   ['compare en', 'hk-compare', { product, max: 3, href: '/pages/compare' }, 'en'],
   ['compare table ar', 'hk-compare-table', {}, 'ar'],
+  ['predictive search en', 'hk-predictive-search', { placeholder: 'Search', minChars: 3 }, 'en'],
+  ['predictive search ar', 'hk-predictive-search', { showLabel: true, buttonLabel: 'بحث' }, 'ar'],
 ];
 
 describe('interaction tags: golden markup', () => {
@@ -128,3 +130,36 @@ describe('interaction tags: accessibility', () => {
     }
   });
 });
+
+describe('hk-predictive-search', () => {
+  it('is a labelled search form that submits to the search page without JavaScript', () => {
+    const { html } = render('hk-predictive-search', {});
+    expect(html).toContain('<form role="search" method="get" action="/en/search">');
+    expect(html).toContain('<label class="sn-search-label sn-visually-hidden" for="c1-q">Search the store</label>');
+    expect(html).toContain('name="q" maxlength="100" autocomplete="off" enterkeyhint="search"');
+  });
+
+  it('wires the ARIA combobox and listbox pattern', () => {
+    const { html } = render('hk-predictive-search', {});
+    expect(html).toContain('role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="c1-list" aria-haspopup="listbox"');
+    expect(html).toContain('<div class="sn-psearch-list" id="c1-list" role="listbox" aria-label="Search the store"></div>');
+    expect(html).toContain('<p class="sn-psearch-status sn-visually-hidden" role="status" aria-live="polite"></p>');
+    expect(html).toContain('<div class="sn-psearch-panel" hidden>');
+  });
+
+  it('speaks Arabic and clamps the shortest query', () => {
+    const ar = render('hk-predictive-search', { minChars: 99 }, 'ar');
+    expect(ar.html).toContain('>بحث في المتجر</label>');
+    expect(ar.html).toContain('لا توجد نتائج');
+    expect(ar.html).toContain('&quot;minChars&quot;:6');
+    expect(render('hk-predictive-search', { minChars: 'x' }).html).toContain('&quot;minChars&quot;:2');
+  });
+
+  it('keeps 44px targets and logical CSS', () => {
+    const { css } = render('hk-predictive-search', {});
+    expect(css).toContain('.sn-psearch input{flex:1 1 12em;min-width:0;min-height:44px');
+    expect(css).toContain('.sn-psearch-link{display:flex;align-items:center;gap:12px;min-height:44px');
+    expect(css).toContain('inset-inline:0');
+  });
+});
+

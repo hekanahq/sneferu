@@ -26,6 +26,14 @@ export const INTERACTION_STRINGS: Record<string, { ar: string; en: string }> = {
   compare_price: L('السعر', 'Price'),
   compare_availability: L('التوفر', 'Availability'),
   compare_in_stock: L('متوفر', 'In stock'),
+  psearch_label: L('بحث في المتجر', 'Search the store'),
+  psearch_products: L('المنتجات', 'Products'),
+  psearch_collections: L('الأقسام', 'Collections'),
+  psearch_pages: L('الصفحات', 'Pages'),
+  psearch_queries: L('اقتراحات البحث', 'Suggestions'),
+  psearch_see_all: L('عرض كل النتائج لـ «{q}»', 'See all results for "{q}"'),
+  psearch_none: L('لا توجد نتائج', 'No results'),
+  psearch_count: L('{n} نتيجة', '{n} results'),
   compare_description: L('الوصف', 'Description'),
 };
 
