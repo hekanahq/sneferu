@@ -84,6 +84,9 @@ export function mapProduct(p: Record<string, unknown>, locale: Locale): Record<s
   return out;
 }
 
+/** The menus endpoint answers only for the handles it is asked for (up to 8). These are the ones themes read. */
+const MENU_HANDLES = 'main,footer';
+
 function mapMenus(json: unknown): NonNullable<SampleData['menus']> {
   const top = unwrap(json);
   const raw = isObj(top) && 'menus' in top ? top.menus : top;
@@ -190,7 +193,7 @@ export async function fetchStoreData(o: StoreFetchOptions): Promise<StoreDataRes
       if (!SLUG.test(handle) || handle === 'all' || handle === 'featured') continue;
       d.collections[handle] = { title: sanitize(pick(locale, c.nameAr, c.nameEn)) || handle, products: (byCategory.get(handle) ?? []).map((h) => d.products![h]!) };
     }
-    const mr = await get(`/stores/${id}/menus?locale=${locale}`);
+    const mr = await get(`/stores/${id}/menus?handles=${MENU_HANDLES}&locale=${locale}`);
     if (mr.reached && mr.ok) d.menus = mapMenus(mr.json);
   }
 

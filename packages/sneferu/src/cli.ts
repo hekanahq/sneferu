@@ -103,10 +103,10 @@ program.command('list').alias('ls').argument('[theme]', 'only this theme').optio
 program.command('share').argument('<theme>', 'theme package').argument('[version]', 'version (default: the newest)').option('--json', 'print JSON')
   .description('a signed, read-only preview link for a version, valid for 7 days')
   .action(async (theme: string, version: string | undefined, o: { json?: boolean }) => printResult(await runShare(theme, { ...(version ? { version } : {}), json: o.json === true })));
-program.command('open').argument('[target]', 'store (default), account or preview', 'store').argument('[theme]', 'theme, for preview').argument('[version]', 'version, for preview')
-  .option('--print', 'print the address, do not open the browser').option('--json', 'print JSON (does not open the browser)')
-  .description('open your dev store, your account page or a preview link in the browser')
-  .action(async (target: string, theme: string | undefined, version: string | undefined, o: { print?: boolean; json?: boolean }) => printResult(await runOpen(target, { ...(theme ? { slug: theme } : {}), ...(version ? { version } : {}), print: o.print === true, json: o.json === true })));
+program.command('open').argument('[target]', 'store (default), account, editor or preview', 'store').argument('[theme]', 'theme, for preview').argument('[version]', 'version, for preview')
+  .option('--editor', 'open the theme editor in the dashboard (same as the editor target)').option('--print', 'print the address, do not open the browser').option('--json', 'print JSON (does not open the browser)')
+  .description('open your dev store, your account page, the theme editor or a preview link in the browser')
+  .action(async (target: string, theme: string | undefined, version: string | undefined, o: { editor?: boolean; print?: boolean; json?: boolean }) => printResult(await runOpen(o.editor ? 'editor' : target, { ...(theme ? { slug: theme } : {}), ...(version ? { version } : {}), print: o.print === true, json: o.json === true })));
 program.command('delete').argument('<theme>', 'theme package').argument('<version>', 'version or version id').option('--yes', 'do not ask for confirmation').option('--json', 'print JSON')
   .description('delete a version that is still in review')
   .action(async (theme: string, version: string, o: { yes?: boolean; json?: boolean }) => printResult(await runDelete(theme, version, { yes: o.yes === true, json: o.json === true })));

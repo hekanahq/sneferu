@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runDelete, runList, runOpen, runShare, parsePackages, pickVersion, ACCOUNT_URL } from './themes';
+import { runDelete, runList, runOpen, runShare, parsePackages, pickVersion, ACCOUNT_URL, EDITOR_URL } from './themes';
 import { writeCredentials } from '../credentials';
 import { startFakeApi, ok, DEV_KEY, type FakeApi } from '../test-utils/fake-api';
 
@@ -138,6 +138,16 @@ describe('sneferu open', () => {
     const opened: string[] = [];
     await runOpen('account', {}, { env, openUrl: (u) => opened.push(u) });
     expect(opened).toEqual([ACCOUNT_URL]);
+  });
+
+  it('editor needs no login and opens the dashboard theme editor', async () => {
+    const opened: string[] = [];
+    const r = await runOpen('editor', {}, { env, openUrl: (u) => opened.push(u) });
+    expect(r.ok).toBe(true);
+    expect(opened).toEqual([EDITOR_URL]);
+    expect(EDITOR_URL).toBe('https://dashboard.hekana.com/design');
+    expect((await runOpen('editor', { print: true }, { env, openUrl: (u) => opened.push(u) })).output).toBe(EDITOR_URL);
+    expect(opened).toHaveLength(1);
   });
 
   it('says so when there is no dev store', async () => {
