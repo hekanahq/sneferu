@@ -33,6 +33,7 @@ describe('the live reload script', () => {
   it('swaps css and markup in place, and reloads with the scroll position kept', () => {
     expect(HOT_SCRIPT).toContain("fetch('/__theme.css'");
     expect(HOT_SCRIPT).toContain('sessionStorage');
+    expect(HOT_SCRIPT).toContain('data-sn-live');
     expect(HOT_SCRIPT).toContain('replaceChildren');
     expect(HOT_SCRIPT).toContain("e.data==='css'");
     expect(HOT_SCRIPT).toContain("e.data==='html'");
@@ -171,10 +172,11 @@ describe.skipIf(!browser || !playwright)('hot reload in a browser', () => {
     try {
       const page = await b.newPage({ viewport: { width: 1200, height: 800 } });
       await page.goto(`http://127.0.0.1:${port}/?locale=en`);
-      await new Promise((r) => setTimeout(r, 500));
+      await page.waitForSelector('html[data-sn-live]', { state: 'attached', timeout: 15000 });
+      await new Promise((r) => setTimeout(r, 300));
       const css = join(dir, 'assets', 'theme.css');
       appendFileSync(css, '\nbody{min-height:6000px}');
-      await page.waitForFunction("getComputedStyle(document.body).minHeight==='6000px'", undefined, { timeout: 3000 });
+      await page.waitForFunction("getComputedStyle(document.body).minHeight==='6000px'", undefined, { timeout: 10000 });
       await page.evaluate('window.scrollTo(0, 700); window.__same = 1');
       const times: number[] = [];
       for (const color of ['rgb(1, 2, 3)', 'rgb(4, 5, 6)', 'rgb(7, 8, 9)']) {
