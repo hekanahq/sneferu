@@ -39,6 +39,61 @@ export interface ContactMessage {
   message: string;
 }
 
+/** A product as the interaction controllers (wishlist page, compare table, search suggestions) show it. */
+export interface ProductSummary {
+  id: string;
+  title: string;
+  url: string;
+  image?: string | null;
+  price: number;
+  compareAt?: number | null;
+  available: boolean;
+  options?: { name: string; values: string[] }[];
+  description?: string;
+}
+
+export interface QuickViewVariant {
+  id: string;
+  title: string;
+  price: number;
+  compareAt?: number | null;
+  available: boolean;
+  options: string[];
+  image?: string | null;
+}
+
+/** What `host.quickView` returns: enough to choose a variant and add it to the cart. */
+export interface QuickViewProduct extends ProductSummary {
+  images: { url: string; alt?: string }[];
+  options: { name: string; values: string[] }[];
+  variants: QuickViewVariant[];
+  hasVariants: boolean;
+  minQuantity?: number;
+  quantityStep?: number;
+  maxQuantity?: number | null;
+}
+
+export interface SuggestLink {
+  title: string;
+  url: string;
+}
+
+/** What `host.suggest` returns for predictive search. */
+export interface SuggestResult {
+  products: ProductSummary[];
+  collections: SuggestLink[];
+  pages: SuggestLink[];
+  queries: string[];
+}
+
+/** Server side of the wishlist for a signed-in customer. `load()` resolves `null` for a guest. */
+export interface WishlistHost {
+  load(): Promise<string[] | null>;
+  add(productId: string): Promise<void>;
+  remove(productId: string): Promise<void>;
+  merge(productIds: string[]): Promise<string[] | null>;
+}
+
 export interface CartHost {
   locale: 'ar' | 'en';
   currency: string;
@@ -49,6 +104,12 @@ export interface CartHost {
   remove(key: string): void;
   subscribe(fn: (lines: CartLine[]) => void): () => void;
   checkoutUrl: string;
+  /** Keeps one store's browser data apart from another store on the same origin. */
+  scope?: string;
+  products?(ids: string[]): Promise<ProductSummary[]>;
+  quickView?(handle: string): Promise<QuickViewProduct | null>;
+  suggest?(query: string, signal?: AbortSignal): Promise<SuggestResult | null>;
+  wishlist?: WishlistHost;
   /** Adds an email to the store's newsletter list. Optional: a host without it makes the signup form report a failure. */
   subscribeEmail?(email: string): Promise<{ ok: boolean; message?: string }>;
   /** Sends a shopper's message to the store (Hekana: POST /storefront/:storeSlug/support/messages). Optional: without it the contact form shows its failure text. */
@@ -89,4 +150,6 @@ export interface ThemeProduct {
 export const EVENT_VARIANT_CHANGE = 'hk:variant-change';
 export const EVENT_CART_ADDED = 'hk:cart-added';
 /** Internal: variant picker tells an add-to-cart form which variant is selected. */
+export const EVENT_WISHLIST_CHANGE = 'hk:wishlist-change';
+export const EVENT_COMPARE_CHANGE = 'hk:compare-change';
 export const EVENT_VARIANT_APPLY = 'hk:variant-apply';

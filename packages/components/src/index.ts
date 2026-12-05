@@ -22,9 +22,11 @@ import { hkScript } from './script';
 import { hkPaymentIcons } from './payment-icons';
 import { hkCarousel } from './carousel';
 import { hkMenuDrawer } from './menu-drawer';
+import { hkTabs, hkTab, hkAccordion, hkAccordionItem, hkModal } from './disclosure';
+import { SHOPPER_TAGS } from './shopper';
 
 export const BASE_TAGS = [hkSection, hkContainer, hkStack, hkCluster, hkGrid, hkCell, hkColumns, hkHeading, hkText, hkRichText, hkImage, hkButton, hkCard, hkBadge, hkIcon, hkSearchForm, hkPrice, hkProductCard, hkProductGrid,
-  hkProductGallery, hkPagination, hkLocaleSwitch, hkPaymentIcons, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkIllustration, hkCountdown, hkScript, hkCarousel, hkMenuDrawer, hkSectionGroup];
+  hkProductGallery, hkPagination, hkLocaleSwitch, hkPaymentIcons, hkVariantPicker, hkCombinedListing, hkAddToCart, hkCartCount, hkCartItems, hkCartSummary, hkCartDrawer, hkInlineCheckout, hkNewsletterForm, hkContactForm, hkAppBlock, hkCustomHtml, hkAnnouncement, hkVideo, hkMap, hkIllustration, hkCountdown, hkScript, hkCarousel, hkMenuDrawer, hkTabs, hkTab, hkAccordion, hkAccordionItem, hkModal, ...SHOPPER_TAGS, hkSectionGroup];
 /** For a theme editor's preview: the same tags, but `hk-app-block` prints a still box instead of a frame. */
 export function createPreviewRegistry(): TagRegistry {
   const r = new TagRegistry();
@@ -56,6 +58,9 @@ export { hkCountdown, countdownEnd, COUNTDOWN_STRINGS } from './countdown';
 export { hkScript } from './script';
 export { hkCarousel, CAROUSEL_STRINGS, CAROUSEL_CSS } from './carousel';
 export { hkMenuDrawer, MENU_DRAWER_CSS } from './menu-drawer';
+export { hkTabs, hkTab, hkAccordion, hkAccordionItem, hkModal, TABS_CSS, ACCORDION_CSS, MODAL_CSS } from './disclosure';
+export { hkStickyAtc, hkQuickView, hkWishlist, hkWishlistPage, hkCompare, hkCompareTable, SHOPPER_TAGS } from './shopper';
+export { INTERACTION_STRINGS } from './interaction-strings';
 export { hkIcon, iconSvg, iconSize, iconStroke, isIconName, isMediaIcon, mediaIconHtml, FLIP_CSS, MEDIA_ICON_CSS } from './icon';
 export { ICONS, ICON_NAMES, FLIP_ICONS } from './icons';
 export { hkSearchForm, VISUALLY_HIDDEN_CSS } from './search';

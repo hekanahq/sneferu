@@ -1,0 +1,127 @@
+# 30. Interaction tags
+
+Tabs, accordions, dialogs, a sticky add-to-cart bar, quick view, a wishlist and
+a compare table. They come with the platform's runtime controllers, so a theme
+needs no JavaScript of its own. Every tag is keyboard-operable, mirrors its arrow
+keys in right-to-left languages, only animates when the visitor has not asked for
+reduced motion, and keeps every tap target at 44px or more.
+
+Each one also works, or steps aside cleanly, when JavaScript does not run:
+
+| Tag | Without JavaScript |
+| - | - |
+| `hk-tabs` | the panels stack, each under its own heading |
+| `hk-accordion` | native `<details>`, open and close by themselves |
+| `hk-modal` | the button is a link to `#id`; the dialog opens through CSS `:target` |
+| `hk-sticky-atc` | stays hidden; the main add-to-cart button is still on the page |
+| `hk-quick-view` | a link to the product page |
+| `hk-wishlist`, `hk-compare` | hidden until the controller runs |
+| `hk-wishlist-page`, `hk-compare-table` | a short note asking for JavaScript |
+
+## Tabs
+
+```html
+<hk-tabs label="{{ t('product_details') }}">
+  <hk-tab label="{{ t('description') }}"><hk-rich-text html="{{ product.description }}" /></hk-tab>
+  <hk-tab label="{{ t('shipping') }}"><hk-text text="{{ t('shipping_text') }}" /></hk-tab>
+</hk-tabs>
+```
+
+`hk-tabs` takes `label` (the tab list's name for screen readers) and `initial`
+(1-based, default 1). `hk-tab` takes `label`. With the controller running the tab
+list follows the WAI-ARIA tabs pattern: `←` `→` move (mirrored in right-to-left),
+`Home` and `End` jump, and only the selected tab is in the tab order.
+
+## Accordion
+
+```html
+<hk-accordion single>
+  <hk-accordion-item label="{{ t('returns') }}" open>...</hk-accordion-item>
+  <hk-accordion-item label="{{ t('warranty') }}">...</hk-accordion-item>
+</hk-accordion>
+```
+
+`single` keeps one item open at a time. It uses the native `<details name>`
+grouping and the controller repeats the rule for browsers that ignore `name`.
+`↑` `↓` `Home` `End` move between the headings.
+
+## Modal
+
+```html
+<hk-modal label="{{ t('size_guide') }}" heading="{{ t('size_guide') }}" anchor="size-guide">
+  <hk-rich-text html="{{ settings.size_guide }}" />
+</hk-modal>
+<hk-button label="Sizes" href="#size-guide" />
+```
+
+The dialog traps focus, closes on `Esc` or the close button, and gives focus back
+to whatever opened it. `anchor` is an id: any link to `#size-guide` on the page
+opens the dialog, and so does a page address that ends in `#size-guide`.
+
+## Sticky add to cart
+
+```html
+<hk-add-to-cart product="{{ product }}" />
+<hk-sticky-atc product="{{ product }}" />
+```
+
+The bar shows the product's name, price and an add button once the page's own
+add-to-cart form has scrolled out of view. The button presses the main form's
+button, so the chosen variant and quantity are the ones in it, and the bar follows
+a variant change (price, sold out). It sits above a visible cookie or consent bar
+(`[data-hk-consent]`, `#cookie-banner`, `.cookie-banner` and similar); give your
+own consent bar one of those and the bar stays clear of it. It stays hidden on a
+page with no main add-to-cart form. Props: `product`, `label`, `soldOutLabel`,
+`image` (default on).
+
+## Quick view
+
+```html
+<hk-product-card product="{{ product }}">
+  <hk-part name="actions"><hk-quick-view product="{{ product }}" /></hk-part>
+</hk-product-card>
+```
+
+A link to the product page that, with JavaScript, opens a dialog with the images,
+price, option choice and an add button. The store loads the product through the
+host's `quickView(handle)` method (Hekana's storefront does); without it the link
+simply goes to the product page. `variant` is `outline` (default), `solid` or `link`.
+
+## Wishlist
+
+```html
+<hk-wishlist product="{{ product }}" />          <!-- the heart -->
+<hk-wishlist-page />                              <!-- templates/page.wishlist.snf -->
+```
+
+Guests keep the list in the browser (`localStorage`, one list per store). When the
+host reports a signed-in customer (`host.wishlist.load()` returns a list), the
+browser list is merged into the account once and later changes go to both. The
+page tag loads the saved products through `host.products(ids)`.
+
+## Compare
+
+```html
+<hk-compare product="{{ product }}" max="4" href="/pages/compare" />
+<hk-compare-table />                              <!-- on the compare page -->
+```
+
+Shoppers pick 2 to 4 products (`max`, clamped to that range); the table shows
+price, availability and one row per option, with a caption and row and column
+headers. The link from `href` appears once two products are picked.
+
+## What the host provides
+
+The controllers read these optional members of the host (`CartHost` in
+`@hekana/sneferu-controllers`). A tag whose method is missing falls back to the
+no-JavaScript behaviour above.
+
+| Member | Used by |
+| - | - |
+| `scope` | keeps one store's wishlist and compare list apart from another's on the same origin |
+| `products(ids)` | wishlist page, compare table |
+| `quickView(handle)` | quick view |
+| `wishlist` (`load`, `add`, `remove`, `merge`) | wishlist sync for signed-in customers |
+
+Words printed by these tags (`quick_view`, `wishlist_add`, `compare_add`, ...) are
+translated in Arabic and English; override any of them in the theme's locale files.
