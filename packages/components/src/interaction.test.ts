@@ -15,6 +15,15 @@ const product = {
   images: [{ url: 'https://cdn.x/1.webp' }], variants: [{ id: 'v1', title: 'S', price: 1250, available: true, options: ['S'] }], selected_variant: { id: 'v1' },
 };
 
+const facets = {
+  action: '/collections/shirts', hidden: [{ name: 'sort', value: 'price-asc' }, { name: 'q', value: 'قميص' }],
+  price: { min: 9950, max: 120050, from: 20000, to: null },
+  in_stock: { count: 8, active: true },
+  options: [{ name: 'Size', param: 'option.Size', values: [{ value: 'M', label: 'M', count: 5, active: true }, { value: 'XL', label: 'XL', count: 0, active: false }] }],
+  tags: [{ value: 'summer', label: 'Summer "25"', count: 4, active: false }],
+  active_count: 3, clear_url: '/collections/shirts', total: 8,
+};
+
 const CASES: Array<[string, string, Record<string, unknown>, 'ar' | 'en']> = [
   ['tabs en', 'hk-tabs', { label: 'Details', initial: 2 }, 'en'],
   ['tab ar', 'hk-tab', { label: 'الوصف' }, 'ar'],
@@ -31,6 +40,8 @@ const CASES: Array<[string, string, Record<string, unknown>, 'ar' | 'en']> = [
   ['compare en', 'hk-compare', { product, max: 3, href: '/pages/compare' }, 'en'],
   ['compare table ar', 'hk-compare-table', {}, 'ar'],
   ['predictive search en', 'hk-predictive-search', { placeholder: 'Search', minChars: 3 }, 'en'],
+  ['filters en', 'hk-filters', { facets, target: 'results' }, 'en'],
+  ['filters ar', 'hk-filters', { facets, label: 'تصفية' }, 'ar'],
   ['predictive search ar', 'hk-predictive-search', { showLabel: true, buttonLabel: 'بحث' }, 'ar'],
 ];
 
@@ -160,6 +171,54 @@ describe('hk-predictive-search', () => {
     expect(css).toContain('.sn-psearch input{flex:1 1 12em;min-width:0;min-height:44px');
     expect(css).toContain('.sn-psearch-link{display:flex;align-items:center;gap:12px;min-height:44px');
     expect(css).toContain('inset-inline:0');
+  });
+});
+
+describe('hk-filters', () => {
+  it('is a GET form that works without JavaScript, with the hidden fields kept', () => {
+    const { html } = render('hk-filters', { facets });
+    expect(html).toMatch(/^<form class="sn-c1 sn-filters" method="get" action="\/en\/collections\/shirts" aria-label="Filter products"/);
+    expect(html).toContain('<input type="hidden" name="sort" value="price-asc"><input type="hidden" name="q" value="قميص">');
+    expect(html).toContain('<button type="submit" class="sn-btn sn-btn-solid">Apply filters</button>');
+    expect(html).toContain('<a class="sn-filters-clear" href="/en/collections/shirts">Clear all</a>');
+  });
+
+  it('prints the price range in whole currency units, rounded outwards', () => {
+    const { html } = render('hk-filters', { facets });
+    expect(html).toContain('name="price_min" min="99" max="1201" step="1" placeholder="99" value="200"');
+    expect(html).toContain('name="price_max" min="99" max="1201" step="1" placeholder="1201">');
+  });
+
+  it('groups stock, options and tags as labelled fieldsets of checkboxes', () => {
+    const { html } = render('hk-filters', { facets });
+    expect(html).toContain('<fieldset class="sn-filter-group"><legend>Availability</legend>');
+    expect(html).toContain('name="in_stock" value="1" checked');
+    expect(html).toContain('<legend>Size</legend>');
+    expect(html).toContain('name="option.Size" value="M" checked');
+    expect(html).toContain('name="option.Size" value="XL" disabled');
+    expect(html).toContain('<legend>Tags</legend>');
+    expect(html).toContain('<span>Summer "25"</span>');
+  });
+
+  it('announces the result count and keeps 44px targets', () => {
+    const { html, css } = render('hk-filters', { facets });
+    expect(html).toContain('role="status" aria-live="polite">8 products</p>');
+    expect(css).toContain('.sn-filter-check{display:flex;align-items:center;gap:10px;min-height:44px');
+    expect(css).toContain('.sn-filter-range input{min-height:44px');
+  });
+
+  it('only offers the clear link when a filter is on, and prints nothing without facets', () => {
+    expect(render('hk-filters', { facets: { ...facets, active_count: 0 } }).html).not.toContain('sn-filters-clear');
+    expect(render('hk-filters', {}).html).toBe('');
+    expect(render('hk-filters', { facets: { ...facets, price: null, in_stock: null, options: [], tags: [] } }).html).toBe('');
+  });
+
+  it('keeps a hostile target id out of the markup and speaks Arabic', () => {
+    expect(render('hk-filters', { facets, target: 'a"><x' }).html).toContain('&quot;target&quot;:&quot;&quot;');
+    const ar = render('hk-filters', { facets }, 'ar').html;
+    expect(ar).toContain('<legend>السعر</legend>');
+    expect(ar).toContain('>مسح الكل</a>');
+    expect(ar).toContain('>8 منتج</p>');
   });
 });
 

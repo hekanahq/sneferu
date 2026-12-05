@@ -743,6 +743,7 @@
     },
     "additionalProperties": false
    },
+   "pageSize": { "type": "object", "description": "Products per page on the collection and search pages. Whole numbers from 4 to 96; the default is 24.", "additionalProperties": false, "properties": { "collection": { "type": "integer", "minimum": 4, "maximum": 96 }, "search": { "type": "integer", "minimum": 4, "maximum": 96 } } },
    "allowedScriptHosts": { "type": "array", "maxItems": 10, "uniqueItems": true, "description": "Remote hosts theme scripts may load from. https only; a wildcard only as the first label.", "items": { "type": "string", "pattern": "^https://(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+$" } },
    "scriptBudgetKb": { "type": "number", "minimum": 1, "maximum": 100, "description": "Lowers the 100 KB gzip budget for theme scripts. It cannot raise it." },
    "previews": {

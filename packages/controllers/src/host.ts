@@ -110,6 +110,8 @@ export interface CartHost {
   quickView?(handle: string): Promise<QuickViewProduct | null>;
   suggest?(query: string, signal?: AbortSignal): Promise<SuggestResult | null>;
   wishlist?: WishlistHost;
+  /** The HTML of a page of this store (same origin), for in-place filtering. `null` when it cannot be loaded. */
+  fetchPage?(url: string, signal?: AbortSignal): Promise<string | null>;
   /** Adds an email to the store's newsletter list. Optional: a host without it makes the signup form report a failure. */
   subscribeEmail?(email: string): Promise<{ ok: boolean; message?: string }>;
   /** Sends a shopper's message to the store (Hekana: POST /storefront/:storeSlug/support/messages). Optional: without it the contact form shows its failure text. */
@@ -150,6 +152,8 @@ export interface ThemeProduct {
 export const EVENT_VARIANT_CHANGE = 'hk:variant-change';
 export const EVENT_CART_ADDED = 'hk:cart-added';
 /** Internal: variant picker tells an add-to-cart form which variant is selected. */
+/** Fired (bubbling) on an element whose children were replaced, so controllers inside can start. */
+export const EVENT_CONTENT_REPLACED = 'hk:content-replaced';
 export const EVENT_WISHLIST_CHANGE = 'hk:wishlist-change';
 export const EVENT_COMPARE_CHANGE = 'hk:compare-change';
 export const EVENT_VARIANT_APPLY = 'hk:variant-apply';

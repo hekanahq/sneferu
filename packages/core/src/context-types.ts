@@ -49,13 +49,37 @@ export interface ThemePaginate {
 export interface ThemeSortOption { value: string; label: string; url: string; active: boolean }
 export interface ThemeFilter { name: string; values: { label: string; url: string; active: boolean; count?: number }[] }
 
+/** One choice in a filter group. `value` is what the form sends, `count` how many products it leaves. */
+export interface ThemeFacetValue { value: string; label: string; count: number; active: boolean }
+/**
+ * The filters of a collection or search page, ready for `<hk-filters>`. Prices are in minor units
+ * (piastres); the form sends whole currency units.
+ */
+export interface ThemeFacets {
+  /** The unfiltered page, where the form submits (`GET`). */
+  action: string;
+  /** Hidden fields the form keeps (the search terms, the sort order). */
+  hidden: { name: string; value: string }[];
+  price: { min: number; max: number; from: number | null; to: number | null } | null;
+  in_stock: { count: number; active: boolean } | null;
+  /** One group per product option (size, colour...). `param` is the form field name. */
+  options: { name: string; param: string; values: ThemeFacetValue[] }[];
+  tags: ThemeFacetValue[];
+  /** How many filters are on. */
+  active_count: number;
+  /** The same page with every filter off. */
+  clear_url: string;
+  /** Products left after filtering. */
+  total: number;
+}
+
 export interface ThemeCollectionPage {
   handle: string; title: string; description: string; url: string; image: ThemeImage | null;
   /** The products of the current page. */
   products: ThemeProduct[]; products_count: number;
-  sort_options?: ThemeSortOption[]; filters?: ThemeFilter[];
+  sort_options?: ThemeSortOption[]; filters?: ThemeFilter[]; facets?: ThemeFacets;
 }
-export interface ThemeSearch { terms: string; results: ThemeProduct[]; results_count: number }
+export interface ThemeSearch { terms: string; results: ThemeProduct[]; results_count: number; facets?: ThemeFacets }
 export interface ThemeContentPage { title: string; body_html: string; handle: string; url: string }
 
 /** A menu link as the host supplies it (`RenderContext.menus`): final URLs, nested at most 3 levels. */
