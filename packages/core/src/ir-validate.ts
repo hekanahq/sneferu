@@ -1,5 +1,5 @@
 import { err, type Diagnostic } from './diagnostics';
-import { FILTERS, LIMITS, LOOKUPS, RESERVED_NAMES } from './version';
+import { FILTERS, LIMITS, LOOKUPS, MAX_NAMED_ARGS, RESERVED_NAMES } from './version';
 import { checkRawHtml, isAllowedElement, isForbiddenAttribute, isUrlAttribute } from './policy';
 
 const KINDS = new Set(['html', 'text', 'el', 'if', 'loop', 'break', 'continue', 'assign', 'capture', 'comp', 'slot', 'render', 't']);
@@ -62,6 +62,16 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
     if (!Array.isArray(list)) { out.push(err('SN9008', 'expected an array of expressions')); return; }
     list.forEach((x) => expr(x, d));
   };
+  const namedExprs = (named: unknown, d: number): void => {
+    if (named === undefined) return;
+    if (!isObj(named) || Array.isArray(named)) { out.push(err('SN9022', 'named arguments must be an object of expressions')); return; }
+    const keys = Object.keys(named);
+    if (keys.length > MAX_NAMED_ARGS) out.push(err('SN9022', `at most ${MAX_NAMED_ARGS} named arguments`));
+    for (const k of keys) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(k) || k === '__proto__') out.push(err('SN9022', `invalid argument name ${JSON.stringify(k).slice(0, 40)}`));
+      else expr(named[k], d + 1);
+    }
+  };
   const expr = (e: unknown, d: number): void => {
     if (tooDeep(d)) return;
     if (!isObj(e) || !EXPR_KINDS.has(String(e.k))) { out.push(err('SN9005', `invalid expression ${String(JSON.stringify(e) ?? e).slice(0, 60)}`)); return; }
@@ -70,8 +80,8 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
       case 'lookup':
         if (!LOOKUP_SET.has(String(e.fn))) out.push(err('SN9006', `unknown lookup ${String(e.fn)}`));
         else if (HANDLE_LOOKUPS.has(String(e.fn)) && !validHandleArgs(e.args)) out.push(err('SN9017', `${String(e.fn)}() needs one handle: a string or a setting path`));
-        exprs(e.args, d + 1); break;
-      case 'filter': if (!FILTER_SET.has(String(e.name))) out.push(err('SN9003', `unknown filter ${String(e.name)}`)); expr(e.input, d + 1); exprs(e.args, d + 1); break;
+        exprs(e.args, d + 1); namedExprs(e.named, d); break;
+      case 'filter': if (!FILTER_SET.has(String(e.name))) out.push(err('SN9003', `unknown filter ${String(e.name)}`)); expr(e.input, d + 1); exprs(e.args, d + 1); namedExprs(e.named, d); break;
       case 'cmp': if (!CMP_OPS.has(String(e.op))) out.push(err('SN9020', `unknown comparison ${String(e.op)}`)); expr(e.a, d + 1); expr(e.b, d + 1); break;
       case 'and': case 'or': expr(e.a, d + 1); expr(e.b, d + 1); break;
       case 'not': expr(e.a, d + 1); break;

@@ -1,4 +1,4 @@
-import { FILTERS, LOOKUPS, isSettingPath, type Expr, type FilterName, type LookupName } from '@hekana/sneferu-core';
+import { FILTERS, LOOKUPS, MAX_NAMED_ARGS, isSettingPath, type Expr, type FilterName, type LookupName } from '@hekana/sneferu-core';
 
 type Tok = { k: 'id' | 'str' | 'num' | 'op' | 'punc'; v: string };
 const FILTER_SET = new Set<string>(FILTERS);
@@ -46,8 +46,12 @@ class P {
       const name = this.eat('id').v;
       if (!FILTER_SET.has(name)) throw new Error(`unknown filter '${name}'`);
       const args: Expr[] = [];
-      if (this.is('punc', ':')) { this.eat(); args.push(this.primary()); while (this.is('punc', ',')) { this.eat(); args.push(this.primary()); } }
-      e = { k: 'filter', name: name as FilterName, input: e, args };
+      const named: Record<string, Expr> = Object.create(null) as Record<string, Expr>;
+      if (this.is('punc', ':')) {
+        this.eat();
+        this.argList(args, named, name === 't' ? 'the t filter' : undefined);
+      }
+      e = { k: 'filter', name: name as FilterName, input: e, args, ...(Object.keys(named).length ? { named: { ...named } } : {}) };
     }
     return e;
   }
@@ -60,6 +64,24 @@ class P {
     if (this.is('id', 'contains')) { this.eat(); return { k: 'cmp', op: 'contains', a, b: this.primary() }; }
     return a;
   }
+  /** `a, b, name: c`: positional first, then `name: value` (only where the caller allows named arguments). */
+  argList(args: Expr[], named: Record<string, Expr>, allowNamedFor: string | undefined): void {
+    do {
+      const k = this.peek();
+      if (k?.k === 'id' && this.peek(1)?.k === 'punc' && this.peek(1)?.v === ':') {
+        if (!allowNamedFor) throw new Error(`named arguments (${k.v}: ...) are only for t, as in 'cart.items' | t: count: n`);
+        this.eat(); this.eat('punc', ':');
+        if (Object.hasOwn(named, k.v)) throw new Error(`argument '${k.v}' is given twice`);
+        if (Object.keys(named).length >= MAX_NAMED_ARGS) throw new Error(`${allowNamedFor} takes at most ${MAX_NAMED_ARGS} named arguments`);
+        if (k.v === '__proto__') throw new Error("'__proto__' is not an argument name");
+        named[k.v] = this.primary();
+      } else {
+        if (Object.keys(named).length) throw new Error('positional arguments come before named ones');
+        args.push(this.primary());
+      }
+    } while (this.is('punc', ',') && this.eat());
+  }
+
   primary(): Expr {
     const t = this.peek();
     if (!t) throw new Error('unexpected end');
@@ -73,6 +95,7 @@ class P {
         if (!LOOKUP_SET.has(t.v)) throw new Error(`'${t.v}' is not callable`);
         this.eat(); this.eat('punc', '(');
         const args: Expr[] = [];
+        const lookupNamed: Record<string, Expr> = Object.create(null) as Record<string, Expr>;
         if (t.v === 'collection' || t.v === 'product' || t.v === 'menu') args.push(this.handleArg(t.v));
         else if (t.v === 'collections') { if (!this.is('punc', ')')) throw new Error('collections() takes no arguments'); }
         else if (t.v === 'url') {
@@ -80,11 +103,16 @@ class P {
           args.push(this.expr());
           if (!this.is('punc', ')')) throw new Error('url() takes one argument: a path or an expression');
         }
+        else if (t.v === 't' && !this.is('punc', ')')) {
+          if (this.peek()?.k !== 'str') throw new Error("t() takes literal arguments: the key as a quoted string, then optional name: value arguments");
+          args.push(this.primary());
+          if (this.is('punc', ',')) { this.eat(); this.argList([], lookupNamed, 't()'); }
+        }
         else if (!this.is('punc', ')')) {
           do { const a = this.peek(); if (!a || (a.k !== 'str' && a.k !== 'num')) throw new Error(`${t.v}() takes literal arguments`); args.push(this.primary()); } while (this.is('punc', ',') && this.eat());
         }
         this.eat('punc', ')');
-        const lookup: Expr = { k: 'lookup', fn: t.v as LookupName, args };
+        const lookup: Expr = { k: 'lookup', fn: t.v as LookupName, args, ...(Object.keys(lookupNamed).length ? { named: { ...lookupNamed } } : {}) };
         const p = this.tail();
         return p.length ? { k: 'path', p, from: lookup } : lookup;
       }

@@ -37,12 +37,12 @@ function tagValues(input: unknown, prefix: unknown, locale: string): string[] {
   return out;
 }
 
-type Impl = (input: unknown, args: unknown[], ctx: RenderContext) => unknown;
+type Impl = (input: unknown, args: unknown[], ctx: RenderContext, named?: Record<string, unknown>) => unknown;
 
 const CORE_FILTERS: Partial<Record<FilterName, Impl>> = {
   money: (i, a, c) => money(i, a, c),
   img: (i, a, c) => c.imageUrl(i, typeof a[0] === 'number' ? a[0] : undefined),
-  t: (i, _a, c) => cap(translate(c, cap(toStr(i)))),
+  t: (i, _a, c, n) => cap(translate(c, cap(toStr(i)), n)),
   escape: (i) => cap(toStr(i)),
   upcase: (i) => cap(toStr(i)).toUpperCase(),
   downcase: (i) => cap(toStr(i)).toLowerCase(),

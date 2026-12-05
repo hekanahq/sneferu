@@ -39,7 +39,7 @@ const d = (group: FilterGroup, input: string, args: string, doc: string, ...exam
 
 export const FILTER_REFERENCE: Record<FilterName, FilterDoc> = {
   // ---- general -------------------------------------------------------------------------
-  t: d('General', 'translation key', 'optional named variables (see translations)', 'Looks the key up in `locales/<locale>.json`, falling back to the default locale, then the key itself.', ["'nothing.here' | t", 'nothing.here']),
+  t: d('General', 'translation key', 'optional named arguments: count: n and your own names', 'Looks the key up in `locales/<locale>.json` (nested keys are written with dots), falling back to the default locale, then the key itself. `count: n` picks the plural form for n in the page language (zero, one, two, few, many or other), and every other name fills `{{ name }}` in the text. Arguments are plain values, escaped on output and never read as template code.', ["'nothing.here' | t", 'nothing.here'], ["'nothing.here' | t: count: 2", 'nothing.here']),
   img: d('General', 'image reference', 'optional width', 'A URL for the image, sized to the nearest width the host offers.'),
   escape: d('General', 'any', 'none', 'Converts to a string. Output is escaped anyway.', ["'a & b' | escape", 'a & b']),
   default: d('General', 'any', 'fallback', 'The fallback when the input is nil, an empty string or an empty array.', ["nil | default: 'n/a'", 'n/a'], ["'x' | default: 'n/a'", 'x']),

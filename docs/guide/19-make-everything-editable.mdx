@@ -110,6 +110,8 @@ including the words the commerce tags print themselves (`add_to_cart`,
 renderPage(artifact, { template, ctx, registry, locale_overrides: { ar: { sale: 'تخفيض' } } });
 ```
 
+Nested and plural keys are listed by their full dotted name, so a merchant can change one plural form without touching the others: `locale_overrides: { en: { 'items.one': 'a single piece' } }` changes only the `one` form of `items` (`cart.empty.title` works the same for a nested key). An override applies only to a key the theme has, and is cut at 500 characters.
+
 A key that is not listed, a value that is not a string, more than 500 keys or
 500 characters of text are ignored.
 

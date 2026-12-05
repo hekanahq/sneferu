@@ -1,5 +1,6 @@
 export * from './diagnostics';
 export * from './version';
+export * from './locale';
 export * from './filter-reference';
 export * from './policy';
 export * from './ir';

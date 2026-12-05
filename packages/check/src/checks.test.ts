@@ -282,3 +282,28 @@ describe('output', () => {
     expect(() => checkTheme('/nonexistent-snf-dir')).toThrow(/not a theme folder/);
   });
 });
+
+describe('translations with nested and plural keys', () => {
+  const en = { items: { one: '{{ count }} item', other: '{{ count }} items' }, cart: { empty: { title: 'Empty' } } };
+  const ar = { items: { zero: 'لا شيء', one: 'واحد', two: 'اثنان', few: '{{ count }} عناصر', many: '{{ count }} عنصرًا', other: '{{ count }} عنصر' }, cart: { empty: { title: 'فارغة' } } };
+  const tpl = "<p>{{ 'items' | t: count: 3 }} {{ t('cart.empty.title') }} {{ t('items', count: 2) }}</p>";
+
+  it('TranslationKeyExists accepts nested keys and a plural key given by its base name', () => {
+    const dir = theme({ 'locales/en.json': en, 'locales/ar.json': ar, 'templates/index.snf': tpl });
+    expect(run(dir, 'TranslationKeyExists')).toEqual([]);
+  });
+  it('TranslationKeyExists still reports a key that is nowhere', () => {
+    const dir = theme({ 'locales/en.json': en, 'locales/ar.json': ar, 'templates/index.snf': "{{ t('cart.missing', x: 1) }} {{ 'nope' | t: count: 1 }}" });
+    expect(run(dir, 'TranslationKeyExists').map((f) => f.data?.key)).toEqual(['cart.missing', 'nope']);
+  });
+  it('MatchingTranslations accepts different plural forms per language and nested keys that match', () => {
+    const dir = theme({ 'locales/en.json': en, 'locales/ar.json': ar, 'templates/index.snf': tpl });
+    expect(run(dir, 'MatchingTranslations')).toEqual([]);
+  });
+  it('MatchingTranslations reports a nested key missing in the other language, and a plural with no other form', () => {
+    const dir = theme({ 'locales/en.json': { ...en, cart: { empty: { title: 'Empty', body: 'Add something' } } }, 'locales/ar.json': { ...ar, items: { one: 'واحد' } }, 'templates/index.snf': tpl });
+    const keys = run(dir, 'MatchingTranslations').map((f) => f.data?.key).sort();
+    expect(keys).toContain('cart.empty.body');
+    expect(keys).toContain('items.other');
+  });
+});

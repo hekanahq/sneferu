@@ -32,16 +32,17 @@ A URL for the image, sized to the nearest width the host offers.
 
 ### `t`
 
-Looks the key up in `locales/<locale>.json`, falling back to the default locale, then the key itself.
+Looks the key up in `locales/<locale>.json` (nested keys are written with dots), falling back to the default locale, then the key itself. `count: n` picks the plural form for n in the page language (zero, one, two, few, many or other), and every other name fills `{{ name }}` in the text. Arguments are plain values, escaped on output and never read as template code.
 
 | | |
 |---|---|
 | Input | translation key |
-| Arguments | optional named variables (see translations) |
+| Arguments | optional named arguments: count: n and your own names |
 
 | Example | Result |
 |---|---|
 | `{{ 'nothing.here' \| t }}` | `nothing.here` |
+| `{{ 'nothing.here' \| t: count: 2 }}` | `nothing.here` |
 
 ### `escape`
 

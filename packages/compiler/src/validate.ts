@@ -91,13 +91,15 @@ export function validateTemplate(
           else if (a.k === 'lit' && (typeof a.v !== 'string' || !opts.tokenPaths.has(a.v))) out.push(err('SN3063', `token(${JSON.stringify(a.v)}): not a token; ${closest(String(a.v), [...opts.tokenPaths]) ? `did you mean '${closest(String(a.v), [...opts.tokenPaths])}'?` : "see the token reference for the list of paths"}`, at(n)));
         }
         if ((e.fn === 'collection' || e.fn === 'product' || e.fn === 'menu') && e.args[0]?.k === 'path') checkSetting(e.args[0].p, [e.fn], `${e.fn}(${e.args[0].p.join('.')})`, n);
-        e.args.forEach((a) => exprs(a, n, d + 1)); break;
+        e.args.forEach((a) => exprs(a, n, d + 1));
+        Object.values(e.named ?? {}).forEach((a) => exprs(a, n, d + 1));
+        break;
       case 'path':
         if (!e.from) { pageObject(e.p[0], n); readBeforeAssign(e.p[0], n); }
         exprs(e.from, n, d + 1); break;
       case 'cmp': case 'and': case 'or': exprs(e.a, n, d + 1); exprs(e.b, n, d + 1); break;
       case 'not': exprs(e.a, n, d + 1); break;
-      case 'filter': exprs(e.input, n, d + 1); e.args.forEach((a) => exprs(a, n, d + 1)); break;
+      case 'filter': exprs(e.input, n, d + 1); e.args.forEach((a) => exprs(a, n, d + 1)); Object.values(e.named ?? {}).forEach((a) => exprs(a, n, d + 1)); break;
       default: break;
     }
   };

@@ -1,5 +1,5 @@
 import { parseTemplate } from '@hekana/sneferu-compiler';
-import { isTemplateFile } from '@hekana/sneferu-core';
+import { hasTranslation, isPluralCategory, isTemplateFile } from '@hekana/sneferu-core';
 import { parseTree, findNodeAtLocation, type Node as JsonNode } from 'jsonc-parser';
 import { kindOf, schemaOf, settingsOf, type ThemeIndex } from './theme-index';
 
@@ -27,12 +27,18 @@ export interface Finding {
 }
 
 const ARABIC = /[؀-ۿ]/;
-const T_CALL = /\bt\(\s*(['"])([^'"]+)\1\s*\)/g;
+const T_CALL = /\bt\(\s*(['"])([^'"]+)\1\s*[,)]/g;
 const T_FILTER = /(['"])([^'"{}]+)\1\s*\|\s*t\b/g;
 
 /** Every `{{ … }}` / `{% … %}` span in a template, so strings outside expressions are ignored. */
 function exprSpans(text: string): { start: number; body: string }[] {
   return [...text.matchAll(/\{\{([\s\S]*?)\}\}|\{%([\s\S]*?)%\}/g)].map((m) => ({ start: m.index! + 2, body: m[1] ?? m[2] ?? '' }));
+}
+
+/** A plural form (`items.few`) the other language does not list is fine when it has the plural at all (`items.other`): languages need different forms. */
+function pluralFormCovered(key: string, other: Map<string, unknown>): boolean {
+  const i = key.lastIndexOf('.');
+  return i > 0 && isPluralCategory(key.slice(i + 1)) && other.has(`${key.slice(0, i)}.other`);
 }
 
 export function translationRefs(text: string): { key: string; offset: number; length: number }[] {
@@ -119,7 +125,7 @@ export function runBaseChecks(theme: ThemeIndex, opts: { assetSizeWarnKb?: numbe
   if (defMap) {
     for (const [rel, text] of texts) {
       for (const r of translationRefs(text)) {
-        if (!defMap.has(r.key)) out.push({ check: 'TranslationKeyExists', severity: 'warning', message: `"${r.key}" is not in locales/${def}.json; the page shows the key itself`, rel, offset: r.offset, length: r.length, data: { key: r.key } });
+        if (!hasTranslation((k) => defMap.has(k), r.key)) out.push({ check: 'TranslationKeyExists', severity: 'warning', message: `"${r.key}" is not in locales/${def}.json; the page shows the key itself`, rel, offset: r.offset, length: r.length, data: { key: r.key } });
       }
     }
   }
@@ -129,7 +135,7 @@ export function runBaseChecks(theme: ThemeIndex, opts: { assetSizeWarnKb?: numbe
       if (a === b) continue;
       const A = theme.locales.get(a)!; const B = theme.locales.get(b)!;
       for (const [k, v] of A) {
-        if (!B.has(k)) out.push({ check: 'MatchingTranslations', severity: 'warning', message: `"${k}" has no ${b} translation (locales/${b}.json)`, rel: `locales/${a}.json`, offset: v.offset, length: v.length, data: { key: k, value: v.value, to: `locales/${b}.json` } });
+        if (!B.has(k) && !pluralFormCovered(k, B)) out.push({ check: 'MatchingTranslations', severity: 'warning', message: `"${k}" has no ${b} translation (locales/${b}.json)`, rel: `locales/${a}.json`, offset: v.offset, length: v.length, data: { key: k, value: v.value, to: `locales/${b}.json` } });
       }
     }
   }

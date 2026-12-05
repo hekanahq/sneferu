@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { parseTree, findNodeAtLocation, type Node as JsonNode } from 'jsonc-parser';
-import { isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSIONS } from '@hekana/sneferu-core';
+import { isTemplateFile, MAX_LOCALE_DEPTH, stripTemplateExtension, TEMPLATE_EXTENSIONS } from '@hekana/sneferu-core';
 
 /** Text of open editors, by absolute path; wins over the file on disk. */
 export type Overlay = ReadonlyMap<string, string>;
@@ -83,11 +83,19 @@ export function translationsOf(json: string): Map<string, Translation> {
   const out = new Map<string, Translation>();
   const tree = parseTree(json);
   if (!tree || tree.type !== 'object') return out;
-  for (const p of tree.children ?? []) {
-    const k = p.children?.[0];
-    const v = p.children?.[1];
-    if (k && typeof k.value === 'string') out.set(k.value, { value: typeof v?.value === 'string' ? v.value : '', offset: k.offset, length: k.length });
-  }
+  // nested objects and plural objects read as dotted keys (`cart.empty.title`, `items.one`), like the compiler flattens them
+  const walk = (node: JsonNode, prefix: string, depth: number): void => {
+    for (const p of node.children ?? []) {
+      const k = p.children?.[0];
+      const v = p.children?.[1];
+      if (!k || typeof k.value !== 'string') continue;
+      const path = prefix ? `${prefix}.${k.value}` : k.value;
+      if (v?.type === 'object') {
+        if (depth <= MAX_LOCALE_DEPTH + 1) walk(v, path, depth + 1);
+      } else out.set(path, { value: typeof v?.value === 'string' ? v.value : '', offset: k.offset, length: k.length });
+    }
+  };
+  walk(tree, '', 1);
   return out;
 }
 

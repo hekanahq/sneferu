@@ -18,10 +18,10 @@ function exprs(e: Expr | undefined, visit: (e: Expr) => void, d = 0): void {
   visit(e);
   switch (e.k) {
     case 'path': exprs(e.from, visit, d + 1); break;
-    case 'lookup': e.args.forEach((a) => exprs(a, visit, d + 1)); break;
+    case 'lookup': e.args.forEach((a) => exprs(a, visit, d + 1)); Object.values(e.named ?? {}).forEach((a) => exprs(a, visit, d + 1)); break;
     case 'cmp': case 'and': case 'or': exprs(e.a, visit, d + 1); exprs(e.b, visit, d + 1); break;
     case 'not': exprs(e.a, visit, d + 1); break;
-    case 'filter': exprs(e.input, visit, d + 1); e.args.forEach((a) => exprs(a, visit, d + 1)); break;
+    case 'filter': exprs(e.input, visit, d + 1); e.args.forEach((a) => exprs(a, visit, d + 1)); Object.values(e.named ?? {}).forEach((a) => exprs(a, visit, d + 1)); break;
     default: break;
   }
 }
