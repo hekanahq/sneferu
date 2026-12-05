@@ -57,7 +57,7 @@ describe('colour schemes', () => {
       expect(r.html).toMatch(/<section class="sn-[a-z0-9-]+ hk-scheme-dusk">/);
       expect(r.tokenCss).toContain('[data-hk-theme="schemes-demo"] .hk-scheme-light{');
       expect(r.tokenCss).toContain('[data-hk-theme="schemes-demo"] .hk-scheme-dusk{');
-      expect(r.tokenCss).toContain('background:linear-gradient(135deg, #1F2937, #111827);color:#F9FAFB');
+      expect(r.tokenCss).toContain(':where([data-hk-theme="schemes-demo"] .hk-scheme-dusk){background:linear-gradient(135deg, #1F2937, #111827);color:#F9FAFB}');
     });
   }
 

@@ -77,17 +77,23 @@ describe('colour scheme CSS', () => {
   const { schemes } = normalizeColorSchemes({ light, dusk: { label: 'Dusk', background: 'linear-gradient(135deg, #1F2937, #111827)', text: '#F9FAFB' } });
   const rules = colorSchemeRules(schemes, '[data-hk-theme="x"]');
   it('writes one rule per scheme that sets the scheme variables, remaps the theme variables and paints', () => {
-    expect(rules).toHaveLength(2);
+    expect(rules).toHaveLength(4);
     expect(rules[0]).toBe(
-      '[data-hk-theme="x"] .hk-scheme-light{--hk-scheme-background:#FFFFFF;--hk-scheme-text:#111827;--hk-scheme-accent:#B45309;--hk-scheme-button:#B45309;--hk-scheme-button-text:#FFFFFF;--hk-scheme-border:#E5E7EB;'
+      '[data-hk-theme="x"] .hk-scheme-light{--hk-scheme-background:#FFFFFF;--hk-scheme-fill:#FFFFFF;--hk-scheme-text:#111827;--hk-scheme-accent:#B45309;--hk-scheme-button:#B45309;--hk-scheme-button-text:#FFFFFF;--hk-scheme-border:#E5E7EB;'
       + '--hk-color-background:#FFFFFF;--hk-color-text:#111827;--hk-color-accent:#B45309;--hk-color-on-accent:#FFFFFF;--color-background:#FFFFFF;--color-text:#111827;--color-accent:#B45309;'
-      + '--hk-btn-bg:#B45309;--hk-btn-fg:#FFFFFF;--hk-btn-border:#B45309;--hk-border-color:#E5E7EB;background:#FFFFFF;color:#111827}',
+      + '--hk-btn-bg:#B45309;--hk-btn-fg:#FFFFFF;--hk-btn-border:#B45309;--hk-border-color:#E5E7EB}',
     );
+    expect(rules[1]).toBe(':where([data-hk-theme="x"] .hk-scheme-light){background:#FFFFFF;color:#111827}');
   });
   it('a gradient paints the background and a solid stands in for the colour variables', () => {
-    expect(rules[1]).toContain('background:linear-gradient(135deg, #1F2937, #111827);color:#F9FAFB');
-    expect(rules[1]).toContain('--hk-color-background:#1F2937');
-    expect(rules[1]).toContain('--hk-border-color:color-mix(in srgb,#F9FAFB 20%,transparent)');
+    expect(rules[3]).toBe(':where([data-hk-theme="x"] .hk-scheme-dusk){background:linear-gradient(135deg, #1F2937, #111827);color:#F9FAFB}');
+    expect(rules[2]).toContain('--hk-scheme-fill:linear-gradient(135deg, #1F2937, #111827)');
+    expect(rules[2]).toContain('--hk-scheme-background:#1F2937;');
+    expect(rules[2]).toContain('--hk-color-background:#1F2937');
+    expect(rules[2]).toContain('--hk-border-color:color-mix(in srgb,#F9FAFB 20%,transparent)');
+  });
+  it('the paint has no specificity, so a media overlay that mixes --hk-scheme-background keeps its own translucent fill', () => {
+    expect(rules.filter((r) => r.includes('background:') && !r.includes('--hk-scheme')).every((r) => r.startsWith(':where('))).toBe(true);
   });
   it('uses no physical properties', () => {
     expect(rules.join('')).not.toMatch(/left|right/);

@@ -160,11 +160,11 @@ labels come from the theme, so write only the setting:
 
 `hk-section` and `hk-container` take `scheme` and add the class
 `hk-scheme-<id>`. The page carries one rule per scheme, under the theme root,
-that sets `--hk-scheme-background`, `--hk-scheme-text`, `--hk-scheme-accent`,
+that sets `--hk-scheme-background` (always a single colour; the first of a gradient), `--hk-scheme-fill` (the full background, gradient included), `--hk-scheme-text`, `--hk-scheme-accent`,
 `--hk-scheme-button`, `--hk-scheme-button-text` and `--hk-scheme-border`,
 remaps `--hk-color-background`, `--hk-color-text`, `--hk-color-accent`,
 `--hk-color-on-accent`, `--hk-btn-bg`, `--hk-btn-fg`, `--hk-btn-border` and
-`--hk-border-color`, and paints `background` and `color`. Inside the section
+`--hk-border-color`, and, in a second rule with no specificity so anything more specific wins, paints `background` and `color`. A media overlay of type `scheme` reads `--hk-scheme-background`. Inside the section
 your own CSS, written with the `--hk-*` variables, follows the scheme with no
 extra rules.
 

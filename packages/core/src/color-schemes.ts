@@ -165,7 +165,7 @@ export function schemeSolid(background: string): string {
 }
 
 /**
- * The CSS for the schemes, one rule per scheme on `.hk-scheme-<id>` under the
+ * The CSS for the schemes, a variables rule and a paint rule per scheme on `.hk-scheme-<id>` under the
  * given scope. The rule sets the scheme variables, remaps the theme colour
  * and button variables so the section's own CSS follows, and paints the
  * background and text colour.
@@ -175,15 +175,16 @@ export function colorSchemeRules(schemes: Readonly<Record<string, ColorScheme>>,
     const solid = schemeSolid(s.background);
     const border = s.border === s.text ? 'color-mix(in srgb,' + s.text + ' 20%,transparent)' : s.border;
     const d = [
-      `--hk-scheme-background:${s.background}`, `--hk-scheme-text:${s.text}`, `--hk-scheme-accent:${s.accent}`, `--hk-scheme-button:${s.button}`,
+      `--hk-scheme-background:${solid}`, `--hk-scheme-fill:${s.background}`, `--hk-scheme-text:${s.text}`, `--hk-scheme-accent:${s.accent}`, `--hk-scheme-button:${s.button}`,
       `--hk-scheme-button-text:${s.buttonText}`, `--hk-scheme-border:${border}`,
       `--hk-color-background:${solid}`, `--hk-color-text:${s.text}`, `--hk-color-accent:${s.accent}`, `--hk-color-on-accent:${s.buttonText}`,
       `--color-background:${solid}`, `--color-text:${s.text}`, `--color-accent:${s.accent}`,
       `--hk-btn-bg:${s.button}`, `--hk-btn-fg:${s.buttonText}`, `--hk-btn-border:${s.button}`, `--hk-border-color:${border}`,
-      `background:${s.background}`, `color:${s.text}`,
     ];
-    return `${scope} .${COLOR_SCHEME_CLASS_PREFIX}${id}{${d.join(';')}}`;
-  });
+    // The paint is zero-specificity so a tag that uses the scheme variables itself (a media overlay
+    // mixing --hk-scheme-background) or a section with its own background is not overridden.
+    return [`${scope} .${COLOR_SCHEME_CLASS_PREFIX}${id}{${d.join(';')}}`, `:where(${scope} .${COLOR_SCHEME_CLASS_PREFIX}${id}){background:${s.background};color:${s.text}}`];
+  }).flat();
 }
 
 /** The class a section carries to use a scheme, or `undefined` for an id that is not valid. */
