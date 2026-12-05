@@ -6,7 +6,7 @@
       "settings": {
         "menu": "",
         "about_text": {
-          "ar": "ارتدي طاقة الكرتون بتاعتك.",
+          "ar": "ارتدِ طاقية الكرتون الخاصة بك.",
           "en": "Wear Your Cartoon Energy."
         }
       },
@@ -16,7 +16,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },

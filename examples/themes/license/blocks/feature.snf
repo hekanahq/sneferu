@@ -16,7 +16,7 @@
           "ar": "الميزة"
         },
         "default": {
-          "ar": "مفتاح الترخيص على الإيميل بعد الدفع",
+          "ar": "مفتاح الترخيص على البريد الإلكتروني بعد الدفع",
           "en": "Licence key by email after payment"
         },
         "localized": true,

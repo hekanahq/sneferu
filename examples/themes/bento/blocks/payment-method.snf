@@ -17,7 +17,7 @@
           "ar": "الاسم"
         },
         "default": {
-          "ar": "كارت بنكي",
+          "ar": "بطاقة بنكي",
           "en": "Bank card"
         },
         "localized": true,

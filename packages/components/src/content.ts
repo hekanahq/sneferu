@@ -133,7 +133,7 @@ export const hkCard: HkTag = {
     border: { type: 'boolean', label: L('حد', 'Border'), default: false },
     shadow: { type: 'select', label: L('ظل', 'Shadow'), options: ['none', 'sm', 'md', 'lg'], default: 'none' },
   },
-  allowedParents: '*', allowedChildren: '*', responsive: ['padding'], bindable: '*', editor: ed('كارت', 'Card', 'ui'),
+  allowedParents: '*', allowedChildren: '*', responsive: ['padding'], bindable: '*', editor: ed('بطاقة', 'Card', 'ui'),
   render(p, c) {
     const s = `.sn-${c.id}`;
     const bg = colorVar(p.background); if (bg) c.css(`${s}{background:${bg}}`);

@@ -149,7 +149,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/contact",

@@ -83,7 +83,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "تسوّق دلوقتي",
+          "ar": "تسوّق الآن",
           "en": "Shop now"
         },
         "localized": true,
@@ -101,7 +101,7 @@
         "type": "text",
         "label": {
           "en": "Price tag text (empty hides it)",
-          "ar": "نص شارة السعر (فاضي يخفيها)"
+          "ar": "نص شارة السعر (يُخفى إذا كان فارغًاا)"
         },
         "default": {
           "ar": "دفاتر وأقلام",

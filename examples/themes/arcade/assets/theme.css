@@ -294,7 +294,7 @@ form.arc-search input, .arc-search input { min-height: 44px; min-width: 0; paddi
 .arc-footer-brand { font-size: 22px; font-weight: 700; }
 .arc-footer-col { display: grid; gap: 2px; align-content: start; }
 .arc-footer-links { display: grid; }
-.arc-footer-links a { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; color: var(--hk-color-muted); }
+.arc-footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--hk-color-muted); }
 .arc-footer-links a:hover, .arc-footer-links a[aria-current='true'] { color: var(--arc-cyan); }
 .arc-footer-deep { padding-inline-start: 14px; }
 .arc-footer-contact { display: grid; gap: 4px; align-content: start; }

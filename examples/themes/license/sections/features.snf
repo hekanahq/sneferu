@@ -47,6 +47,22 @@
         "localized": true,
         "maxLength": 80
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Features",
+          "ar": "المميزات"
+        },
+        "blocks": [
+          {
+            "type": "feature"
+          },
+          {
+            "type": "feature"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

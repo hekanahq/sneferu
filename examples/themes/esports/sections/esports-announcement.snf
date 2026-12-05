@@ -27,7 +27,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "الكود بيوصلك على الإيميل أول ما الدفع الأونلاين يتأكد",
+          "ar": "يصلك الكود على البريد الإلكتروني فور تأكيد الدفع أونلاين",
           "en": "Codes arrive by email right after online payment"
         },
         "localized": true,

@@ -58,7 +58,7 @@
         },
         "default": {
           "en": "Pottery, macrame and baskets, from the studio to your door.",
-          "ar": "فخار ومكرمية وسلال، من الاستوديو لحد باب بيتك."
+          "ar": "فخار ومكرمية وسلال، من الاستوديو حتى باب بيتك."
         },
         "localized": true,
         "maxLength": 120
@@ -71,7 +71,7 @@
         },
         "default": {
           "en": "Shop now",
-          "ar": "تسوق الآن"
+          "ar": "تسوّق الآن"
         },
         "localized": true,
         "maxLength": 30

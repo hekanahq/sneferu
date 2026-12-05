@@ -56,7 +56,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "كاب يكمل اللوك",
+          "ar": "كاب يأكمل الإطلالة",
           "en": "A cap to finish the fit"
         },
         "maxLength": 50
@@ -69,7 +69,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "كابات بخامة تقيلة ومقاس بيتظبط.",
+          "ar": "قبعات بخامة ثقيلة ومقاس قابل للتعديل.",
           "en": "Heavy cotton caps with an adjustable fit."
         },
         "maxLength": 120
@@ -82,7 +82,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "شوف الكابات",
+          "ar": "تصفّح القبعات",
           "en": "See the caps"
         },
         "maxLength": 24

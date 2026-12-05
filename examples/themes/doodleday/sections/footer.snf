@@ -63,7 +63,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (the link columns show when none is picked or it has no links)",
-          "ar": "القائمة (أعمدة الروابط بتظهر لو مفيش قائمة أو مفيهاش روابط)"
+          "ar": "القائمة (تظهر أعمدة الروابط إذا لم توجد قائمة أو كانت بلا روابط)"
         },
         "default": ""
       },
@@ -122,7 +122,7 @@
           "ar": "عنوان النشرة"
         },
         "default": {
-          "ar": "خليك على اطلاع",
+          "ar": "ابقَ على اطلاع",
           "en": "Stay in the loop"
         },
         "localized": true,
@@ -139,7 +139,7 @@
           "ar": "نص النشرة"
         },
         "default": {
-          "ar": "عروض وجديد المتجر على الإيميل.",
+          "ar": "عروض وجديد المتجر على البريد الإلكتروني.",
           "en": "Offers and news from the store, by email."
         },
         "localized": true,

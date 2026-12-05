@@ -8,7 +8,7 @@
         <div class="hy-empty">
           <span class="hy-tile" aria-hidden="true"><hk-icon name="shopping-cart" /></span>
           {% if section.settings.empty_image %}
-            <hk-image src="{{ section.settings.empty_image }}" alt="" width="240" />
+            <hk-image src="{{ section.settings.empty_image }}" alt="" width="240" height="240" />
           {% endif %}
           {% if section.settings.empty_title %}
             <h2 class="hy-empty-title">{{ section.settings.empty_title }}</h2>
@@ -92,7 +92,7 @@
           "ar": "ملاحظة تحت المجموع"
         },
         "default": {
-          "ar": "الشحن والخصومات بتتحسب في الخطوة الجاية.",
+          "ar": "يُحتسب الشحن والخصومات في الخطوة التالية.",
           "en": "Shipping and discounts are worked out at checkout."
         },
         "localized": true,
@@ -113,7 +113,7 @@
           "ar": "نص متابعة التسوق"
         },
         "default": {
-          "ar": "كمل تسوق",
+          "ar": "متابعة التسوق",
           "en": "Continue shopping"
         },
         "localized": true,
@@ -150,7 +150,7 @@
           "ar": "عنوان السلة الفاضية"
         },
         "default": {
-          "ar": "سلتك فاضية",
+          "ar": "سلتك فارغة",
           "en": "Your cart is empty"
         },
         "localized": true,
@@ -163,7 +163,7 @@
           "ar": "نص السلة الفاضية"
         },
         "default": {
-          "ar": "ضيف منتجات وهتلاقيها هنا.",
+          "ar": "أضف منتجات وستجدها هنا.",
           "en": "Add products and they will show up here."
         },
         "localized": true,

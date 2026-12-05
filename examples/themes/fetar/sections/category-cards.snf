@@ -11,7 +11,7 @@
   {
     "name": {
       "en": "Category cards",
-      "ar": "كروت الأقسام"
+      "ar": "بطاقات الأقسام"
     },
     "version": 1,
     "settings": {
@@ -35,7 +35,7 @@
       {
         "name": {
           "en": "Three cards",
-          "ar": "ثلاثة كروت"
+          "ar": "ثلاثة بطاقات"
         },
         "blocks": [
           {

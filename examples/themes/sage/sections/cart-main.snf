@@ -102,7 +102,7 @@
           "ar": "نص متابعة التسوق"
         },
         "default": {
-          "ar": "كمّل التسوّق",
+          "ar": "متابعة التسوّق",
           "en": "Keep shopping"
         },
         "localized": true,
@@ -131,7 +131,7 @@
           "ar": "عنوان السلة الفاضية"
         },
         "default": {
-          "ar": "السلة فاضية",
+          "ar": "السلة فارغة",
           "en": "Your cart is empty"
         },
         "localized": true,
@@ -144,7 +144,7 @@
           "ar": "نص السلة الفاضية"
         },
         "default": {
-          "ar": "اختار منتجاتك وهتلاقيها هنا.",
+          "ar": "اختر منتجاتك وستجدها هنا.",
           "en": "Pick your products and they will show up here."
         },
         "localized": true,

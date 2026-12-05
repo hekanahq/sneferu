@@ -13,7 +13,7 @@ export function controllersBundle(): string | undefined {
  */
 const STRINGS = {
   en: { add_to_cart: 'Add to cart', added: 'Added to the cart', sold_out: 'Sold out', money: 'EGP {n}', remove: 'Remove', subtotal: 'Subtotal', checkout: 'Checkout', empty: 'Your cart is empty', quantity: 'Quantity', increase: 'Increase quantity', decrease: 'Decrease quantity', add_failed: 'Could not add to the cart. Try again.', close: 'Close' },
-  ar: { add_to_cart: 'أضف للسلة', added: 'اتضاف للسلة', sold_out: 'نفد المخزون', money: '{n} ج.م', remove: 'حذف', subtotal: 'المجموع', checkout: 'إتمام الشراء', empty: 'سلتك فاضية', quantity: 'الكمية', increase: 'زوّد الكمية', decrease: 'قلّل الكمية', add_failed: 'ماقدرناش نضيفه للسلة، جرّب تاني', close: 'إغلاق' },
+  ar: { add_to_cart: 'أضف للسلة', added: 'تمت الإضافة إلى السلة', sold_out: 'نفد المخزون', money: '{n} ج.م', remove: 'حذف', subtotal: 'المجموع', checkout: 'إتمام الشراء', empty: 'سلتك فاضية', quantity: 'الكمية', increase: 'زوّد الكمية', decrease: 'قلّل الكمية', add_failed: 'تعذّرت إضافته إلى السلة، حاول مرة أخرى', close: 'إغلاق' },
 } as const;
 const HOST_BODY = `
 import { startControllers } from '/__controllers.js';

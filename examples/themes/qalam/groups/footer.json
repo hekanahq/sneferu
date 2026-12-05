@@ -15,16 +15,16 @@
         },
         "show_newsletter": true,
         "newsletter_title": {
-          "ar": "محتاج طلبية كبيرة؟",
+          "ar": "هل تحتاج طلبية كبيرة؟",
           "en": "Need a larger order?"
         },
         "newsletter_text": {
-          "ar": "كلمنا على واتساب وقولنا اللي محتاجه.",
+          "ar": "تواصل معنا على واتساب وأخبرنا بما تحتاجه.",
           "en": "Message us on WhatsApp and tell us what you need."
         },
         "newsletter_label": {
           "en": "Contact us on WhatsApp",
-          "ar": "كلمنا على واتساب"
+          "ar": "تواصل معنا على واتساب"
         },
         "newsletter_link": "/contact",
         "show_language": true,
@@ -37,7 +37,7 @@
           "settings": {
             "title": {
               "en": "Shop",
-              "ar": "تسوق"
+              "ar": "تسوّق"
             }
           },
           "blocks": [
@@ -114,7 +114,7 @@
               "settings": {
                 "label": {
                   "en": "Contact",
-                  "ar": "تواصل معانا"
+                  "ar": "تواصل معنا"
                 },
                 "url": "/contact"
               }
@@ -139,7 +139,7 @@
           "settings": {
             "label": {
               "en": "Email",
-              "ar": "الإيميل"
+              "ar": "البريد الإلكتروني"
             },
             "url": "/contact",
             "icon": "mail"

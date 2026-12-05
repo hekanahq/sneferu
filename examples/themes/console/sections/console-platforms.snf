@@ -31,7 +31,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تسوق حسب المنصة",
+          "ar": "تسوّق حسب المنصة",
           "en": "Shop by platform"
         },
         "maxLength": 60
@@ -40,6 +40,22 @@
     "blocks": {
       "allowed": ["platform"],
       "max": 8
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Platforms",
+          "ar": "المنصات"
+        },
+        "blocks": [
+          {
+            "type": "platform"
+          },
+          {
+            "type": "platform"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

@@ -16,12 +16,12 @@
         {
           "id": "nav-all",
           "type": "menu-link",
-          "settings": { "label": { "ar": "كل الكروت", "en": "All cards" }, "url": "/products" },
+          "settings": { "label": { "ar": "كل البطاقات", "en": "All cards" }, "url": "/products" },
           "blocks": [
             {
               "id": "nav-all-gift",
               "type": "menu-sub-link",
-              "settings": { "label": { "ar": "كروت الهدايا", "en": "Gift cards" }, "url": "/category/gift-cards" }
+              "settings": { "label": { "ar": "بطاقات الهدايا", "en": "Gift cards" }, "url": "/category/gift-cards" }
             },
             {
               "id": "nav-all-currency",

@@ -85,7 +85,7 @@
               "type": "footer-link",
               "settings": {
                 "label": {
-                  "ar": "تواصل معانا",
+                  "ar": "تواصل معنا",
                   "en": "Contact us"
                 },
                 "url": "/pages/contact"
@@ -110,7 +110,7 @@
           "settings": {
             "icon": "message-circle",
             "text": {
-              "ar": "كلمنا من صفحة التواصل",
+              "ar": "تواصل معنا من صفحة التواصل",
               "en": "Reach us from the contact page"
             },
             "url": "/pages/contact"
@@ -121,7 +121,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "كارت بنكي",
+              "ar": "بطاقة بنكي",
               "en": "Bank card"
             },
             "icon": "credit-card"
@@ -132,7 +132,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "محفظة موبايل",
+              "ar": "محفظة هاتف",
               "en": "Mobile wallet"
             },
             "icon": "smartphone"

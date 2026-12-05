@@ -44,7 +44,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "اختار الحبوب اللي تناسبك كاملة أو مطحونة.",
+          "ar": "اختر الحبوب التي تناسبك كاملة أو مطحونة.",
           "en": "Choose the beans you like, whole or ground."
         },
         "localized": true,
@@ -57,7 +57,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "تسوق الحبوب",
+          "ar": "تسوّق الحبوب",
           "en": "Shop the beans"
         },
         "localized": true,

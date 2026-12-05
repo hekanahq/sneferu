@@ -6,14 +6,14 @@
       "settings": {
         "menu": "footer",
         "about_text": {
-          "ar": "كروت هدايا وشحن ألعاب بالجنيه المصري. الكود بيوصلك على الإيميل بعد الدفع الأونلاين.",
+          "ar": "بطاقات هدايا وشحن ألعاب بالجنيه المصري. يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Gift cards and game top-ups in Egyptian pounds. Your code arrives by email after online payment."
         },
         "copyright": { "ar": "جميع الحقوق محفوظة", "en": "All rights reserved" },
         "show_newsletter": true,
-        "newsletter_title": { "ar": "عروض الكروت على الإيميل", "en": "Card offers by email" },
+        "newsletter_title": { "ar": "عروض البطاقات على البريد الإلكتروني", "en": "Card offers by email" },
         "newsletter_text": {
-          "ar": "هنبعتلك الجديد والعروض من غير إزعاج.",
+          "ar": "سنرسل لك الجديد والعروض دون إزعاج.",
           "en": "We send new cards and offers, nothing more."
         },
         "newsletter_label": { "ar": "اشترك", "en": "Subscribe" },
@@ -24,17 +24,17 @@
         {
           "id": "col-shop",
           "type": "footer-column",
-          "settings": { "title": { "ar": "تسوق", "en": "Shop" } },
+          "settings": { "title": { "ar": "تسوّق", "en": "Shop" } },
           "blocks": [
             {
               "id": "col-shop-all",
               "type": "footer-link",
-              "settings": { "label": { "ar": "كل الكروت", "en": "All cards" }, "url": "/products" }
+              "settings": { "label": { "ar": "كل البطاقات", "en": "All cards" }, "url": "/products" }
             },
             {
               "id": "col-shop-gift",
               "type": "footer-link",
-              "settings": { "label": { "ar": "كروت الهدايا", "en": "Gift cards" }, "url": "/category/gift-cards" }
+              "settings": { "label": { "ar": "بطاقات الهدايا", "en": "Gift cards" }, "url": "/category/gift-cards" }
             },
             {
               "id": "col-shop-currency",
@@ -85,14 +85,14 @@
         {
           "id": "social-mail",
           "type": "social-link",
-          "settings": { "label": { "ar": "الإيميل", "en": "Email" }, "url": "/pages/contact", "icon": "mail" }
+          "settings": { "label": { "ar": "البريد الإلكتروني", "en": "Email" }, "url": "/pages/contact", "icon": "mail" }
         },
         {
           "id": "contact-mail",
           "type": "contact-line",
           "settings": {
             "icon": "mail",
-            "text": { "ar": "ردنا خلال يوم عمل", "en": "We reply within a working day" },
+            "text": { "ar": "نرد خلال يوم عمل", "en": "We reply within a working day" },
             "url": ""
           }
         },
@@ -108,12 +108,12 @@
         {
           "id": "pay-card",
           "type": "payment-method",
-          "settings": { "label": { "ar": "كارت بنكي", "en": "Bank card" }, "icon": "credit-card" }
+          "settings": { "label": { "ar": "بطاقة بنكي", "en": "Bank card" }, "icon": "credit-card" }
         },
         {
           "id": "pay-wallet",
           "type": "payment-method",
-          "settings": { "label": { "ar": "محفظة موبايل", "en": "Mobile wallet" }, "icon": "smartphone" }
+          "settings": { "label": { "ar": "محفظة هاتف", "en": "Mobile wallet" }, "icon": "smartphone" }
         },
         {
           "id": "pay-other",

@@ -20,7 +20,7 @@
           "ar": "السؤال"
         },
         "default": {
-          "ar": "المفتاح بيوصلني إزاي؟",
+          "ar": "كيف يصلني المفتاح؟",
           "en": "How do I receive my key?"
         },
         "localized": true,
@@ -33,7 +33,7 @@
           "ar": "الإجابة"
         },
         "default": {
-          "ar": "بعد ما الدفع أونلاين يتم، بيوصلك إيميل فيه مفتاح الترخيص ورابط التحميل.",
+          "ar": "بعد إتمام الدفع أونلاين يصلك بريد إلكتروني فيه مفتاح الترخيص ورابط التحميل.",
           "en": "Once your online payment goes through, you get an email with the licence key and the download link."
         },
         "localized": true,

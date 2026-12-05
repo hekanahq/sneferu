@@ -28,7 +28,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "تحميل فوري: الرابط بيوصلك على الإيميل بعد الدفع.",
+                "ar": "تحميل فوري: يصلك الرابط على البريد الإلكتروني بعد الدفع.",
                 "en": "Instant download: the link is emailed after you pay."
               },
               "icon": "download",
@@ -39,7 +39,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "ملف رقمي جاهز للطباعة، مفيش شحن.",
+                "ar": "ملف رقمي جاهز للطباعة، بلا شحن.",
                 "en": "A digital file ready to print. Nothing is shipped."
               },
               "icon": "book-open",

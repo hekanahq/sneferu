@@ -2,7 +2,7 @@
   "skip_to_content": "تخطي إلى المحتوى",
   "menu": "القائمة",
   "search": "بحث",
-  "search_placeholder": "بتدور على إيه؟",
+  "search_placeholder": "عمّ تبحث؟",
   "account": "حسابي",
   "wishlist": "المفضلة",
   "cart": "السلة",
@@ -21,7 +21,7 @@
   "chip_instant": "تحميل فوري",
   "chip_pdf": "PDF",
   "badge_new": "جديد",
-  "see_all": "شوف الكل",
-  "empty": "مفيش منتجات هنا لسه.",
+  "see_all": "تصفّح الكل",
+  "empty": "لا توجد منتجات هنا بعد.",
   "tabs_label": "الأقسام"
 }

@@ -2,7 +2,7 @@
   "cart": "السلة",
   "search_placeholder": "ابحث عن ملابس أو أدوات",
   "view_all": "عرض الكل",
-  "empty_products": "مفيش منتجات هنا لسه.",
+  "empty_products": "لا توجد منتجات هنا بعد.",
   "account": "حسابي",
   "search": "بحث",
   "skip_to_content": "تخطي إلى المحتوى",
@@ -20,5 +20,5 @@
   "payment_methods": "طرق الدفع",
   "product_info": "تفاصيل المنتج",
   "choose_options": "اختر المقاس",
-  "view_product": "شوف المنتج"
+  "view_product": "عرض المنتج"
 }

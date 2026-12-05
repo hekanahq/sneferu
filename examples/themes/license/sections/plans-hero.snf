@@ -40,7 +40,7 @@
           "ar": "العنوان، السطر الأول"
         },
         "default": {
-          "ar": "كل البرامج اللي بتحتاجها",
+          "ar": "كل البرامج التي تحتاجها",
           "en": "Every app you need"
         },
         "localized": true,
@@ -66,7 +66,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "اشترك في الباقة اللي تناسبك، ومفتاح الترخيص يوصلك على الإيميل بعد الدفع أونلاين.",
+          "ar": "اشترك في الباقة التي تناسبك، ويصلك مفتاح الترخيص على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Pick the plan that suits you. Your licence key is emailed after online payment."
         },
         "localized": true,
@@ -79,7 +79,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "شوف البرامج",
+          "ar": "تصفّح البرامج",
           "en": "See the apps"
         },
         "localized": true,

@@ -25,7 +25,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "ممكن يعجبك كمان",
+          "ar": "قد يعجبك أيضًا",
           "en": "You may also like"
         },
         "localized": true,
@@ -63,7 +63,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "plain"

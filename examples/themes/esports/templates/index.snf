@@ -67,7 +67,7 @@
             "type": "tab",
             "settings": {
               "label": {
-                "ar": "موبايل",
+                "ar": "هاتف",
                 "en": "Mobile"
               },
               "link": "/category/top-ups"
@@ -83,11 +83,11 @@
             "settings": {
               "icon": "credit-card",
               "title": {
-                "ar": "اختار وادفع أونلاين",
+                "ar": "اختر وادفع أونلاين",
                 "en": "Pick and pay online"
               },
               "text": {
-                "ar": "اختار الكارت والقيمة، وادفع أونلاين.",
+                "ar": "اختر البطاقة والقيمة، وادفع أونلاين.",
                 "en": "Choose the card and the amount, then pay online."
               }
             }
@@ -97,11 +97,11 @@
             "settings": {
               "icon": "mail",
               "title": {
-                "ar": "الكود يوصلك على الإيميل",
+                "ar": "الكود يصلك على البريد الإلكتروني",
                 "en": "The code arrives by email"
               },
               "text": {
-                "ar": "أول ما الدفع يتأكد، الكود بيتبعتلك أوتوماتيك.",
+                "ar": "فور تأكيد الدفع يصلك الكود تلقائيًا.",
                 "en": "Once payment is confirmed, the code is sent automatically."
               }
             }
@@ -129,11 +129,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "الكود بيوصل إمتى؟",
+                "ar": "متى يصل الكود؟",
                 "en": "When does the code arrive?"
               },
               "answer": {
-                "ar": "بعد ما الدفع الأونلاين يتأكد، الكود بيتبعت أوتوماتيك على الإيميل اللي كتبته في الطلب.",
+                "ar": "بعد تأكيد الدفع أونلاين يُرسل الكود تلقائيًا إلى البريد الإلكتروني الذي كتبته في الطلب.",
                 "en": "Once your online payment is confirmed, the code is sent automatically to the email on your order."
               }
             }
@@ -142,11 +142,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "ينفع أدفع كاش عند الاستلام؟",
+                "ar": "هل يمكنني الدفع نقدًا عند الاستلام؟",
                 "en": "Can I pay cash on delivery?"
               },
               "answer": {
-                "ar": "التسليم الفوري بيكون مع الدفع الأونلاين بس. لو المتجر بيقبل الدفع عند الاستلام، الكود مش بيتبعت فورًا.",
+                "ar": "التسليم الفوري يكون مع الدفع الإلكتروني فقط. وإذا كان المتجر يقبل الدفع عند الاستلام فلا يُرسل الكود فورًا.",
                 "en": "Instant delivery works with online payment only. If the store accepts cash on delivery, the code is not sent instantly."
               }
             }
@@ -155,11 +155,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "الكارت هيشتغل على حسابي؟",
+                "ar": "هل ستعمل البطاقة على حسابي؟",
                 "en": "Will the card work on my account?"
               },
               "answer": {
-                "ar": "صفحة كل كارت مكتوب فيها المنطقة اللي بيشتغل عليها. اتأكد إن منطقة حسابك هي نفسها قبل ما تشتري.",
+                "ar": "صفحة كل بطاقة مكتوب فيها المنطقة التي تعمل عليها. تأكد أن منطقة حسابك هي نفسها قبل الشراء.",
                 "en": "Each card's page lists the region it works in. Check that your account uses the same region before you buy."
               }
             }
@@ -172,7 +172,7 @@
                 "en": "The code did not work. What now?"
               },
               "answer": {
-                "ar": "كلمنا ومعاك رقم الطلب، وهنراجع الكود معاك.",
+                "ar": "تواصل معنا ومعك رقم الطلب، وسنراجع الكود معك.",
                 "en": "Contact us with your order number and we will check the code with you."
               }
             }

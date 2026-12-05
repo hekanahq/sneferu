@@ -44,7 +44,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "الصفحة دي مش موجودة",
+          "ar": "هذه الصفحة غير موجودة",
           "en": "This page does not exist"
         },
         "localized": true,
@@ -57,7 +57,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "ممكن الرابط اتغيّر أو اتمسح. دوّر على اللي محتاجه أو ارجع للرئيسية.",
+          "ar": "ربما تغيّر الرابط أو حُذفت الصفحة. ابحث عمّا تحتاجه أو ارجع إلى الرئيسية.",
           "en": "The link may have changed or been removed. Search for what you need or go back home."
         },
         "localized": true,
@@ -78,7 +78,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "ارجع للرئيسية",
+          "ar": "ارجع إلى الرئيسية",
           "en": "Back to the home page"
         },
         "localized": true,

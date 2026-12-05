@@ -15,15 +15,15 @@
         },
         "show_newsletter": true,
         "newsletter_title": {
-          "ar": "عندك روشتة؟",
+          "ar": "هل لديك روشتة؟",
           "en": "Have a prescription?"
         },
         "newsletter_text": {
-          "ar": "ابعتها على واتساب وهنرد عليك بالمتاح عندنا.",
+          "ar": "ابعتها على واتساب وسنرد عليك بالمتاح لدينا.",
           "en": "Send it on WhatsApp and we reply with what we have in stock."
         },
         "newsletter_label": {
-          "ar": "ابعت على واتساب",
+          "ar": "أرسل على واتساب",
           "en": "Send on WhatsApp"
         },
         "newsletter_link": "/pages/contact",
@@ -35,7 +35,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -170,7 +170,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",

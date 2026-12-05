@@ -1,6 +1,6 @@
 <div class="ls-empty">
   {% if image %}
-    <hk-image src="{{ image }}" alt="" width="200" />
+    <hk-image src="{{ image }}" alt="" width="200" height="200" />
   {% endif %}
   {% if title %}
     <h2 class="ls-empty-title">{{ title }}</h2>

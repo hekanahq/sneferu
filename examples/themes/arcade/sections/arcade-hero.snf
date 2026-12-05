@@ -85,7 +85,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "كروت الألعاب والشحن",
+          "ar": "بطاقات الألعاب والشحن",
           "en": "Game cards and top-ups"
         },
         "maxLength": 80
@@ -98,7 +98,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تصفح الكروت",
+          "ar": "تصفح البطاقات",
           "en": "Browse cards"
         },
         "maxLength": 30
@@ -115,7 +115,7 @@
         "type": "text",
         "label": {
           "en": "Note next to the button",
-          "ar": "ملاحظة جنب الزر"
+          "ar": "ملاحظة بجانب الزر"
         },
         "localized": true,
         "default": {
@@ -128,6 +128,22 @@
     "blocks": {
       "allowed": ["tab", "chip"],
       "max": 16
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Arcade hero",
+          "ar": "بداية الصفحة"
+        },
+        "blocks": [
+          {
+            "type": "tab"
+          },
+          {
+            "type": "tab"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

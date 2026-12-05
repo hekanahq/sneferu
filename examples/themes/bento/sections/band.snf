@@ -31,7 +31,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "اطبع النهارده",
+          "ar": "اطبع اليوم",
           "en": "Print it today"
         },
         "maxLength": 80,
@@ -45,7 +45,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "ادفع أونلاين ورابط التحميل يوصلك على الإيميل على طول.",
+          "ar": "ادفع أونلاين ويصلك رابط التحميل على البريد الإلكتروني فورًا.",
           "en": "Pay online and the download link is emailed to you right away."
         },
         "maxLength": 200,

@@ -50,7 +50,7 @@
         },
         "default": {
           "en": "Pick your piece",
-          "ar": "اختار قطعتك"
+          "ar": "اختر قطعتك"
         },
         "localized": true,
         "maxLength": 40

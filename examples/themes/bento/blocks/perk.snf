@@ -40,7 +40,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "الرابط بيوصلك بعد الدفع على طول.",
+          "ar": "يصلك الرابط فور الدفع.",
           "en": "The link reaches you right after you pay."
         },
         "localized": true,

@@ -5,7 +5,7 @@
       "type": "announcement-bar",
       "settings": {
         "text": {
-          "ar": "الكود بيوصلك على الإيميل بعد الدفع الأونلاين",
+          "ar": "يصلك الكود على البريد الإلكتروني بعد الدفع أونلاين",
           "en": "Your code arrives by email after online payment"
         },
         "link": "/products",

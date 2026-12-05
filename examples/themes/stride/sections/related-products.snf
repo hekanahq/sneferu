@@ -31,7 +31,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "ممكن يعجبك كمان",
+          "ar": "قد يعجبك أيضًا",
           "en": "You may also like"
         },
         "localized": true,
@@ -69,7 +69,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "shadow"],
         "default": "shadow"
@@ -114,7 +114,7 @@
         "type": "text",
         "label": {
           "en": "Line under the price (empty hides it)",
-          "ar": "سطر تحت السعر (فاضي يخفيه)"
+          "ar": "سطر تحت السعر (يُخفى إذا كان فارغًا)"
         },
         "localized": true,
         "default": {

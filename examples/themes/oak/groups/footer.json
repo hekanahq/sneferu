@@ -16,11 +16,11 @@
         "show_newsletter": false,
         "newsletter_title": {
           "en": "Need help choosing?",
-          "ar": "محتاج مساعدة في الاختيار؟"
+          "ar": "هل تحتاج مساعدة في الاختيار؟"
         },
         "newsletter_text": {
           "en": "Message us on WhatsApp and we will help you pick.",
-          "ar": "كلمنا على واتساب ونساعدك تختار."
+          "ar": "تواصل معنا على واتساب ونساعدك في الاختيار."
         },
         "newsletter_label": {
           "ar": "تواصل معنا",
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -149,7 +149,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",

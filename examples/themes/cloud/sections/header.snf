@@ -83,7 +83,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (shown under the bar; the links below are used when none is picked)",
-          "ar": "القائمة (بتظهر تحت الشريط؛ الروابط اللي تحت بتتستخدم لو مفيش قائمة)"
+          "ar": "القائمة (تظهر تحت الشريط؛ وتُستخدم الروابط السفلية إذا لم توجد قائمة)"
         },
         "default": ""
       },
@@ -99,7 +99,7 @@
         "type": "text",
         "label": {
           "en": "Logo text (store name when empty)",
-          "ar": "نص الشعار (اسم المتجر لو فاضي)"
+          "ar": "نص الشعار (اسم المتجر إذا كان فارغًا)"
         },
         "default": "",
         "localized": true,

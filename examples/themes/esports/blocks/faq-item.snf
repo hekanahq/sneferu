@@ -20,7 +20,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "الكود بيوصل إمتى؟",
+          "ar": "متى يصل الكود؟",
           "en": "When does the code arrive?"
         },
         "maxLength": 120
@@ -33,7 +33,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "بعد ما الدفع الأونلاين يتأكد، الكود بيتبعت أوتوماتيك على الإيميل اللي كتبته في الطلب.",
+          "ar": "بعد تأكيد الدفع أونلاين يُرسل الكود تلقائيًا إلى البريد الإلكتروني الذي كتبته في الطلب.",
           "en": "Once your online payment is confirmed, the code is sent automatically to the email on your order."
         },
         "maxLength": 600

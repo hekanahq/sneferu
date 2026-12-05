@@ -27,7 +27,7 @@
             "type": "feature",
             "settings": {
               "text": {
-                "ar": "مفتاح الترخيص على الإيميل بعد الدفع",
+                "ar": "مفتاح الترخيص على البريد الإلكتروني بعد الدفع",
                 "en": "Licence key by email after payment"
               }
             }
@@ -45,7 +45,7 @@
             "type": "feature",
             "settings": {
               "text": {
-                "ar": "مساعدة في التفعيل لو احتجت",
+                "ar": "مساعدة في التفعيل إذا احتجت",
                 "en": "Help with activation if you need it"
               }
             }
@@ -58,7 +58,7 @@
                 "en": "Delivery"
               },
               "value": {
-                "ar": "على الإيميل بعد الدفع",
+                "ar": "على البريد الإلكتروني بعد الدفع",
                 "en": "By email after payment"
               }
             }
@@ -95,7 +95,7 @@
                 "en": "Pay online"
               },
               "text": {
-                "ar": "اختار الباقة وكمّل الدفع بالكارت.",
+                "ar": "اختر الباقة وأكمل الدفع بالبطاقة.",
                 "en": "Pick a plan and pay by card."
               }
             }
@@ -108,7 +108,7 @@
                 "en": "Get the key"
               },
               "text": {
-                "ar": "المفتاح ورابط التحميل بيوصلوا على الإيميل.",
+                "ar": "يصلك المفتاح ورابط التحميل على البريد الإلكتروني.",
                 "en": "The key and download link arrive by email."
               }
             }
@@ -132,7 +132,7 @@
         "type": "faq",
         "settings": {
           "heading": {
-            "ar": "قبل ما تشتري",
+            "ar": "قبل الشراء",
             "en": "Before you buy"
           }
         },
@@ -141,11 +141,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "المفتاح بيوصلني إزاي؟",
+                "ar": "كيف يصلني المفتاح؟",
                 "en": "How do I receive my key?"
               },
               "answer": {
-                "ar": "بعد ما الدفع أونلاين يتم، بيوصلك إيميل فيه مفتاح الترخيص ورابط التحميل.",
+                "ar": "بعد إتمام الدفع أونلاين يصلك بريد إلكتروني فيه مفتاح الترخيص ورابط التحميل.",
                 "en": "Once your online payment goes through, you get an email with the licence key and the download link."
               }
             }
@@ -154,11 +154,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "الإيميل موصلش، أعمل إيه؟",
+                "ar": "البريد الإلكتروني موصلش، أعمل إيه؟",
                 "en": "The email did not arrive. What now?"
               },
               "answer": {
-                "ar": "بص في الرسائل غير المرغوب فيها الأول، ولو مش لاقيه كلّمنا وابعت رقم الطلب.",
+                "ar": "تحقق من الرسائل غير المرغوب فيها أولًا، وإذا لم تجده تواصل معنا وأرسل رقم الطلب.",
                 "en": "Check your spam folder first. If it is not there, contact us with your order number."
               }
             }

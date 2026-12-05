@@ -24,7 +24,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "كروت الهدايا",
+          "ar": "بطاقات الهدايا",
           "en": "Gift cards"
         },
         "maxLength": 32

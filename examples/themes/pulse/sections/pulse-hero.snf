@@ -125,7 +125,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تسوق المعدات",
+          "ar": "تسوّق المعدات",
           "en": "Shop gear"
         },
         "maxLength": 24
@@ -141,7 +141,7 @@
       "button2_label": {
         "type": "text",
         "label": {
-          "ar": "الزر التاني (فاضي يخفيه)",
+          "ar": "الزر التاني (يُخفى إذا كان فارغًا)",
           "en": "Second button (empty hides it)"
         },
         "localized": true,

@@ -27,7 +27,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "اختار الكارت",
+          "ar": "اختر البطاقة",
           "en": "Pick a card"
         },
         "localized": true,

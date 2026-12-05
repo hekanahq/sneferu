@@ -115,7 +115,7 @@
         "type": "text",
         "label": {
           "en": "Offer end date (leave empty to hide)",
-          "ar": "تاريخ انتهاء العرض (اتركه فاضي للإخفاء)"
+          "ar": "تاريخ انتهاء العرض (اتركه فارغًا للإخفاء)"
         },
         "localized": true,
         "default": {
@@ -132,7 +132,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "شوف العروض",
+          "ar": "تصفّح العروض",
           "en": "See the deals"
         },
         "maxLength": 30

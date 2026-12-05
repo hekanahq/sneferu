@@ -11,7 +11,7 @@ const BUILTIN = {
   subject: L('الموضوع', 'Subject'),
   message: L('رسالتك', 'Message'),
   button: L('إرسال', 'Send'),
-  success: L('وصلتنا رسالتك. هنرد عليك قريباً.', 'Your message was sent. We will reply soon.'),
+  success: L('وصلتنا رسالتك. سنرد عليك قريبًا.', 'Your message was sent. We will reply soon.'),
   invalid: L('راجع الخانات المحددة.', 'Check the highlighted fields.'),
   failed: L('تعذّر إرسال الرسالة. حاول مرة أخرى.', 'Could not send the message. Try again.'),
   defaultSubject: L('رسالة من صفحة التواصل', 'Message from the contact page'),

@@ -9,7 +9,7 @@
         "type": "featured-products",
         "settings": {
           "title": {
-            "ar": "كمّل تسوّق",
+            "ar": "متابعة التسوق",
             "en": "Keep shopping"
           },
           "limit": 4,

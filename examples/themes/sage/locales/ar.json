@@ -3,7 +3,7 @@
   "menu": "القائمة",
   "nav_label": "القائمة الرئيسية",
   "search": "بحث",
-  "search_placeholder": "بتدوّر على إيه؟",
+  "search_placeholder": "عمّ تبحث؟",
   "cart": "السلة",
   "home": "الرئيسية",
   "breadcrumb": "مسار الصفحة",
@@ -17,6 +17,6 @@
   "payment_methods": "طرق الدفع",
   "product_info": "تفاصيل المنتج",
   "newsletter_cta": "اشترك",
-  "related_label": "منتجات تانية",
+  "related_label": "منتجات أخرى",
   "close": "إغلاق"
 }

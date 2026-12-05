@@ -18,7 +18,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "رابط التحميل بيوصلك على الإيميل بعد الدفع أونلاين.",
+          "ar": "يصلك رابط التحميل على البريد الإلكتروني بعد الدفع أونلاين.",
           "en": "Your download link is emailed after online payment."
         },
         "localized": true,

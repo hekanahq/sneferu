@@ -48,7 +48,7 @@
         "type": "text",
         "label": {
           "en": "Small tag next to the heading (leave empty to hide)",
-          "ar": "وسم صغير بجانب العنوان (اتركه فاضي للإخفاء)"
+          "ar": "وسم صغير بجانب العنوان (اتركه فارغًا للإخفاء)"
         },
         "localized": true,
         "default": {

@@ -81,7 +81,7 @@
         "type": "text",
         "label": {
           "en": "Logo text (store name when empty)",
-          "ar": "نص الشعار (اسم المتجر لو فاضي)"
+          "ar": "نص الشعار (اسم المتجر إذا كان فارغًا)"
         },
         "default": {
           "ar": "",

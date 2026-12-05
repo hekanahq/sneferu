@@ -67,7 +67,7 @@
         },
         "default": {
           "en": "Shop the room",
-          "ar": "تسوق الغرفة"
+          "ar": "تسوّق الغرفة"
         },
         "localized": true,
         "maxLength": 30

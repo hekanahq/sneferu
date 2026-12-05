@@ -2,7 +2,7 @@
   "cart": "السلة",
   "search_placeholder": "ابحث عن عدة أو قطعة",
   "view_all": "عرض الكل",
-  "empty_products": "مفيش منتجات هنا لسه.",
+  "empty_products": "لا توجد منتجات هنا بعد.",
   "account": "حسابي",
   "search": "بحث",
   "skip_to_content": "تخطي إلى المحتوى",
@@ -16,7 +16,7 @@
   "filters": "فلاتر",
   "results_for": "نتائج البحث عن",
   "results_label": "نتيجة",
-  "newsletter_cta": "تواصل معانا",
+  "newsletter_cta": "تواصل معنا",
   "product_info": "تفاصيل المنتج",
-  "choose_options": "اختار المواصفات"
+  "choose_options": "اختر المواصفات"
 }

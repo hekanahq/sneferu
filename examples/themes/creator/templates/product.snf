@@ -27,7 +27,7 @@
             "type": "note",
             "settings": {
               "text": {
-                "ar": "رابط التحميل بيوصلك على الإيميل بعد الدفع أونلاين.",
+                "ar": "يصلك رابط التحميل على البريد الإلكتروني بعد الدفع أونلاين.",
                 "en": "Your download link is emailed after online payment."
               },
               "icon": "download"
@@ -44,7 +44,7 @@
                 "en": "Files"
               },
               "text": {
-                "ar": "رابط التحميل بيوصلك على الإيميل بعد الدفع أونلاين",
+                "ar": "يصلك رابط التحميل على البريد الإلكتروني بعد الدفع أونلاين",
                 "en": "Your download link is emailed after online payment"
               }
             }
@@ -57,7 +57,7 @@
                 "en": "Lessons"
               },
               "text": {
-                "ar": "فيديوهات مسجّلة تتفرج عليها في الوقت اللي يناسبك",
+                "ar": "فيديوهات مسجّلة تشاهدها في الوقت الذي يناسبك",
                 "en": "Recorded videos you watch when it suits you"
               }
             }
@@ -94,7 +94,7 @@
                 "en": "How do I get the product?"
               },
               "answer": {
-                "ar": "بعد الدفع أونلاين بيوصلك رابط التحميل على الإيميل اللي كتبته في الطلب.",
+                "ar": "بعد الدفع أونلاين يصلك رابط التحميل على البريد الإلكتروني الذي كتبته في الطلب.",
                 "en": "After you pay online, a download link is sent to the email you used for the order."
               }
             }
@@ -107,7 +107,7 @@
                 "en": "Can I watch the course any time?"
               },
               "answer": {
-                "ar": "أيوه، الدروس مسجّلة وتتفرج عليها في الوقت اللي يناسبك.",
+                "ar": "نعم، الدروس مسجّلة ويمكنك مشاهدتها في الوقت الذي يناسبك.",
                 "en": "Yes, the lessons are recorded and you watch them when it suits you."
               }
             }
@@ -116,11 +116,11 @@
             "type": "faq-item",
             "settings": {
               "question": {
-                "ar": "هل ممكن أرجّع المنتج؟",
+                "ar": "هل يمكنني إرجاع المنتج؟",
                 "en": "Can I return a product?"
               },
               "answer": {
-                "ar": "المنتجات الرقمية مش بتترجّع بعد التحميل، لكن لو في مشكلة في الملف كلمنا ونحلها معاك.",
+                "ar": "لا تُسترجع المنتجات الرقمية بعد التحميل، لكن إذا وُجدت مشكلة في الملف تواصل معنا وسنحلّها.",
                 "en": "Digital products are not returned after download, but if the file has a problem, write to us and we will sort it out."
               }
             }

@@ -40,7 +40,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "منتجات تانية من المتجر",
+          "ar": "منتجات أخرى من المتجر",
           "en": "More from the shop"
         },
         "localized": true,
@@ -78,7 +78,7 @@
         "type": "select",
         "label": {
           "en": "Card style",
-          "ar": "شكل الكارت"
+          "ar": "شكل البطاقة"
         },
         "options": ["plain", "bordered", "soft"],
         "default": "plain"

@@ -23,7 +23,7 @@
           "en": "New arrivals and offers on WhatsApp."
         },
         "newsletter_label": {
-          "ar": "كلمنا على واتساب",
+          "ar": "تواصل معنا على واتساب",
           "en": "Message us on WhatsApp"
         },
         "newsletter_link": "/pages/contact",
@@ -35,7 +35,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -159,7 +159,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",
@@ -206,7 +206,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "محفظة موبايل",
+              "ar": "محفظة هاتف",
               "en": "Mobile wallet"
             },
             "icon": "smartphone"
@@ -217,7 +217,7 @@
           "type": "payment-method",
           "settings": {
             "label": {
-              "ar": "كارت بنكي",
+              "ar": "بطاقة بنكي",
               "en": "Bank card"
             },
             "icon": "credit-card"

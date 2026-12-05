@@ -16,6 +16,22 @@
     "blocks": {
       "allowed": ["tab"],
       "max": 8
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Category tabs",
+          "ar": "تابات الأقسام"
+        },
+        "blocks": [
+          {
+            "type": "tab"
+          },
+          {
+            "type": "tab"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

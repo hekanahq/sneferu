@@ -75,7 +75,7 @@
         "type": "text",
         "label": {
           "en": "Line under the price (empty hides it)",
-          "ar": "سطر تحت السعر (فاضي يخفيه)"
+          "ar": "سطر تحت السعر (يُخفى إذا كان فارغًا)"
         },
         "localized": true,
         "default": {

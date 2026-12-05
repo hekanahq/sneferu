@@ -2,7 +2,7 @@
   "cart": "السلة",
   "search_placeholder": "ابحث عن منتج أو قسم",
   "view_all": "عرض الكل",
-  "empty_products": "مفيش منتجات هنا لسه.",
+  "empty_products": "لا توجد منتجات هنا بعد.",
   "account": "حسابي",
   "search": "بحث",
   "skip_to_content": "تخطي إلى المحتوى",
@@ -19,7 +19,7 @@
   "newsletter_cta": "اشترك",
   "payment_methods": "طرق الدفع",
   "product_info": "تفاصيل المنتج",
-  "card_cta": "شوف المنتج",
+  "card_cta": "عرض المنتج",
   "hero_title_sr": "صيدلية دوا",
   "categories_label": "الأقسام"
 }

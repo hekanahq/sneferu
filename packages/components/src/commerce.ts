@@ -74,7 +74,7 @@ const card = (prod: ProductView, id: string, c: TagRenderContext, x: Extra = NON
 export const hkProductCard: HkTag = {
   name: 'hk-product-card', version: 1, category: 'commerce',
   props: { product: { type: 'product', label: L('المنتج', 'Product') } },
-  allowedParents: '*', allowedChildren: ['hk-part'], parts: ['badge', 'actions'], responsive: [], bindable: '*', editor: ed('كارت منتج', 'Product card'),
+  allowedParents: '*', allowedChildren: ['hk-part'], parts: ['badge', 'actions'], responsive: [], bindable: '*', editor: ed('بطاقة منتج', 'Product card'),
   render: (p, c) => (typeof p.product === 'object' && p.product !== null
     ? card(p.product as ProductView, c.id, c, passthrough(p), { badge: filled(c.renderChildren('badge')), actions: filled(c.renderChildren('actions')) })
     : ''),

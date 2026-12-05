@@ -96,7 +96,7 @@
         "type": "menu",
         "label": {
           "en": "Menu (the links below show when none is picked or it has no links)",
-          "ar": "القائمة (الروابط اللي تحت بتظهر لو مفيش قائمة أو مفيهاش روابط)"
+          "ar": "القائمة (تظهر الروابط السفلية إذا لم توجد قائمة أو كانت بلا روابط)"
         },
         "default": ""
       },
@@ -112,7 +112,7 @@
         "type": "text",
         "label": {
           "en": "Logo text (store name when empty)",
-          "ar": "نص الشعار (اسم المتجر لو فاضي)"
+          "ar": "نص الشعار (اسم المتجر إذا كان فارغًا)"
         },
         "default": "",
         "localized": true,

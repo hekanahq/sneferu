@@ -15,7 +15,7 @@
         },
         "show_newsletter": false,
         "newsletter_title": {
-          "ar": "محتاج طلبية كبيرة؟",
+          "ar": "هل تحتاج طلبية كبيرة؟",
           "en": "Need a larger order?"
         },
         "newsletter_text": {
@@ -24,7 +24,7 @@
         },
         "newsletter_label": {
           "en": "Contact us",
-          "ar": "تواصل معانا"
+          "ar": "تواصل معنا"
         },
         "newsletter_link": "/contact",
         "show_language": true,
@@ -37,7 +37,7 @@
           "settings": {
             "title": {
               "en": "Shop",
-              "ar": "تسوق"
+              "ar": "تسوّق"
             }
           },
           "blocks": [
@@ -114,7 +114,7 @@
               "settings": {
                 "label": {
                   "en": "Contact",
-                  "ar": "تواصل معانا"
+                  "ar": "تواصل معنا"
                 },
                 "url": "/contact"
               }
@@ -151,7 +151,7 @@
           "settings": {
             "icon": "mail",
             "text": {
-              "ar": "تواصل معانا",
+              "ar": "تواصل معنا",
               "en": "Contact us"
             },
             "url": "/contact"

@@ -47,7 +47,7 @@
         "type": "perks",
         "settings": {
           "title": {
-            "ar": "إزاي بتستلم ملفاتك",
+            "ar": "كيف تستلم ملفاتك",
             "en": "How you get your files"
           }
         },
@@ -61,7 +61,7 @@
                 "en": "Instant download"
               },
               "text": {
-                "ar": "رابط التحميل بيوصلك على الإيميل بعد الدفع على طول.",
+                "ar": "يصلك رابط التحميل على البريد الإلكتروني فور الدفع.",
                 "en": "Your download link is emailed as soon as you pay."
               },
               "tone": "sage"
@@ -91,7 +91,7 @@
                 "en": "Online payment"
               },
               "text": {
-                "ar": "بتدفع بالكارت أو المحفظة، من غير دفع عند الاستلام.",
+                "ar": "الدفع بالبطاقة أو المحفظة، دون الدفع عند الاستلام.",
                 "en": "Pay by card or wallet. There is no cash on delivery."
               },
               "tone": "sky"

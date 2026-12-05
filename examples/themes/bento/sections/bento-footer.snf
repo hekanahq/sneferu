@@ -97,7 +97,7 @@
         "type": "menu",
         "label": {
           "en": "Footer menu (columns come from its links with sub-links)",
-          "ar": "قائمة الفوتر (الأعمدة بتتعمل من الروابط اللي تحتها روابط)"
+          "ar": "قائمة التذييل (تُبنى الأعمدة من الروابط التي تحتها روابط)"
         },
         "default": "footer"
       },
@@ -108,7 +108,7 @@
           "ar": "نص تعريفي"
         },
         "default": {
-          "ar": "كل المنتجات ملفات رقمية: رابط التحميل بيوصلك على الإيميل بعد الدفع أونلاين. الدفع عند الاستلام غير متاح.",
+          "ar": "كل المنتجات ملفات رقمية: يصلك رابط التحميل على البريد الإلكتروني بعد الدفع أونلاين. الدفع عند الاستلام غير متاح.",
           "en": "Every product is a digital file: your download link is emailed after online payment. Cash on delivery is not available."
         },
         "localized": true,
@@ -155,7 +155,7 @@
           "ar": "نص النشرة"
         },
         "default": {
-          "ar": "هنبعتلك الملفات الجديدة على الإيميل.",
+          "ar": "سنرسل لك الملفات الجديدة على البريد الإلكتروني.",
           "en": "We email you new files."
         },
         "localized": true,

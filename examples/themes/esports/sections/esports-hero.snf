@@ -17,7 +17,7 @@
     </div>
     <div class="es-hero-art">
       {% if section.settings.art_image %}
-        <hk-image src="{{ section.settings.art_image }}" alt="" class="es-art-image" />
+        <hk-image src="{{ section.settings.art_image }}" alt="" aspect-ratio="4/3" class="es-art-image" />
       {% else %}
         {% render 'hero-art' %}
       {% endif %}
@@ -50,7 +50,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "اشحن دلوقتي",
+          "ar": "اشحن الآن",
           "en": "Top up now"
         },
         "localized": true,
@@ -76,7 +76,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "اشحن دلوقتي",
+          "ar": "اشحن الآن",
           "en": "Top up now"
         },
         "localized": true,
@@ -94,7 +94,7 @@
         "type": "image",
         "label": {
           "en": "Hero picture (the drawn figures show when empty)",
-          "ar": "صورة الهيرو (الشخصيات المرسومة بتظهر لو فاضي)"
+          "ar": "صورة الواجهة (تظهر الشخصيات المرسومة إذا كانت فارغة)"
         },
         "default": ""
       },
@@ -116,6 +116,22 @@
         "min": 1,
         "max": 90
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Esports hero",
+          "ar": "هيرو الإسبورتس"
+        },
+        "blocks": [
+          {
+            "type": "social-link"
+          },
+          {
+            "type": "social-link"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

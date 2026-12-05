@@ -24,7 +24,7 @@
             "type": "product-text",
             "settings": {
               "text": {
-                "ar": "رابط التحميل بيوصلك على الإيميل بعد الدفع.",
+                "ar": "يصلك رابط التحميل على البريد الإلكتروني بعد الدفع.",
                 "en": "Your download link is emailed after you pay."
               },
               "icon": "mail",

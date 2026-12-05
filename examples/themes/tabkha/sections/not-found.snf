@@ -2,7 +2,7 @@
   <div class="tk-empty tk-not-found">
     <span class="tk-tile" aria-hidden="true"><hk-icon name="home" /></span>
     {% if section.settings.image %}
-      <hk-image src="{{ section.settings.image }}" alt="" width="320" />
+      <hk-image src="{{ section.settings.image }}" alt="" width="320" height="320" />
     {% endif %}
     {% if section.settings.title %}
       <hk-heading text="{{ section.settings.title }}" level="h1" size="36" mobile-size="28" align="center" />
@@ -40,7 +40,7 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "الصفحة دي مش موجودة",
+          "ar": "هذه الصفحة غير موجودة",
           "en": "This page does not exist"
         },
         "localized": true,
@@ -53,7 +53,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "ممكن الرابط اتغير أو اتمسح. ابدأ من الرئيسية.",
+          "ar": "ربما تغيّر الرابط أو حُذفت الصفحة. ابدأ من الرئيسية.",
           "en": "The link may have changed or been removed. Start from the home page."
         },
         "localized": true,
@@ -74,7 +74,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "ارجع للرئيسية",
+          "ar": "ارجع إلى الرئيسية",
           "en": "Back to the home page"
         },
         "localized": true,

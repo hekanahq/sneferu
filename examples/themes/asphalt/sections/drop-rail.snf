@@ -58,7 +58,7 @@
         "type": "text",
         "label": {
           "en": "Link label (empty hides it)",
-          "ar": "نص الرابط (فاضي يخفيه)"
+          "ar": "نص الرابط (يُخفى إذا كان فارغًا)"
         },
         "localized": true,
         "default": {

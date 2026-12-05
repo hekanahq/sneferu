@@ -36,7 +36,7 @@
         "type": "range",
         "label": {
           "en": "Size on phones (px)",
-          "ar": "الحجم على الموبايل (بكسل)"
+          "ar": "الحجم على الهاتف (بكسل)"
         },
         "default": 26,
         "min": 16,

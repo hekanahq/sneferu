@@ -16,7 +16,7 @@
           "en": "All rights reserved"
         },
         "newsletter_title": {
-          "ar": "كلمنا على واتساب",
+          "ar": "تواصل معنا على واتساب",
           "en": "Talk to us on WhatsApp"
         },
         "newsletter_text": {
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },
@@ -149,7 +149,7 @@
           "type": "social-link",
           "settings": {
             "label": {
-              "ar": "الإيميل",
+              "ar": "البريد الإلكتروني",
               "en": "Email"
             },
             "url": "/pages/contact",

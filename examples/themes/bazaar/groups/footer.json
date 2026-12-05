@@ -15,7 +15,7 @@
         },
         "show_newsletter": true,
         "newsletter_title": {
-          "ar": "عندك سؤال عن جهاز؟",
+          "ar": "هل لديك سؤال عن جهاز؟",
           "en": "A question about a device?"
         },
         "newsletter_text": {
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },

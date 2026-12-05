@@ -9,7 +9,7 @@
         "type": "featured-products",
         "settings": {
           "title": {
-            "ar": "ممكن يعجبك",
+            "ar": "قد يعجبك",
             "en": "You may like"
           },
           "limit": 4,

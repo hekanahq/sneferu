@@ -90,7 +90,7 @@
         },
         "default": {
           "en": "Shop the range",
-          "ar": "تسوق المجموعة"
+          "ar": "تسوّق المجموعة"
         },
         "localized": true,
         "maxLength": 30

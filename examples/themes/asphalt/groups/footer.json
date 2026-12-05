@@ -20,11 +20,11 @@
           "en": "New drops"
         },
         "newsletter_text": {
-          "ar": "كلمنا على واتساب نبلغك لما ينزل جديد.",
+          "ar": "تواصل معنا على واتساب وسنبلغك عند وصول الجديد.",
           "en": "Message us on WhatsApp and we will tell you when a new drop lands."
         },
         "newsletter_label": {
-          "ar": "كلمنا",
+          "ar": "تواصل معنا",
           "en": "Message us"
         },
         "newsletter_link": "/pages/contact",
@@ -36,7 +36,7 @@
           "type": "footer-column",
           "settings": {
             "title": {
-              "ar": "تسوق",
+              "ar": "تسوّق",
               "en": "Shop"
             }
           },

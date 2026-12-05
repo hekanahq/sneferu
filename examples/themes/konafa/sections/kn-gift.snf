@@ -86,7 +86,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "اختار الأصناف اللي تحبها وجهّزها هدية للعيد أو الفرح.",
+          "ar": "اختر الأصناف التي تحبها وجهّزها هدية للعيد أو الفرح.",
           "en": "Pick the sweets you like and send them as a gift for Eid or a wedding."
         },
         "localized": true,
@@ -99,7 +99,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "شوف العلب",
+          "ar": "تصفّح العلب",
           "en": "See the boxes"
         },
         "localized": true,

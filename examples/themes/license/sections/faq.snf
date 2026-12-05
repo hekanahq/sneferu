@@ -25,12 +25,28 @@
           "ar": "العنوان"
         },
         "default": {
-          "ar": "أسئلة بتتكرر",
+          "ar": "أسئلة متكررة",
           "en": "Common questions"
         },
         "localized": true,
         "maxLength": 60
       }
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "FAQ",
+          "ar": "الأسئلة الشائعة"
+        },
+        "blocks": [
+          {
+            "type": "faq-item"
+          },
+          {
+            "type": "faq-item"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

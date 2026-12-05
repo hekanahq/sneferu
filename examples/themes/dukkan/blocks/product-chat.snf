@@ -29,7 +29,7 @@
         "type": "link",
         "label": {
           "en": "Chat link (hidden when empty)",
-          "ar": "رابط الشات (بيختفي لو فاضي)"
+          "ar": "رابط المحادثة (يختفي إذا كان فارغًا)"
         },
         "default": ""
       }

@@ -28,7 +28,7 @@
             "settings": {
               "icon": "shield-check",
               "text": {
-                "ar": "مكملات غذائية، مش بديل عن العلاج. استشر الطبيب لو بتاخد علاج أو عندك حالة صحية.",
+                "ar": "مكملات غذائية، وليست بديلًا عن العلاج. استشر الطبيب إذا كنت تتناول علاجًا أو لديك حالة صحية.",
                 "en": "Food supplements, not a substitute for treatment. Ask your doctor if you take medication or have a health condition."
               },
               "tone": "plain"

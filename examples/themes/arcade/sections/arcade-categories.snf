@@ -33,6 +33,22 @@
     "blocks": {
       "allowed": ["tile"],
       "max": 12
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Category tiles",
+          "ar": "مربعات الأقسام"
+        },
+        "blocks": [
+          {
+            "type": "tile"
+          },
+          {
+            "type": "tile"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

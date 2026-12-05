@@ -78,7 +78,7 @@
           "ar": "النص"
         },
         "default": {
-          "ar": "كشري ومحشي وملوخية، بنطبخها طازة ونوصلها لحد بابك.",
+          "ar": "كشري ومحشي وملوخية، نطبخها طازجة ونوصلها حتى بابك.",
           "en": "Koshari, mahshi and molokhia, cooked fresh and delivered to your door."
         },
         "localized": true,
@@ -91,7 +91,7 @@
           "ar": "الزر"
         },
         "default": {
-          "ar": "شوف الأطباق",
+          "ar": "تصفّح الأطباق",
           "en": "See the dishes"
         },
         "localized": true,

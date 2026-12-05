@@ -31,7 +31,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تسوق حسب القسم",
+          "ar": "تسوّق حسب القسم",
           "en": "Shop by category"
         },
         "maxLength": 60

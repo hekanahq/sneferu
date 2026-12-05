@@ -150,3 +150,38 @@ describe.skipIf(!browser || !playwright)('inspector in a browser', () => {
     } finally { await b.close(); s.close(); }
   }, 120000);
 });
+
+describe.skipIf(!browser || !playwright)('starter header on a phone', () => {
+  it('has no horizontal overflow from 360 to 430 px and keeps the menu in a drawer; desktop keeps the nav row', async () => {
+    const dir = theme();
+    const s = await startDev(dir, 0);
+    const port = (s.server.address() as { port: number }).port;
+    const pw = await loadPlaywright(dir);
+    const b = await (pw.chromium as unknown as { launch(o: object): Promise<any> }).launch({ headless: true, executablePath: browser });
+    try {
+      for (const locale of ['ar', 'en']) {
+        for (const width of [360, 390, 430]) {
+          const page = await b.newPage({ viewport: { width, height: 800 } });
+          for (const path of ['/', '/products', '/cart', '/search', '/no-such-page']) {
+            await page.goto(`http://127.0.0.1:${port}${path === '/' ? '/' : path}${path.includes('?') ? '&' : '?'}locale=${locale}`);
+            const over = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth');
+            expect(over, `${locale} ${width}px ${path}`).toBeLessThanOrEqual(0);
+          }
+          await page.goto(`http://127.0.0.1:${port}/?locale=${locale}`);
+          expect(await page.locator('.sf-nav').isVisible()).toBe(false);
+          const toggle = page.locator('.sf-header .sn-menu-toggle');
+          expect(await toggle.isVisible()).toBe(true);
+          await toggle.click();
+          await page.waitForSelector('.sf-header dialog[open] .sf-drawer-link', { timeout: 5000 });
+          const links = await page.locator('.sf-header dialog[open] .sf-drawer-link').count();
+          expect(links).toBeGreaterThan(2);
+          await page.close();
+        }
+      }
+      const wide = await b.newPage({ viewport: { width: 1280, height: 800 } });
+      await wide.goto(`http://127.0.0.1:${port}/?locale=en`);
+      expect(await wide.locator('.sf-nav').isVisible()).toBe(true);
+      expect(await wide.locator('.sf-header .sn-menu-toggle').isVisible()).toBe(false);
+    } finally { await b.close(); s.close(); }
+  }, 180000);
+});

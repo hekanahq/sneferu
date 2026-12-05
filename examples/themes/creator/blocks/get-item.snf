@@ -3,7 +3,7 @@
   {
     "name": {
       "en": "What you get: item",
-      "ar": "هتاخد إيه: بند"
+      "ar": "ماذا ستحصل عليه: بند"
     },
     "version": 1,
     "settings": {
@@ -27,7 +27,7 @@
           "ar": "التفصيل"
         },
         "default": {
-          "ar": "فيديوهات مسجّلة تتفرج عليها في الوقت اللي يناسبك",
+          "ar": "فيديوهات مسجّلة تشاهدها في الوقت الذي يناسبك",
           "en": "Recorded videos you watch when it suits you"
         },
         "localized": true,

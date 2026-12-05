@@ -54,7 +54,7 @@
         "localized": true,
         "default": {
           "en": "Buying for a site or a workshop? These unit prices apply to the quantities shown.",
-          "ar": "بتشتري لموقع أو ورشة؟ الأسعار دي للكميات المكتوبة جنب كل صنف."
+          "ar": "هل تشتري لموقع أو ورشة؟ هذه الأسعار للكميات المكتوبة بجانب كل صنف."
         },
         "maxLength": 160
       },
@@ -62,7 +62,7 @@
         "type": "text",
         "label": {
           "en": "Button (empty hides it)",
-          "ar": "الزر (فاضي يخفيه)"
+          "ar": "الزر (يُخفى إذا كان فارغًا)"
         },
         "localized": true,
         "default": {

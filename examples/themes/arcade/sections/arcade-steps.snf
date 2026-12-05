@@ -19,7 +19,7 @@
   {
     "name": {
       "en": "How to redeem",
-      "ar": "إزاي تستلم الكود"
+      "ar": "كيف تستلم الكود"
     },
     "version": 1,
     "settings": {
@@ -31,7 +31,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "إزاي تستلم الكود",
+          "ar": "كيف تستلم الكود",
           "en": "How you get your code"
         },
         "maxLength": 60
@@ -40,6 +40,22 @@
     "blocks": {
       "allowed": ["step"],
       "max": 4
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "How to redeem",
+          "ar": "كيف تستلم الكود"
+        },
+        "blocks": [
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

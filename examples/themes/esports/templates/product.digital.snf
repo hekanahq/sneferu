@@ -25,7 +25,7 @@
             "settings": {
               "icon": "zap",
               "text": {
-                "ar": "بعد الدفع الأونلاين الكود بيتبعت أوتوماتيك، من غير انتظار.",
+                "ar": "بعد الدفع أونلاين يُرسل الكود تلقائيًا دون انتظار.",
                 "en": "With online payment the code is sent automatically, no waiting."
               }
             }
@@ -35,7 +35,7 @@
             "settings": {
               "icon": "shield-check",
               "text": {
-                "ar": "اتأكد إن منطقة حسابك هي نفسها منطقة الكارت قبل ما تشتري.",
+                "ar": "تأكد أن منطقة حسابك هي نفسها منطقة البطاقة قبل الشراء.",
                 "en": "Check that your account region matches the card region before you buy."
               }
             }
@@ -56,11 +56,11 @@
             "settings": {
               "icon": "credit-card",
               "title": {
-                "ar": "اختار وادفع أونلاين",
+                "ar": "اختر وادفع أونلاين",
                 "en": "Pick and pay online"
               },
               "text": {
-                "ar": "اختار الكارت والقيمة، وادفع أونلاين.",
+                "ar": "اختر البطاقة والقيمة، وادفع أونلاين.",
                 "en": "Choose the card and the amount, then pay online."
               }
             }
@@ -70,11 +70,11 @@
             "settings": {
               "icon": "mail",
               "title": {
-                "ar": "الكود يوصلك على الإيميل",
+                "ar": "الكود يصلك على البريد الإلكتروني",
                 "en": "The code arrives by email"
               },
               "text": {
-                "ar": "أول ما الدفع يتأكد، الكود بيتبعتلك أوتوماتيك.",
+                "ar": "فور تأكيد الدفع يصلك الكود تلقائيًا.",
                 "en": "Once payment is confirmed, the code is sent automatically."
               }
             }

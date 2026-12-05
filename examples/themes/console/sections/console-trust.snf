@@ -16,6 +16,22 @@
     "blocks": {
       "allowed": ["trust"],
       "max": 4
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "Trust strip",
+          "ar": "شريط الثقة"
+        },
+        "blocks": [
+          {
+            "type": "trust"
+          },
+          {
+            "type": "trust"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

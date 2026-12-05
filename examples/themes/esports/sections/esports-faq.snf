@@ -31,6 +31,22 @@
     "blocks": {
       "allowed": ["faq-item"],
       "max": 12
-    }
+    },
+    "presets": [
+      {
+        "name": {
+          "en": "FAQ",
+          "ar": "الأسئلة الشائعة"
+        },
+        "blocks": [
+          {
+            "type": "faq-item"
+          },
+          {
+            "type": "faq-item"
+          }
+        ]
+      }
+    ]
   }
 </hk-schema>

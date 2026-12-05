@@ -29,7 +29,7 @@
         },
         "localized": true,
         "default": {
-          "ar": "تسوق حسب الحرفة",
+          "ar": "تسوّق حسب الحرفة",
           "en": "Shop by craft"
         },
         "maxLength": 60
