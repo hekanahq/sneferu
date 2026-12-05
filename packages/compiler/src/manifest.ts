@@ -12,6 +12,8 @@ export interface Manifest {
   previews?: string[];
   /** Default money format for the `money` filter, `hk-price` and `hk-product-card`. */
   money?: { format?: 'decimal' | 'whole' };
+  /** Products per page on the collection and search pages (the theme's choice; 4 to 96). */
+  pageSize?: { collection?: number; search?: number };
   /** Checkout branding (theme.json `checkout`): only valid, normalised values; absent when empty. */
   checkout?: ThemeCheckout;
   /** Named bundles of setting values a section or block can apply (`stylePresets` in theme.json). */
@@ -24,6 +26,8 @@ export interface Manifest {
   scriptBudgetKb?: number;
 }
 
+export const PAGE_SIZE_MIN = 4;
+export const PAGE_SIZE_MAX = 96;
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 const FONT_ROLES = ['heading', 'body', 'mono'];
 /** Case-insensitive "Did you mean" for a font family, answering with the canonical name. */
@@ -98,6 +102,14 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
     const ok = typeof money === 'object' && money !== null && !Array.isArray(money)
       && Object.keys(money).every((k) => k === 'format') && ((money as { format?: unknown }).format === undefined || isMoneyFormat((money as { format?: unknown }).format));
     if (!ok) out.push(err('SN3033', 'money must be { "format": "decimal" } or { "format": "whole" }', at));
+  }
+  const pageSize = (m as { pageSize?: unknown }).pageSize;
+  if (pageSize !== undefined) {
+    const isSize = (v: unknown) => v === undefined || (typeof v === 'number' && Number.isInteger(v) && v >= PAGE_SIZE_MIN && v <= PAGE_SIZE_MAX);
+    const ok = typeof pageSize === 'object' && pageSize !== null && !Array.isArray(pageSize)
+      && Object.keys(pageSize).every((k) => k === 'collection' || k === 'search')
+      && isSize((pageSize as { collection?: unknown }).collection) && isSize((pageSize as { search?: unknown }).search);
+    if (!ok) out.push(err('SN3095', `pageSize must be { "collection": n, "search": n } with whole numbers from ${PAGE_SIZE_MIN} to ${PAGE_SIZE_MAX}`, at));
   }
   const hosts = (m as { allowedScriptHosts?: unknown }).allowedScriptHosts;
   if (hosts !== undefined) {

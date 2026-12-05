@@ -138,6 +138,22 @@ The host answers `suggest(query, signal)` with
 `{ products, collections, pages, queries }` (see `SuggestResult` in
 `@hekana/sneferu-controllers`); return `null` to show nothing.
 
+## Filters
+
+`hk-filters` draws the filter form of a collection or search page from `collection.facets` (or `search.facets`): a price range, "in stock only", one group per product option such as size and colour, and tags. Counts come from the store.
+
+```html
+<div id="results">
+  <hk-product-grid products="{{ collection.products }}" />
+  <hk-pagination paginate="{{ paginate }}" />
+</div>
+<hk-filters facets="{{ collection.facets }}" target="results" />
+```
+
+It is a plain `GET` form, so it works with no JavaScript: the choices become the query string, and the URL can be shared. With JavaScript, a change updates the area named by `target` and the form in place (through the host's `fetchPage`), moves the address, announces the new count and keeps focus. Anything unexpected is a normal page load. Options with no products left are disabled; the clear link shows only while a filter is on.
+
+The store sets `noindex` and a canonical link to the unfiltered page on filtered URLs, and the page size is the theme's: set `pageSize` in `theme.json` (see [theme structure](02-theme-structure.mdx)).
+
 ## What the host provides
 
 The controllers read these optional members of the host (`CartHost` in

@@ -3409,6 +3409,59 @@
       "props": []
     },
     {
+      "name": "hk-filters",
+      "category": "commerce",
+      "label": {
+        "en": "Product filters"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "facets",
+          "attr": "facets",
+          "type": "data",
+          "responsive": false,
+          "label": {
+            "en": "Facets"
+          }
+        },
+        {
+          "name": "target",
+          "attr": "target",
+          "type": "text",
+          "default": "",
+          "maxLength": 60,
+          "responsive": false,
+          "label": {
+            "en": "Id of the results area"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 80,
+          "responsive": false,
+          "label": {
+            "en": "Label"
+          }
+        },
+        {
+          "name": "applyLabel",
+          "attr": "apply-label",
+          "type": "text",
+          "default": "",
+          "maxLength": 40,
+          "responsive": false,
+          "label": {
+            "en": "Apply button text"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-script",
       "category": "control",
       "label": {
