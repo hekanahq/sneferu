@@ -117,6 +117,28 @@
    "{% endif %}"
   ]
  },
+ "assign": {
+  "prefix": [
+   "assign",
+   "{% assign"
+  ],
+  "description": "{% assign name = value %}",
+  "body": [
+   "{% assign ${1:name} = ${2:value} %}"
+  ]
+ },
+ "capture": {
+  "prefix": [
+   "capture",
+   "{% capture"
+  ],
+  "description": "{% capture name %} … {% endcapture %}",
+  "body": [
+   "{% capture ${1:name} %}",
+   "\t$0",
+   "{% endcapture %}"
+  ]
+ },
  "unless": {
   "prefix": [
    "unless",

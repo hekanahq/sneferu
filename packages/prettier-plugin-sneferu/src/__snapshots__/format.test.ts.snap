@@ -13,6 +13,17 @@ exports[`printer > array and date filters 1`] = `
 "
 `;
 
+exports[`printer > assign and capture 1`] = `
+"{% assign total = total | plus: p.price %}{% capture label %}<b>{{ p.title | upcase }}</b>{% endcapture %}
+<p>{{ label }}</p>
+"
+`;
+
+exports[`printer > assign inside a loop 1`] = `
+"{% for p in store.items %}{% assign sum = sum | plus: p.price %}{% endfor %}
+"
+`;
+
 exports[`printer > attribute quotes 1`] = `
 "<div class="a" data-x="plain" title='say "hi"' data-y="{{ t('k') }}" hidden></div>
 "

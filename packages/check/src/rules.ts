@@ -46,7 +46,7 @@ function walk(nodes: AstNode[], fn: (n: AstNode) => void): void {
     else if (n.t === 'if') {
       for (const b of n.branches) walk(b.body, fn);
       if (n.else) walk(n.else, fn);
-    } else if (n.t === 'for') { walk(n.body, fn); if (n.else) walk(n.else, fn); }
+    } else if (n.t === 'for') { walk(n.body, fn); if (n.else) walk(n.else, fn); } else if (n.t === 'capture') walk(n.body, fn);
   }
 }
 

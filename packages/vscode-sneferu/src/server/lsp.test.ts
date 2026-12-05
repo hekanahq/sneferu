@@ -93,8 +93,13 @@ describe('completion', () => {
     expect(labels(envAt(STARTER, 'sections/hero.snf', "{{ '§' | t }}"))).toEqual(['shop_now']);
     expect(labels(envAt(ARCADE, 'blocks/chip.snf', "{% render '§' %}")).sort()).toEqual(readdirSync(join(ARCADE, 'snippets')).map((f) => f.replace(/\.snf$/, '')).sort());
   });
+  it('offers variables set by assign and capture, after they are set', () => {
+    const text = "{% assign total = 1 %}{% capture label %}x{% endcapture %}{{ § }}";
+    expect(labels(envAt(STARTER, 'sections/hero.snf', text))).toEqual(expect.arrayContaining(['total', 'label']));
+    expect(labels(envAt(STARTER, 'sections/hero.snf', '{{ § }}{% assign later = 1 %}'))).not.toContain('later');
+  });
   it('directives after {%', () => {
-    expect(labels(envAt(STARTER, 'sections/hero.snf', '{% §'))).toEqual(['if', 'elsif', 'else', 'endif', 'unless', 'endunless', 'case', 'when', 'endcase', 'for', 'endfor', 'break', 'continue', 'comment', 'endcomment', 'raw', 'endraw', 'render']);
+    expect(labels(envAt(STARTER, 'sections/hero.snf', '{% §'))).toEqual(['if', 'elsif', 'else', 'endif', 'unless', 'endunless', 'case', 'when', 'endcase', 'for', 'endfor', 'break', 'continue', 'comment', 'endcomment', 'raw', 'endraw', 'assign', 'capture', 'endcapture', 'render']);
     expect(labels(envAt(STARTER, 'sections/hero.snf', '{% for p in x reversed %}{{ forloop.§ }}{% endfor %}'))).toEqual(expect.arrayContaining(['index', 'index0', 'rindex', 'rindex0', 'first', 'last', 'length', 'parentloop']));
     expect(labels(envAt(STARTER, 'sections/hero.snf', "{% for p in collection('featured').products offset: 1 limit: 2 reversed %}{{ p.§ }}{% endfor %}"))).toEqual(expect.arrayContaining(['title', 'url']));
   });

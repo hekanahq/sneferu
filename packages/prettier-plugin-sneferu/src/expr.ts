@@ -72,7 +72,7 @@ export function formatExpr(src: string, quote: QuotePref): string {
 export function formatDirective(src: string, kw: string, quote: QuotePref): string {
   const arg = src.slice(kw.length).trim();
   if (kw === 'if' || kw === 'elsif' || kw === 'unless' || kw === 'case') return arg ? `${kw} ${formatExpr(arg, quote)}` : src;
-  if (kw === 'else' || kw === 'endif' || kw === 'endfor' || kw === 'endunless' || kw === 'endcase' || kw === 'break' || kw === 'continue') return arg ? src : kw;
+  if (kw === 'else' || kw === 'endif' || kw === 'endfor' || kw === 'endunless' || kw === 'endcase' || kw === 'endcapture' || kw === 'break' || kw === 'continue') return arg ? src : kw;
   if (kw === 'when') {
     const values = splitWhen(arg);
     if (values.length === 0) return src;
@@ -87,6 +87,11 @@ export function formatDirective(src: string, kw: string, quote: QuotePref): stri
     mods.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
     const out = `for ${h.as} in ${formatExpr(h.expr, quote)}${mods.map((m) => (m.k === 'reversed' ? ' reversed' : ` ${m.k}: ${m.v}`)).join('')}`;
     return same(parseFor(out.slice(4)), parseFor(arg)) ? out : src;
+  }
+  if (kw === 'capture') return /^[A-Za-z_][A-Za-z0-9_]*$/.test(arg) ? `capture ${arg}` : src;
+  if (kw === 'assign') {
+    const m = /^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.+)$/s.exec(arg);
+    return m ? `assign ${m[1]} = ${formatExpr(m[2]!, quote)}` : src;
   }
   if (kw === 'render') {
     const out = formatRender(arg, quote);

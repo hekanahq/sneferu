@@ -1,8 +1,8 @@
 import { err, type Diagnostic } from './diagnostics';
-import { FILTERS, LIMITS, LOOKUPS } from './version';
+import { FILTERS, LIMITS, LOOKUPS, RESERVED_NAMES } from './version';
 import { checkRawHtml, isAllowedElement, isForbiddenAttribute, isUrlAttribute } from './policy';
 
-const KINDS = new Set(['html', 'text', 'el', 'if', 'loop', 'break', 'continue', 'comp', 'slot', 'render', 't']);
+const KINDS = new Set(['html', 'text', 'el', 'if', 'loop', 'break', 'continue', 'assign', 'capture', 'comp', 'slot', 'render', 't']);
 const CMP_OPS = new Set(['==', '!=', '>', '<', '>=', '<=', 'contains']);
 const EXPR_KINDS = new Set(['lit', 'path', 'lookup', 'cmp', 'and', 'or', 'not', 'filter']);
 const FILTER_SET = new Set<string>(FILTERS);
@@ -124,6 +124,12 @@ export function validateIR(nodes: unknown, knownTags: ReadonlySet<string>): Diag
           if (n.offset !== undefined && !validOffset(n.offset)) out.push(err('SN9019', `loop offset ${String(JSON.stringify(n.offset) ?? n.offset).slice(0, 60)}: expected 0..${LIMITS.loopMax * 4} or a section, block or theme setting`));
           if (n.reversed !== undefined && typeof n.reversed !== 'boolean') out.push(err('SN9019', 'loop reversed must be a boolean'));
           expr(n.src, d + 1); walk(n.body, d + 1, true); if (n.else !== undefined) walk(n.else, d + 1, inLoop); break;
+        case 'assign': case 'capture': {
+          if (typeof n.name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(n.name)) out.push(err('SN9021', `${String(n.k)} needs a variable name`));
+          else if ((RESERVED_NAMES as readonly string[]).includes(n.name)) out.push(err('SN9021', `${String(n.k)} cannot assign the reserved name '${n.name}'`));
+          if (n.k === 'assign') expr(n.value, d + 1); else walk(n.body, d + 1, inLoop);
+          break;
+        }
         case 'break': case 'continue':
           if (!inLoop) out.push(err('SN9018', `${String(n.k)} outside a loop`));
           break;

@@ -67,6 +67,7 @@ export function normalizeWhitespace(list: AstNode[], ctx: WsContext = 'block', e
   for (const n of list) {
     if (n.t === 'el') normalizeWhitespace(n.children, innerContext(n.tag, ctx), true);
     else if (n.t === 'if') { for (const b of n.branches) normalizeWhitespace(b.body, ctx, false); if (n.else) normalizeWhitespace(n.else, ctx, false); }
+    else if (n.t === 'capture') normalizeWhitespace(n.body, ctx, false);
     else if (n.t === 'for') { normalizeWhitespace(n.body, ctx, false); if (n.else) normalizeWhitespace(n.else, ctx, false); }
   }
   // merge adjacent text nodes

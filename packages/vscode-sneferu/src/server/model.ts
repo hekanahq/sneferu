@@ -1,4 +1,4 @@
-import { loopVars, splitPath } from './context';
+import { assignedVars, loopVars, splitPath } from './context';
 import { kindOf, schemaOf, settingsOf, type SchemaField, type ThemeIndex } from '@hekana/sneferu-check';
 import type { LangData } from './types';
 
@@ -108,5 +108,6 @@ export function topLevel(env: Env): Member[] {
     out.push({ name: s.name, ty: (['store', 'settings', 'section', 'block', 'forloop'].includes(s.name) ? s.name : 'string') as Ty, doc: `${s.doc} (${s.where})` });
   }
   for (const l of loopVars(env.text, env.offset)) out.push({ name: l.name, ty: element(typeOf(l.src, env)), doc: `Loop variable: \`{% for ${l.name} in ${l.src} %}\`` });
+  for (const a of assignedVars(env.text, env.offset)) out.push({ name: a.name, ty: a.src === undefined ? 'string' : a.src.includes('|') ? 'unknown' : typeOf(a.src, env), doc: a.src ? `Assigned: \`{% assign ${a.name} = ${a.src} %}\`` : `Captured: \`{% capture ${a.name} %}\`` });
   return out;
 }

@@ -8,9 +8,10 @@ type Frame =
   | { kind: 'root'; body: AstNode[] }
   | { kind: 'el'; node: Extract<AstNode, { t: 'el' }>; body: AstNode[] }
   | { kind: 'if'; flavor: 'if' | 'unless' | 'case'; node: Extract<AstNode, { t: 'if' }>; body: AstNode[]; sawElse?: boolean; sawWhen?: boolean; subject?: Expr }
-  | { kind: 'for'; node: Extract<AstNode, { t: 'for' }>; body: AstNode[]; sawElse?: boolean };
+  | { kind: 'for'; node: Extract<AstNode, { t: 'for' }>; body: AstNode[]; sawElse?: boolean }
+  | { kind: 'capture'; node: Extract<AstNode, { t: 'capture' }>; body: AstNode[] };
 
-export const DIRECTIVES = 'if, elsif, else, endif, unless, endunless, case, when, endcase, for, endfor, break, continue, render (and comment/raw blocks)';
+export const DIRECTIVES = 'if, elsif, else, endif, unless, endunless, case, when, endcase, for, endfor, break, continue, assign, capture, endcapture, render (and comment/raw blocks)';
 
 /** The values of a `{% when a, 'b' or c %}` clause: split on commas and `or` outside quotes. */
 export function splitWhen(s: string): string[] {
@@ -182,7 +183,7 @@ export function parseTemplate(src: string, file: string): { nodes: AstNode[]; sc
               f.body = f.node.else;
               f.sawElse = true;
             }
-          } else if (kw === 'endif' || kw === 'endunless' || kw === 'endcase' || kw === 'endfor') {
+          } else if (kw === 'endif' || kw === 'endunless' || kw === 'endcase' || kw === 'endfor' || kw === 'endcapture') {
             const want = kw.slice(3);
             const f = top();
             if ((f.kind === 'if' ? f.flavor : f.kind) !== want) { diagnostics.push(err('SN1102', `{% ${kw} %} without matching {% ${want} %}`, at(tok.loc))); break; }
@@ -201,7 +202,17 @@ export function parseTemplate(src: string, file: string): { nodes: AstNode[]; sc
             };
             push(node);
             stack.push({ kind: 'for', node, body: node.body });
-          } else if (kw === 'break' || kw === 'continue') {
+          } else if (kw === 'assign') {
+          const am = /^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.+)$/s.exec(arg);
+          if (!am) { diagnostics.push(err('SN1113', "expected {% assign name = expression %}", at(tok.loc))); break; }
+          const value = expr(am[2]!, tok.loc);
+          if (value) push({ t: 'assign', name: am[1]!, value, loc: tok.loc });
+        } else if (kw === 'capture') {
+          if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(arg)) { diagnostics.push(err('SN1113', "expected {% capture name %} ... {% endcapture %}", at(tok.loc))); stack.push({ kind: 'capture', node: { t: 'capture', name: '_', body: [], loc: tok.loc }, body: [] }); break; }
+          const node: Extract<AstNode, { t: 'capture' }> = { t: 'capture', name: arg, body: [], loc: tok.loc };
+          push(node);
+          stack.push({ kind: 'capture', node, body: node.body });
+        } else if (kw === 'break' || kw === 'continue') {
             if (arg) diagnostics.push(err('SN1105', `{% ${kw} %} takes no arguments`, at(tok.loc)));
             if (!stack.some((fr) => fr.kind === 'for' && !fr.sawElse)) { diagnostics.push(err('SN1112', `{% ${kw} %} outside {% for %}`, at(tok.loc))); break; }
             push({ t: kw, loc: tok.loc });
@@ -223,7 +234,7 @@ export function parseTemplate(src: string, file: string): { nodes: AstNode[]; sc
     }
   }
   for (const f of stack.slice(1)) {
-    if (f.kind === 'if' || f.kind === 'for') diagnostics.push(err('SN1101', `{% ${f.kind === 'if' ? f.flavor : f.kind} %} is never closed`, at(f.node.loc)));
+    if (f.kind === 'if' || f.kind === 'for' || f.kind === 'capture') diagnostics.push(err('SN1101', `{% ${f.kind === 'if' ? f.flavor : f.kind} %} is never closed`, at(f.node.loc)));
     else if (f.kind === 'el') diagnostics.push(err('SN1101', `<${f.node.tag}> is never closed`, at(f.node.loc)));
   }
   // indentation and line breaks HTML would not render are not part of the IR
