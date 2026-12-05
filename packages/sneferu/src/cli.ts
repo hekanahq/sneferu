@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 import { formatTemplateList, runInit } from './commands/init';
 import { runValidate } from './commands/validate';
+import { runPublishReady } from './commands/publish-ready';
 import { runCheck } from './commands/check';
 import { runBuild } from './commands/build';
 import { runDev } from './commands/dev';
@@ -46,7 +47,10 @@ program.command('check').argument('[dir]', 'theme folder', '.')
   .option('--only <checks>', 'run only these checks (comma separated)')
   .option('--disable <checks>', 'skip these checks (comma separated)')
   .option('--list', 'list the checks and exit')
-  .action((dir: string, o: { json?: boolean; sarif?: boolean; output?: string; config?: string; failOn?: string; only?: string; disable?: string; list?: boolean }) => {
+  .option('--publish-ready', 'the Theme Store bar: required checks at error level plus Lighthouse on home, product and collection')
+  .option('--skip-lighthouse', 'with --publish-ready: do not run Lighthouse')
+  .action(async (dir: string, o: { json?: boolean; sarif?: boolean; output?: string; config?: string; failOn?: string; only?: string; disable?: string; list?: boolean; publishReady?: boolean; skipLighthouse?: boolean }) => {
+    if (o.publishReady) { const p = await runPublishReady(dir, { json: o.json === true, ...(o.config ? { config: o.config } : {}), skipLighthouse: o.skipLighthouse === true }); console.log(p.output); process.exitCode = p.exitCode; return; }
     const r = runCheck(dir, o); if (r.output) console.log(r.output); process.exitCode = r.exitCode;
   });
 program.command('build').argument('[dir]', 'theme folder', '.').option('--out <dir>', 'output folder', 'dist')

@@ -49,9 +49,17 @@
   },
   "author": "Hekana",
   "peerDependencies": {
+    "chrome-launcher": ">=1.0.0",
+    "lighthouse": ">=11.0.0",
     "playwright-core": ">=1.40.0"
   },
   "peerDependenciesMeta": {
+    "chrome-launcher": {
+      "optional": true
+    },
+    "lighthouse": {
+      "optional": true
+    },
     "playwright-core": {
       "optional": true
     }

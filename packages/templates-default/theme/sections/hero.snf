@@ -47,6 +47,16 @@
       "allowed": ["chip"],
       "max": 4
     },
+    "presets": [
+      {
+        "name": "Hero",
+        "blocks": [
+          {
+            "type": "chip"
+          }
+        ]
+      }
+    ],
     "settings": {
       "title": {
         "type": "text",

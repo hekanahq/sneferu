@@ -37,7 +37,8 @@
         "product-description",
         "product-tags",
         "product-category",
-        "product-text"
+        "product-text",
+        "product-combined-listing"
       ],
       "max": 20
     },

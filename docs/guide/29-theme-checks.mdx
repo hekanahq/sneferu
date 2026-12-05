@@ -109,6 +109,39 @@ Write a comment in the file. In a template it is an HTML comment; in CSS it is a
 - **ImgDimensions** is a warning for `<img>` and an info for `<hk-image>`, which is usually given a ratio in CSS or sized by its parent.
 - **LoopWithoutLimit** looks only at loops over products, collections, categories and search results, and not at loops in a file that paginates.
 
+## The Theme Store bar: `--publish-ready`
+
+```bash
+npm i -D lighthouse            # once, in your theme folder; Chrome must be installed
+sneferu check --publish-ready
+```
+
+This is what a theme must reach before it is listed. It has two parts, and both must pass.
+
+**Requirements.** These checks run at error level whatever their usual level, grouped the way a review names them:
+
+| Requirement | Checks |
+| - | - |
+| Every page type has a template | `MissingTemplate` |
+| Header, footer and announcement groups are placed | `MissingGroup` |
+| Arabic and English are complete | `MissingLocaleFile`, `MatchingTranslations`, `TranslationKeyExists`, `UntranslatedKey`, `SchemaLabelEnglish` |
+| Sections that take blocks have presets, settings have defaults | `PresetMissing`, `SettingWithoutDefault` |
+| Images have alt text, headings are in order, text is readable, targets are large enough | `ImgAltText`, `HeadingOrder`, `ColorContrast`, `TouchTarget` |
+| Assets exist, are small, nothing loads from another site | `MissingAsset`, `AssetSize`, `RemoteImageInCss` |
+| No unused or undefined settings, no unused blocks, no obsolete tags | `UnusedSetting`, `UndefinedSetting`, `UnusedBlock`, `DeprecatedTag` |
+| No purple, violet, lavender or pink colours in tokens or colour settings | (palette rule, not an inline-disableable check) |
+
+**Lighthouse.** The CLI starts `dev` on a free port with your fixtures, then measures the home page, one product page and one collection page, each on a phone and on a desktop (six runs). The average over the six must reach:
+
+| Category | Average at least |
+| - | - |
+| Performance | 60 |
+| Accessibility | 90 |
+
+The average is judged, not each page, so one heavy page can be offset by a light one, but a single very low page usually drags the average under. Scores come from the built theme served locally, so they measure your markup, CSS and images, not Hekana's servers.
+
+Options: `--json` prints one report; `--skip-lighthouse` judges only the requirements (use it in a quick CI step, and run the full bar before you push). The exit code is `0` when everything passes and `1` otherwise. If Lighthouse is not installed the run fails and says how to install it. Set `SNEFERU_BROWSER` to the path of Chrome if it is not found.
+
 ## In the editor
 
 The extension runs the same checks as you type and honours `.sneferu-check.json` and the comments above. The settings `sneferu.checks.enable`, `sneferu.checks.disabled` and `sneferu.checks.assetSizeWarnKb` still work; the config file wins when both set the same thing.
