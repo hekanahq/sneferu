@@ -1,6 +1,6 @@
 import { createServer, type Server, type ServerResponse } from 'node:http';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, extname, join, resolve, sep } from 'node:path';
+import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { watch } from 'chokidar';
 import { APP_BLOCKS, escapeText, formatDiagnostic } from '@hekana/sneferu-core';
 import { type Artifact } from '@hekana/sneferu-compiler';
@@ -17,6 +17,7 @@ import { inspectorPage } from '../inspector-page';
 import { captureShots, writeShots } from '../preview-shots';
 import { appBlockPlaceholder, checkoutEmbedPlaceholder, devPage } from '../dev-page';
 import { controllersBundle, devHostScript } from '../dev-controllers';
+import { fetchStoreData, type StoreSample } from '../store-data';
 import { RELATED_COLLECTION, plainNotFound, relatedProducts, resolveDevRoute, splitLocale } from '../dev-routes';
 
 const TYPES: Record<string, string> = { '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
@@ -53,7 +54,15 @@ export function readSampleData(path: string | undefined): { raw: unknown; error?
   try { return { raw: JSON.parse(readFileSync(path, 'utf8')) }; } catch (e) { return { raw: undefined, error: `${path}: ${(e as Error).message}` }; }
 }
 
-export async function startDev(dir: string, port: number, opts: { data?: string } = {}): Promise<{ server: Server; close: () => void }> {
+/** What a batch of saved files needs: only stylesheets, section/template markup, or a full reload. */
+export function changeKind(files: readonly string[]): 'css' | 'html' | 'reload' {
+  if (files.length === 0) return 'reload';
+  if (files.every((f) => /^assets\/[^/]+\.css$/.test(f))) return 'css';
+  if (files.every((f) => /^assets\/[^/]+\.css$/.test(f) || /^(sections|blocks|snippets|templates|groups)\/.+\.(snf|sneferu|json)$/.test(f) || /^locales\/[^/]+\.json$/.test(f))) return 'html';
+  return 'reload';
+}
+
+export async function startDev(dir: string, port: number, opts: { data?: string; store?: StoreSample } = {}): Promise<{ server: Server; close: () => void }> {
   const root = resolve(dir);
   const dataPath = sampleDataPath(root, opts.data);
   const registry = createDefaultRegistry();
@@ -128,6 +137,7 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   const server = createServer((req, res) => {
     try {
       const url = new URL(req.url ?? '/', 'http://localhost');
+      if (url.pathname === '/__theme.css') { res.writeHead(200, { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' }); res.end(themeCss()); return; }
       if (url.pathname === '/__events') {
         res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
         res.write(': ok\n\n'); clients.add(res); req.on('close', () => clients.delete(res)); return;
@@ -173,8 +183,9 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
       if (sample.error) { res.writeHead(500, { 'content-type': 'text/html; charset=utf-8' }).end(errorPage(`sample data: ${sample.error}`)); return; }
       const override = pickSampleData(dataPath ? localizeDevImages(sample.raw, { root, dataDir: dirname(dataPath) }, warnOnce) : sample.raw, locale);
       const fromFixtures = fx.fixtures ? localizeDevImages(fixtureSampleData(fx.fixtures, locale, artifact.manifest.defaultLocale), { root, dataDir: fx.dir ?? root }, warnOnce) as ReturnType<typeof fixtureSampleData> : {};
-      const merged = mergeSample(fromFixtures, override);
-      const replace = new Set((['products', 'collections', 'menus'] as const).filter((k) => fromFixtures[k] !== undefined));
+      const fromStore = (opts.store?.[locale] ?? {}) as ReturnType<typeof fixtureSampleData>;
+      const merged = mergeSample(mergeSample(fromStore, fromFixtures), override);
+      const replace = new Set((['products', 'collections', 'menus'] as const).filter((k) => fromFixtures[k] !== undefined || fromStore[k] !== undefined));
       let ctx = withSampleData(sampleContext(locale, artifact.locales, artifact.manifest.defaultLocale, { responsive: true, devLinks: true }), merged, replace);
       let template = 'index';
       let status = 200;
@@ -205,8 +216,21 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   });
 
   let timer: NodeJS.Timeout | undefined;
+  const pending = new Set<string>();
+  const send = (msg: string) => { for (const c of clients) c.write(`data: ${msg}\n\n`); };
   const watcher = watch(root, { ignored: (p) => /(^|[/\\])(node_modules|dist|\.git|\.sneferu-dev)([/\\]|$)/.test(p), ignoreInitial: true })
-    .on('all', () => { clearTimeout(timer); timer = setTimeout(() => { compile(); for (const c of clients) c.write('data: reload\n\n'); }, 120); });
+    .on('all', (_event, file) => {
+      pending.add(relative(root, file).split(sep).join('/'));
+      const kind = changeKind([...pending]);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const k = changeKind([...pending]);
+        pending.clear();
+        if (k === 'css') { send('css'); return; }
+        compile();
+        send(k === 'html' && artifact ? 'html' : 'reload');
+      }, kind === 'css' ? 25 : 80);
+    });
 
   await new Promise<void>((ok) => server.listen(port, '127.0.0.1', ok));
   const addr = server.address();
@@ -218,6 +242,13 @@ export async function startDev(dir: string, port: number, opts: { data?: string 
   return { server, close: () => { clearTimeout(timer); void watcher.close(); for (const c of clients) c.end(); server.close(); } };
 }
 
-export async function runDev(dir: string, port: number, opts: { data?: string } = {}): Promise<void> {
-  await startDev(dir, port, opts);
+export async function runDev(dir: string, port: number, opts: { data?: string; store?: string; fetchImpl?: typeof fetch; env?: NodeJS.ProcessEnv } = {}): Promise<void> {
+  let store: StoreSample | undefined;
+  if (opts.store) {
+    const r = await fetchStoreData({ slug: opts.store, root: resolve(dir), ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.env ? { env: opts.env } : {}) });
+    if (!r.ok) { console.error(r.message); process.exitCode = 1; return; }
+    store = r.data;
+    console.log(r.message);
+  }
+  await startDev(dir, port, { ...(opts.data ? { data: opts.data } : {}), ...(store ? { store } : {}) });
 }

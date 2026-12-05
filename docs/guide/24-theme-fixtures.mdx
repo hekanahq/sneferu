@@ -104,6 +104,10 @@ fixtures/products.json en.products.mug.price error SN6004 must be a whole number
 | SN6013 | A fixture file cannot be read or parsed. |
 | SN6014 | A file in `fixtures/` is not a fixture (kinds are store, products, collections, menus, pages). |
 
+## Fixtures, the store and data.json
+
+Three sources can feed `sneferu dev`, from the weakest to the strongest: your dev store (`dev --store <slug>`, see [Getting started](01-getting-started.mdx)), the fixtures in `fixtures/`, and `.sneferu-dev/data.json`. Each one replaces the one before it key by key (a product, a collection, a menu or a page with the same handle), and anything it does not mention is left as it was.
+
 ## Overriding with data.json
 
 `.sneferu-dev/data.json` still works. It is applied on top of the fixtures, key by key: a product, collection or menu in `data.json` replaces the fixture with the same handle, and the store fields are merged. Use it for private experiments you do not want in the theme folder.

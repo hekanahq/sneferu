@@ -56,7 +56,8 @@ program.command('format').argument('[dir]', 'theme folder', '.').option('--check
   .action(async (dir: string, o: { check?: boolean }) => { const r = await runFormat(dir, { check: o.check === true }); (r.ok ? console.log : console.error)(r.output); process.exitCode = r.ok ? 0 : 1; });
 program.command('dev').argument('[dir]', 'theme folder', '.').option('--port <n>', 'port', '4100')
   .option('--data <file>', 'sample data JSON (default: .sneferu-dev/data.json when it exists)')
-  .action(async (dir: string, o: { port: string; data?: string }) => { await runDev(dir, Number(o.port), { data: o.data }); });
+  .option('--store <slug>', 'use the products, menus and pages of your dev store (read only; needs sneferu login)')
+  .action(async (dir: string, o: { port: string; data?: string; store?: string }) => { await runDev(dir, Number(o.port), { data: o.data, ...(o.store ? { store: o.store } : {}) }); });
 program.command('preview').argument('[dir]', 'theme folder', '.').option('--port <n>', 'port', '4100')
   .option('--data <file>', 'sample data JSON (default: .sneferu-dev/data.json when it exists)')
   .option('--screenshots <dir>', 'write desktop and mobile PNGs in Arabic and English to this folder, then exit')
