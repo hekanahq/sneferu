@@ -1,14 +1,18 @@
 <section class="bt-band-wrap">
   <hk-container scheme="{{ section.settings.scheme }}" padding="{{ section.settings.padding }}">
-  <div class="bt-wrap">
-    <div class="bt-band">
-      <div>
-        <h2>{{ section.settings.heading }}</h2>
-        <p>{{ section.settings.text }}</p>
+    <div class="bt-wrap">
+      <div class="bt-band">
+        <div>
+          <h2>{{ section.settings.heading }}</h2>
+          <p>{{ section.settings.text }}</p>
+        </div>
+        {% if section.visible.button %}<hk-button
+            label="{{ section.settings.button }}"
+            href="{{ section.settings.link }}"
+            class="bt-band-button"
+          />{% endif %}
       </div>
-      {% if section.visible.button %}<hk-button label="{{ section.settings.button }}" href="{{ section.settings.link }}" class="bt-band-button" />{% endif %}
     </div>
-  </div>
   </hk-container>
 </section>
 <hk-schema>

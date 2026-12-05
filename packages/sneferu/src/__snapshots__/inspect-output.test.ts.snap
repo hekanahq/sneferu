@@ -40,14 +40,14 @@ exports[`production render is unchanged by the inspect code path > henna: inspec
 
 exports[`production render is unchanged by the inspect code path > starter: inspect off renders the pinned bytes 1`] = `
 {
-  "ar /": "ed8eda8b833a2c51",
+  "ar /": "c50be0e923e38d99",
   "ar /cart": "9049e5d1d816076e",
   "ar /no-such-page": "6c006c33552ae556",
   "ar /pages/about": "e9c54464fefafe8b",
   "ar /products": "8ec581e956c9fb09",
   "ar /products/sample-1": "f9b80e9c884dfbc7",
   "ar /search?q=a": "56ac404173d49b26",
-  "en /": "c64632bb2d04f6b1",
+  "en /": "ca68faab66b08901",
   "en /cart": "5d6ae4706dc0441a",
   "en /no-such-page": "41709531f6fba4b0",
   "en /pages/about": "bdf6fbde997cf1fb",
