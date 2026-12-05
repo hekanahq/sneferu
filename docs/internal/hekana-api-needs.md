@@ -11,9 +11,9 @@
 | `POST /developer/themes/:slug/versions` | `push` | see the publishing guide |
 | `POST /developer/dev-store/theme` | `push --dev-store` | `{ publicationId, revision, storeUrl }` |
 
-## Added on Hekana branch `feat/developer-theme-share-delete`
+## Share and delete: available
 
-Both endpoints below exist on that branch (not yet on master at the time of writing). The CLI calls them as written.
+Both endpoints below are merged on Hekana master (#3163) and available. The CLI calls them as written.
 
 ### Share link
 
@@ -33,5 +33,5 @@ Reply `200`: `{ "url": "https://…", "expiresAt": "2026-12-12T10:00:00Z", "shar
 
 Reply `200`: `{ "deleted": true }`
 
-- Allowed only when the version status is `in_review` and it is not installed anywhere; otherwise 409 with a message.
+- Allowed when the version status is `in_review`, `rejected` or `withdrawn` and it is not installed anywhere; otherwise 409 with a message.
 - 404 when the slug or version is not the caller's.
