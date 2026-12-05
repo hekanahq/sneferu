@@ -397,6 +397,8 @@ store has three categories: `new`, `gift-cards` and `subscriptions`.
 Use `t()` for interface words and settings for merchant content. A page uses
 `locales/<locale>.json` and falls back to the default locale for any missing key.
 
+`t` also takes named arguments, for text with a number or a name in it and for plurals: `{{ 'items' | t: count: n }}` picks the plural form for `n` in the page language, and `{{ t('showing', shown: 12, total: 40) }}` fills `{{ shown }}` and `{{ total }}` in the text. Nested keys are written with dots (`'cart.empty.title'`). See the locale file rules in [Theme structure](02-theme-structure.mdx).
+
 ## Snippet arguments
 
 ```html

@@ -34,7 +34,9 @@ attr        = name [ "=" ( quoted | bare ) ] ;      (* quoted values may contain
 schema      = "<hk-schema>" json "</hk-schema>" ;
 
 expr        = or { "|" filter } ;
-filter      = ident [ ":" primary { "," primary } ] ;
+filter      = ident [ ":" primary { "," primary } ]
+            | "t" ":" [ primary { "," primary } "," ] named { "," named } ;   (* named arguments: t only *)
+named       = ident ":" primary ;
 or          = and { "or" and } ;
 and         = not { "and" not } ;
 not         = [ "not" ] cmp ;
@@ -48,12 +50,14 @@ lookup      = "collection(" ( string | setting ) ")"         (* setting: of type
             | "menu(" ( string | setting ) ")"               (* setting: of type menu *)
             | "collections()"
             | "url(" expr ")"                                     (* any one expression *)
+            | "t(" string { "," named } ")"                      (* the key is a quoted string *)
             | lookupname "(" [ literal { "," literal } ] ")" ;   (* literal arguments only *)
 tail        = "." ident | "[" integer "]" ;
 ```
 
 Notes:
 
+- Named arguments (`name: value`) exist for `t` only: `{{ 'items' | t: count: n }}`, `{{ t('showing', shown: 12, total: 40) }}`. At most 8; a value is any expression without a filter chain (put a chain in parentheses).
 - Strings use `'single'` or `"double"` quotes. There are no method calls (`a.b()` is rejected); do arithmetic with the math filters (`price | times: 2`).
 - Comparison operators `>`, `<`, `>=`, `<=` are true only when both sides are numbers. `==` and `!=` are strict.
 - Truthiness (in `{% if %}`, `{% elsif %}`, `and`, `or`, `not`): `nil`, `false`, `0`, an empty string `''` and an empty array `[]` are false; everything else (including `{}` and `'0'`) is true. `{% if collection('x').products %}` is therefore false for an empty collection.
@@ -217,7 +221,7 @@ Called like functions with literal arguments only, except `collection()`, `produ
 | `collections()` | the store's categories, at most 50: `[{ handle, title, url, image, count }]` |
 | `product('handle')`, `product(section.settings.pick)` | the product (a handle, or a `product` setting; nothing when missing) |
 | `menu('main')`, `menu(section.settings.menu)` | the store's menu `{ handle, title, items }`, each item `{ title, url, active, child_active, children }` (3 levels, 250 links at most); `{ handle, title: '', items: [] }` when the store has no such menu. See [Menus](guide/20-menus.mdx) |
-| `t('key')` | the translation (same fallback as the `t` filter); the key if missing |
+| `t('key')`, `t('key', name: value, ...)` | the translation (same fallback as the `t` filter); the key if missing. Named arguments fill `{{ name }}` in the text; `count: n` picks the plural form (see [Theme structure](guide/02-theme-structure.mdx)) |
 | `settings('key')` | one theme setting |
 | `asset_url('hero.webp')` | URL of an image in `assets/` (the `assets/` prefix is optional; empty when unknown). See [Images and assets](guide/15-images-and-assets.mdx) |
 | `token('spacing.4')` | The CSS value of a design token as `var(--hk-space-4,24px)`. Paths: every [design token](guide/27-design-tokens.mdx), `colors.<name>`, `radius.sm\|md\|lg`, `layout.contentWidth`. A path that is not a token is a compile error (SN3063) |
@@ -278,7 +282,7 @@ sections/*.snf       reusable page parts with settings and blocks
 blocks/*.snf         items inside a section, rendered with hk-block
 snippets/*.snf       partials used with {% render %}
 assets/              css, js, images, fonts (png jpg webp avif gif svg woff woff2 ttf otf ico); fonts here are not served on the store, use tokens.fonts
-locales/<xx>.json    flat key to text maps (en.json, …); every value must be a string (SN3025)
+locales/<xx>.json    key to text maps (en.json, …): text, nested objects (read as dotted keys, 4 parts at most) and plural objects with an `other` form (SN3090 to SN3094)
 migrations/*.json    settings migrations
 ```
 

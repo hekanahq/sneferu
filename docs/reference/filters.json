@@ -54,11 +54,15 @@
    "name": "t",
    "group": "General",
    "input": "translation key",
-   "args": "optional named variables (see translations)",
-   "doc": "Looks the key up in `locales/<locale>.json`, falling back to the default locale, then the key itself.",
+   "args": "optional named arguments: count: n and your own names",
+   "doc": "Looks the key up in `locales/<locale>.json` (nested keys are written with dots), falling back to the default locale, then the key itself. `count: n` picks the plural form for n in the page language (zero, one, two, few, many or other), and every other name fills `{{ name }}` in the text. Arguments are plain values, escaped on output and never read as template code.",
    "examples": [
     {
      "expr": "'nothing.here' | t",
+     "result": "nothing.here"
+    },
+    {
+     "expr": "'nothing.here' | t: count: 2",
      "result": "nothing.here"
     }
    ]

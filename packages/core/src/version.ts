@@ -10,6 +10,8 @@ export const LIMITS = {
 } as const;
 /** Names the page provides. `{% assign %}` and `{% capture %}` may not reuse them, and snippet arguments and loop variables should not either. */
 export const RESERVED_NAMES = ['section', 'block', 'product', 'settings', 'store', 'forloop', 'locale', 'dir', 'request', 'localization', 'collection', 'search', 'page', 'paginate'] as const;
+/** Most named arguments one `t` call takes. */
+export const MAX_NAMED_ARGS = 8;
 /** Most variables one scope may hold through assign and capture. */
 export const MAX_ASSIGNS = 100;
 

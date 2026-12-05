@@ -4,11 +4,11 @@ export type Expr =
   | { k: 'lit'; v: string | number | boolean | null }
   /** `from` = property access on a lookup result, e.g. collection('x').products */
   | { k: 'path'; p: (string | number)[]; from?: Expr }
-  | { k: 'lookup'; fn: LookupName; args: Expr[] }
+  | { k: 'lookup'; fn: LookupName; args: Expr[]; named?: Record<string, Expr> }
   | { k: 'cmp'; op: '==' | '!=' | '>' | '<' | '>=' | '<=' | 'contains'; a: Expr; b: Expr }
   | { k: 'and' | 'or'; a: Expr; b: Expr }
   | { k: 'not'; a: Expr }
-  | { k: 'filter'; name: FilterName; input: Expr; args: Expr[] };
+  | { k: 'filter'; name: FilterName; input: Expr; args: Expr[]; named?: Record<string, Expr> };
 
 /** A component prop: a static value, an expression, or per-breakpoint values. */
 export type IRValue =

@@ -13,6 +13,7 @@ const CASES: Record<string, string> = {
   'array and date filters': "<p>{{ p.items|where:'available',true|map:'title'|join:', ' }} {{ 'now'|date:'%d %B %Y' }} {{ x|concat:(y|split:',') }}</p>",
   'assign and capture': "{%assign   total=total|plus:p.price%}{%  capture label  %}<b>{{ p.title|upcase }}</b>{% endcapture %}<p>{{ label }}</p>",
   'assign inside a loop': "{% for p in store.items %}{% assign   sum = sum|plus : p.price %}{% endfor %}",
+  'translation with named arguments': "<p>{{ 'showing'|t:shown:12,total:store.n }} {{ t('items',count:store.n) }} {{ 'items' | t : count : 2 }}</p>",
   'operators and keywords': '{% if a==1 and not b or c!=\'x\' %}<b>yes</b>{% endif %}',
   'if elsif else': '<div>{% if a %}<p>A</p>{% elsif b %}<p>B</p>{% else %}<p>C</p>{% endif %}</div>',
   'for with limit': '<ul>{% for p in collection(\'featured\').products limit:4 %}<li>{{ p.title }}</li>{% endfor %}</ul>',

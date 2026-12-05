@@ -50,12 +50,13 @@ function fromExpr(e: unknown, out: Acc, d: number): void {
       if (x.fn === 'product' && rec(args[0]).k === 'lit') out.addProduct(rec(args[0]).v);
       if (x.fn === 'menu' && rec(args[0]).k === 'lit') out.addMenu(rec(args[0]).v);
       for (const a of args) fromExpr(a, out, d + 1);
+      for (const a of Object.values(rec(x.named))) fromExpr(a, out, d + 1);
       return;
     }
     case 'path': fromExpr(x.from, out, d + 1); return;
     case 'cmp': case 'and': case 'or': fromExpr(x.a, out, d + 1); fromExpr(x.b, out, d + 1); return;
     case 'not': fromExpr(x.a, out, d + 1); return;
-    case 'filter': fromExpr(x.input, out, d + 1); for (const a of arr(x.args)) fromExpr(a, out, d + 1); return;
+    case 'filter': fromExpr(x.input, out, d + 1); for (const a of arr(x.args)) fromExpr(a, out, d + 1); for (const a of Object.values(rec(x.named))) fromExpr(a, out, d + 1); return;
     default: return;
   }
 }

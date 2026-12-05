@@ -129,7 +129,10 @@ How tokens become CSS variables is in [chapter 5](05-styling-and-responsive.mdx)
 { "shop_now": "Shop now", "view_all": "View all" }
 ```
 
-- Keys are flat; every value must be a string (SN3025). No nesting, no plurals.
+- A value is text, a nested object (`"cart": { "empty": { "title": "..." } }` is read as `cart.empty.title`, at most 4 parts) or a plural object (see below). A flat file (`"cart.empty.title": "..."`) keeps working and means the same thing.
+- A plural object has the forms `zero`, `one`, `two`, `few`, `many` and `other`; `other` is required. Pass the number as `count`: `{{ 'items' | t: count: n }}`. The page language decides which form is used (Arabic has all six, English has `one` and `other`), so each language file lists the forms its language needs.
+- `{{ name }}` inside a text is filled from the named arguments of `t`: `{{ t('showing', shown: 12, total: 40) }}`. Arguments are plain values: they are escaped when printed and are never read as template code.
+- A bad file is a compile error: SN3090 (not a JSON object), SN3091 (a value that is not text), SN3092 (a plural without `other`), SN3093 (nested deeper than 4), SN3094 (the same key twice).
 - A missing key falls back to the default locale's file, then to the key itself.
 - Put interface words (buttons, empty states, labels) in locales. Put content the
   merchant should change (titles, descriptions) in section settings instead.

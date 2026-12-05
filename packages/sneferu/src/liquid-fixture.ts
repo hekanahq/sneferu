@@ -28,6 +28,8 @@ export interface FixtureOptions {
   store?: Record<string, unknown>;
   /** Pins `'now' | date` (epoch milliseconds). */
   now?: number;
+  /** The merchant's locale overrides (`{ en: { 'items.one': '...' } }`). */
+  overrides?: Record<string, Record<string, string>>;
   /** Page sections for `<hk-sections />` (ids and types). */
   sections?: { id: string; type: string; settings?: Record<string, unknown> }[];
 }
@@ -49,7 +51,7 @@ export function renderSnippet(body: string, locale: 'ar' | 'en', opts: FixtureOp
   if (!artifact) return { html: '', dir: locale === 'ar' ? 'rtl' : 'ltr', compile: diagnostics, render: [] };
   const base = sampleContext(locale, artifact.locales, 'ar');
   const ctx = { ...base, store: { ...base.store, ...(opts.store ?? {}) }, ...(opts.now !== undefined ? { now: opts.now } : {}) };
-  const r = renderPage(artifact, { template: 'index', ctx, registry, ...(opts.sections ? { sections: opts.sections } : {}) });
+  const r = renderPage(artifact, { template: 'index', ctx, registry, ...(opts.sections ? { sections: opts.sections } : {}), ...(opts.overrides ? { locale_overrides: opts.overrides } : {}) });
   return { html: /<main>([\s\S]*)<\/main>/.exec(r.html)?.[1] ?? r.html, dir: ctx.dir, compile: diagnostics, render: r.diagnostics };
 }
 

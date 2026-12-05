@@ -38,14 +38,14 @@ export function themeAssetUrl(ctx: RenderContext, raw: unknown): string {
   return p === '' ? '' : ctx.assetUrl(p);
 }
 
-function lookup(fn: string, args: unknown[], ctx: RenderContext): unknown {
+function lookup(fn: string, args: unknown[], ctx: RenderContext, named?: Record<string, unknown>): unknown {
   const a0 = String(args[0] ?? '');
   switch (fn) {
     // a merchant who never picked a collection gives '' or undefined: an empty list, never a lookup
     case 'collection': return typeof args[0] === 'string' && args[0] !== '' && own(ctx.collections, args[0]) ? ctx.collections[args[0]] : { products: [] };
     case 'collections': return Array.isArray(ctx.categories) ? ctx.categories.slice(0, MAX_CATEGORIES) : [];
     case 'product': return own(ctx.products, a0) ? ctx.products[a0] : undefined;
-    case 't': return translate(ctx, a0);
+    case 't': return translate(ctx, a0, named);
     case 'settings': return get(ctx.settings, a0);
     case 'asset_url': { const p = assetPath(args[0]); return p === '' ? '' : ctx.assetUrl(p); }
     case 'token': return tokenVar(args[0], ctx.tokens) ?? '';
@@ -73,7 +73,7 @@ function run(e: Expr, scope: Scope, ctx: RenderContext): unknown {
       for (const k of keys) v = get(v, k);
       return typeof v === 'function' ? undefined : v;
     }
-    case 'lookup': return lookup(e.fn, e.args.map((a) => evaluate(a, scope, ctx)), ctx);
+    case 'lookup': return lookup(e.fn, e.args.map((a) => evaluate(a, scope, ctx)), ctx, namedArgs(e.named, scope, ctx));
     case 'not': return !truthy(evaluate(e.a, scope, ctx));
     case 'and': return truthy(evaluate(e.a, scope, ctx)) && truthy(evaluate(e.b, scope, ctx));
     case 'or': return truthy(evaluate(e.a, scope, ctx)) || truthy(evaluate(e.b, scope, ctx));
@@ -88,13 +88,20 @@ function run(e: Expr, scope: Scope, ctx: RenderContext): unknown {
     }
     case 'filter': {
       const impl = own(FILTER_IMPLS, e.name) ? FILTER_IMPLS[e.name] : undefined;
-      return impl ? impl(evaluate(e.input, scope, ctx), e.args.map((x) => evaluate(x, scope, ctx)), ctx) : undefined;
+      return impl ? impl(evaluate(e.input, scope, ctx), e.args.map((x) => evaluate(x, scope, ctx)), ctx, namedArgs(e.named, scope, ctx)) : undefined;
     }
     default: return undefined;
   }
 }
 
 /** Never throws; missing data is undefined; never returns functions. */
+function namedArgs(named: Record<string, Expr> | undefined, scope: Scope, ctx: RenderContext): Record<string, unknown> | undefined {
+  if (!named) return undefined;
+  const out: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  for (const k of Object.keys(named)) out[k] = evaluate(named[k]!, scope, ctx);
+  return out;
+}
+
 export function evaluate(e: Expr, scope: Scope, ctx: RenderContext): unknown {
   try {
     const v = run(e, scope, ctx);

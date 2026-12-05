@@ -33,7 +33,7 @@ export function lower(nodes: AstNode[], registry: TagRegistry): IRNode[] {
     if (isStatic(n)) { emit({ k: 'html', s: staticHtml(n) }); continue; }
     switch (n.t) {
       case 'interp':
-        if (n.expr.k === 'lookup' && n.expr.fn === 't' && n.expr.args.length === 1 && n.expr.args[0]!.k === 'lit') emit({ k: 't', key: String((n.expr.args[0] as { v: unknown }).v) });
+        if (n.expr.k === 'lookup' && n.expr.fn === 't' && !n.expr.named && n.expr.args.length === 1 && n.expr.args[0]!.k === 'lit') emit({ k: 't', key: String((n.expr.args[0] as { v: unknown }).v) });
         else emit({ k: 'text', e: n.expr });
         break;
       case 'if':

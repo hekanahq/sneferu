@@ -287,6 +287,11 @@ exports[`printer > text and entities 1`] = `
 "
 `;
 
+exports[`printer > translation with named arguments 1`] = `
+"<p>{{ 'showing' | t: shown: 12, total: store.n }} {{ t('items', count: store.n) }} {{ 'items' | t: count: 2 }}</p>
+"
+`;
+
 exports[`printer > unknown directive is kept 1`] = `
 "{% while x %}
 "

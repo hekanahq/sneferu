@@ -142,10 +142,23 @@ describe('compileTheme', () => {
     expect(codes([f('snippets/a.sneferu', "{% if x %}<p>{% render 'a' %}</p>{% endif %}")]).map((d) => d.message)).toEqual(['snippet include cycle: a → a']);
     expect(codes([f('snippets/a.sneferu', "{% render 'b' %}{% render 'b' %}"), f('snippets/b.sneferu', 'x')])).toEqual([]);
   });
-  it('requires locale files to be flat string maps (I4)', () => {
-    for (const body of ['{"hi":{"x":1}}', '{"n":5}', '[]', '"x"', 'null']) {
+  it('reports precise codes for a bad locale file (I4)', () => {
+    const cases: [string, string][] = [
+      ['{"n":5}', 'SN3091'],
+      ['{"hi":{"x":1}}', 'SN3091'],
+      ['{"a":[]}', 'SN3091'],
+      ['{"a":null}', 'SN3091'],
+      ['[]', 'SN3090'],
+      ['"x"', 'SN3090'],
+      ['null', 'SN3090'],
+      ['{bad', 'SN3090'],
+      ['{"items":{"one":"x","few":"y"}}', 'SN3092'],
+      ['{"a":{"b":{"c":{"d":{"e":"x"}}}}}', 'SN3093'],
+      ['{"a.b":"x","a":{"b":"y"}}', 'SN3094'],
+    ];
+    for (const [body, code] of cases) {
       const files = base().map((x) => (x.path === 'locales/ar.json' ? f(x.path, body) : x));
-      expect(compileTheme(files, reg).diagnostics.filter((d) => d.severity === 'error').map((d) => d.code), body).toEqual(['SN3025']);
+      expect(compileTheme(files, reg).diagnostics.filter((d) => d.severity === 'error').map((d) => d.code), body).toEqual([code]);
     }
   });
   it('never throws on deep nesting and never emits IR the runtime refuses (I6)', () => {

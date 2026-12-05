@@ -1,4 +1,4 @@
-import { IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
+import { flattenLocale, IR_VERSION, ENGINE_VERSION, type SettingGroup, GROUP_NAMES, PAGE_TYPES, err, isGroupName, parseTemplateName, warn, hasErrors, normalizeFieldLabels, normalizeLabel, tokenSettings, tokenPaths, validateIR, sectionAllowedOn, isTemplateFile, stripTemplateExtension, TEMPLATE_EXTENSION, type Diagnostic, type FieldSchema, type GroupName, type IRNode, type Migration, type PageNode, type TagRegistry } from '@hekana/sneferu-core';
 import { checkFiles, IMAGE_ASSET, type ThemeFile } from './files';
 import { checkSchemaExtras, type SchemaExtrasContext } from './schema-extras';
 import { validateThemeScripts, type GzipSize, type ThemeScriptsSummary } from './scripts';
@@ -224,11 +224,11 @@ export function compileTheme(files: ThemeFile[], registry: TagRegistry, options:
   const locales: Artifact['locales'] = {};
   for (const p of [...text.keys()].filter((x) => x.startsWith('locales/')).sort()) {
     let parsed: unknown;
-    try { parsed = JSON.parse(text.get(p)!); } catch { diagnostics.push(err('SN3025', 'locale is not valid JSON', { file: p })); continue; }
-    const json = parsed;
-    const bad = !isObj(json) ? '(root)' : Object.keys(json).find((k) => typeof json[k] !== 'string');
-    if (bad !== undefined) { diagnostics.push(err('SN3025', `locale must be a flat object of strings; "${bad}" is not a string`, { file: p })); continue; }
-    locales[p.split('/').pop()!.replace(/\.json$/, '')] = json as Record<string, string>;
+    try { parsed = JSON.parse(text.get(p)!); } catch { diagnostics.push(err('SN3090', 'locale is not valid JSON', { file: p })); continue; }
+    const { flat, problems } = flattenLocale(parsed);
+    for (const pr of problems) diagnostics.push(err(pr.code, pr.message, { file: p }));
+    if (problems.length > 0) continue;
+    locales[p.split('/').pop()!.replace(/\.json$/, '')] = flat;
   }
   const assets = files.filter((f) => f.path.startsWith('assets/')).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)).map((f) => ({ path: f.path, size: f.bytes.byteLength, hash: hash64(Array.from(f.bytes, (b) => String.fromCharCode(b)).join('')) }));
 

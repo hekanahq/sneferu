@@ -23,7 +23,7 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN1102 | `{% elsif %}` / `{% else %}` / `{% when %}` outside their block (`{% elsif %}` in a `{% case %}`), or `{% endif %}` / `{% endunless %}` / `{% endcase %}` / `{% endfor %}` without a matching opener | Check nesting of directives. |
 | SN1103 | A closing tag closes a different element than the innermost open one | Close inner elements first. |
 | SN1104 | A closing tag has no matching opening tag | Remove it or add the opener. |
-| SN1105 | Invalid expression, `for` header or `render` argument | Check the grammar in language.md; `for` is `x in expr [limit: n] [offset: n] [reversed]` (or `limit: section.settings.x`), `render` is `'name', key: expr`. `collection()` takes a handle or a collection setting; `collections()` takes no arguments. |
+| SN1105 | Invalid expression, `for` header or `render` argument, or misused named arguments (`name: value` is for `t` only, a name once, after the positional ones) | Check the grammar in language.md; `for` is `x in expr [limit: n] [offset: n] [reversed]` (or `limit: section.settings.x`), `render` is `'name', key: expr`. `collection()` takes a handle or a collection setting; `collections()` takes no arguments. |
 | SN1106 | Unknown directive | Use `if`, `elsif`, `else`, `endif`, `unless`, `endunless`, `case`, `when`, `endcase`, `for`, `endfor`, `break`, `continue`, `render`, or a `comment` / `raw` block. |
 | SN1107 | `<hk-schema>` is not valid JSON | Fix the JSON (double quotes, no trailing commas). |
 | SN1108 | Elements and `{% if %}` / `{% for %}` nested deeper than 64 levels; the deeper part is not compiled | Flatten the markup or move parts into snippets. |
@@ -90,7 +90,11 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN3022 | File is not valid UTF-8 | Re-save as UTF-8. |
 | SN3023 | `layout/theme.snf` is missing | Add the layout. |
 | SN3024 | `templates/index.snf` is missing | Add the index template. |
-| SN3025 | A locale file is not valid JSON, or is not a flat object whose values are all strings | Use `{ "key": "text", ... }` with string values only. |
+| SN3090 | A locale file is not valid JSON, or is not a JSON object | Use `{ "key": "text", ... }`. |
+| SN3091 | A locale value is not text, a nested object or a plural object (a number, array, boolean or null) | Make it a string, for example `"count": "3"`. |
+| SN3092 | A plural object has no `other` form | Add `"other": "..."`, the text for every count the other forms do not cover. |
+| SN3093 | Locale keys are nested more than 4 parts deep | Flatten the keys: `a.b.c.d` is the most. |
+| SN3094 | The same key is written twice, as a dotted key and as a nested key (or the key is empty) | Keep one of them. |
 | SN3027 | Snippet include cycle, e.g. `snippet include cycle: a → b → a` | Break the cycle; a snippet may not (indirectly) render itself. |
 | SN3026 | A template's schema `sections` (or a section's `blocks`) is malformed | Use an array of `{ "type": "...", "settings": {...}, "blocks": [...] }`. |
 | SN3028 | A template's default section lists a block type that is not in `blocks/` | Create the block or fix the type. |
@@ -195,4 +199,5 @@ The runtime re-checks a compiled artifact before rendering. These indicate a cor
 | SN9018 | A `break` or `continue` node outside a loop in the artifact | Compiler bug or hand-edited artifact; recompile the theme. |
 | SN9019 | A loop `offset` that is not a whole number 0..1000 or a setting path, or a `reversed` that is not a boolean | Recompile the theme. |
 | SN9021 | An `assign` or `capture` IR node has an invalid or reserved name | Rebuild the artifact with the compiler. |
+| SN9022 | A filter or lookup in the artifact has invalid named arguments (a bad name, more than 8) | Rebuild the artifact with the compiler. |
 | SN9020 | A comparison with an operator the runtime does not know | Recompile the theme. |
