@@ -27,7 +27,7 @@ export const FILTERS = [
   // money
   'money_without_currency', 'money_with_currency', 'money_without_trailing_zeros',
 ] as const;
-export const LOOKUPS = ['collection', 'product', 't', 'settings', 'asset_url', 'token', 'collections', 'url', 'menu'] as const;
+export const LOOKUPS = ['collection', 'product', 't', 'settings', 'asset_url', 'token', 'collections', 'url', 'menu', 'products', 'page'] as const;
 export type FilterName = (typeof FILTERS)[number];
 export type LookupName = (typeof LOOKUPS)[number];
 /** Elements a theme may use. Anything not listed here is rejected (allow-list, not deny-list). */

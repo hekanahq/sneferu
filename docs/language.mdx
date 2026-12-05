@@ -48,7 +48,9 @@ primary     = string | number | "true" | "false" | "nil"
 lookup      = "collection(" ( string | setting ) ")"         (* setting: of type collection *)
             | "product(" ( string | setting ) ")"            (* setting: of type product *)
             | "menu(" ( string | setting ) ")"               (* setting: of type menu *)
-            | "collections()"
+            | "collections()" | "collections(" setting ")"   (* setting: of type collection_list *)
+            | "products(" setting ")"                      (* setting: of type product_list *)
+            | "page(" ( string | setting ) ")"             (* setting: of type page *)
             | "url(" expr ")"                                     (* any one expression *)
             | "t(" string { "," named } ")"                      (* the key is a quoted string *)
             | lookupname "(" [ literal { "," literal } ] ")" ;   (* literal arguments only *)
@@ -212,13 +214,16 @@ Rules every filter follows:
 
 ## Lookups
 
-Called like functions with literal arguments only, except `collection()`, `product()` and `menu()`, which also take a setting of their type, and `url()`, which takes any one expression.
+Called like functions with literal arguments only, except `collection()`, `product()`, `menu()` and `page()`, and `products()` and `collections()`, which take a list setting only, which also take a setting of their type, and `url()`, which takes any one expression.
 
 | Lookup | Returns |
 | - | - |
 | `collection('handle')` | the collection (use `.products`); an empty collection if missing |
 | `collection('related')` | on a **product page**, the host's related products: the other products of the current product's category, the product itself left out, at most 8 (empty when the product has no category). On any other page it is an empty collection. Use it for "you may also like"; `collection(product.category.handle)` is not allowed (SN1105) |
 | `collection(section.settings.list)` | the collection picked in a `collection` setting (`section.settings.*`, `block.settings.*` or `settings.*`); an empty collection when nothing is picked. A missing or wrongly typed setting is SN2012 |
+| `products(section.settings.picks)` | the products a `product_list` setting names, in the merchant's order (at most 50); a handle with no data is skipped |
+| `collections(section.settings.shelves)` | the collections a `collection_list` setting names, in order (at most 25): `{ handle, title, url, products }` |
+| `page('about')`, `page(section.settings.page)` | `{ handle, title, body_html, url }`, or nothing when the page does not exist |
 | `collections()` | the store's categories, at most 50: `[{ handle, title, url, image, count }]` |
 | `product('handle')`, `product(section.settings.pick)` | the product (a handle, or a `product` setting; nothing when missing) |
 | `menu('main')`, `menu(section.settings.menu)` | the store's menu `{ handle, title, items }`, each item `{ title, url, active, child_active, children }` (3 levels, 250 links at most); `{ handle, title: '', items: [] }` when the store has no such menu. See [Menus](guide/20-menus.mdx) |

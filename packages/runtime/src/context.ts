@@ -11,6 +11,8 @@ export interface RenderContext {
   data: Record<string, unknown>;
   collections: Record<string, { title?: string; products: unknown[] }>;
   products: Record<string, unknown>;
+  /** Pages a merchant picked in a `page` setting, by handle: `{ title, body_html, handle, url }`. Read by `page(handle)`. */
+  pages?: Record<string, unknown>;
   /** The store's categories, for the `collections()` lookup (at most 50 are listed). */
   categories?: Category[];
   /**

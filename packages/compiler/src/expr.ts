@@ -96,8 +96,8 @@ class P {
         this.eat(); this.eat('punc', '(');
         const args: Expr[] = [];
         const lookupNamed: Record<string, Expr> = Object.create(null) as Record<string, Expr>;
-        if (t.v === 'collection' || t.v === 'product' || t.v === 'menu') args.push(this.handleArg(t.v));
-        else if (t.v === 'collections') { if (!this.is('punc', ')')) throw new Error('collections() takes no arguments'); }
+        if (t.v === 'collection' || t.v === 'product' || t.v === 'menu' || t.v === 'page' || t.v === 'products') args.push(this.handleArg(t.v));
+        else if (t.v === 'collections') { if (!this.is('punc', ')')) args.push(this.handleArg('collections')); }
         else if (t.v === 'url') {
           if (this.is('punc', ')')) throw new Error('url() takes one argument: a path or an expression');
           args.push(this.expr());
@@ -122,11 +122,11 @@ class P {
     throw new Error(`unexpected '${t.v}'`);
   }
   /** The one argument of collection(), product() and menu(): a handle literal or a setting path of that type. */
-  handleArg(fn: 'collection' | 'product' | 'menu'): Expr {
-    const bad = new Error(`${fn}() takes a handle or a ${fn} setting`);
+  handleArg(fn: 'collection' | 'product' | 'menu' | 'page' | 'products' | 'collections'): Expr {
+    const bad = new Error(fn === 'products' ? 'products() takes a product_list setting' : fn === 'collections' ? 'collections() takes no arguments or a collection_list setting' : `${fn}() takes a handle or a ${fn} setting`);
     const a = this.peek();
     let arg: Expr;
-    if (a?.k === 'str') { this.eat(); arg = { k: 'lit', v: a.v }; }
+    if (a?.k === 'str' && fn !== 'products' && fn !== 'collections') { this.eat(); arg = { k: 'lit', v: a.v }; }
     else if (a?.k === 'id' && !(this.peek(1)?.k === 'punc' && this.peek(1)?.v === '(')) {
       this.eat();
       let p: (string | number)[];

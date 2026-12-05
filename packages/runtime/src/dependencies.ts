@@ -1,4 +1,4 @@
-import { LIMITS } from '@hekana/sneferu-core';
+import { LIMITS, MAX_PRODUCT_LIST, MAX_COLLECTION_LIST, PAGE_HANDLE } from '@hekana/sneferu-core';
 import type { ArtifactLike, PageNode } from './page';
 
 /** At most this many collections are preloaded for one page. */
@@ -7,9 +7,10 @@ export const MAX_PAGE_COLLECTIONS = 8;
 export const MAX_PAGE_PRODUCTS = 12;
 /** At most this many menus named by `menu(…)` (literals and `menu` settings) are preloaded for one page. */
 export const MAX_PAGE_MENUS = 8;
+export const MAX_PAGE_PAGES = 8;
 const HANDLE = /^[a-z0-9][a-z0-9-]{0,99}$/;
 
-export interface PageDependencies { collections: string[]; products: string[]; categories: boolean; menus: string[] }
+export interface PageDependencies { collections: string[]; products: string[]; categories: boolean; menus: string[]; pages: string[] }
 export interface PageDependencyOptions {
   template: string;
   /** The page's saved sections; without them the template's default sections are used. */
@@ -29,13 +30,26 @@ class Acc {
   handles = new Set<string>();
   productHandles = new Set<string>();
   menuHandles = new Set<string>();
+  pageHandles = new Set<string>();
+  /** Handles from `product_list` / `collection_list` settings: counted apart, so a long list never crowds out a single pick. */
+  listProducts = new Set<string>();
+  listCollections = new Set<string>();
   categories = false;
   get full() { return this.handles.size >= MAX_PAGE_COLLECTIONS; }
   get fullProducts() { return this.productHandles.size >= MAX_PAGE_PRODUCTS; }
+  get fullPages() { return this.pageHandles.size >= MAX_PAGE_PAGES; }
   get fullMenus() { return this.menuHandles.size >= MAX_PAGE_MENUS; }
-  get done() { return this.full && this.fullProducts && this.fullMenus && this.categories; }
+  get done() { return this.full && this.fullProducts && this.fullMenus && this.fullPages && this.categories; }
   add(h: unknown) { if (typeof h === 'string' && HANDLE.test(h) && !this.full) this.handles.add(h); }
   addProduct(h: unknown) { if (typeof h === 'string' && HANDLE.test(h) && !this.fullProducts) this.productHandles.add(h); }
+  addList(kind: 'products' | 'collections', hs: unknown, max: unknown) {
+    if (!Array.isArray(hs)) return;
+    const list = [...new Set(hs.filter((h): h is string => typeof h === 'string' && HANDLE.test(h)))].slice(0, typeof max === 'number' && max >= 1 ? max : hs.length);
+    const set = kind === 'products' ? this.listProducts : this.listCollections;
+    const cap = kind === 'products' ? MAX_PRODUCT_LIST : MAX_COLLECTION_LIST;
+    for (const h of list) if (typeof h === 'string' && HANDLE.test(h) && set.size < cap) set.add(h);
+  }
+  addPage(h: unknown) { if (typeof h === 'string' && PAGE_HANDLE.test(h) && !this.fullPages) this.pageHandles.add(h); }
   addMenu(h: unknown) { if (typeof h === 'string' && HANDLE.test(h) && !this.fullMenus) this.menuHandles.add(h); }
 }
 
@@ -98,11 +112,14 @@ function fromSettings(schema: unknown, stored: unknown, out: Acc): void {
   const fields = rec(schema);
   const values = rec(stored);
   for (const k of Object.keys(fields)) {
-    if (out.full && out.fullProducts && out.fullMenus) return;
+    if (out.full && out.fullProducts && out.fullMenus && out.fullPages && out.listProducts.size >= MAX_PRODUCT_LIST && out.listCollections.size >= MAX_COLLECTION_LIST) return;
     const f = rec(fields[k]);
-    if (f.type !== 'collection' && f.type !== 'product' && f.type !== 'menu') continue;
+    if (f.type !== 'collection' && f.type !== 'product' && f.type !== 'menu' && f.type !== 'page' && f.type !== 'product_list' && f.type !== 'collection_list') continue;
     const v = own(values, k);
-    const handle = typeof v === 'string' ? v : f.default;
+    const handle = typeof v === 'string' || Array.isArray(v) ? v : f.default;
+    if (f.type === 'product_list') { out.addList('products', handle, f.max); continue; }
+    if (f.type === 'collection_list') { out.addList('collections', handle, f.max); continue; }
+    if (f.type === 'page') { out.addPage(handle); continue; }
     if (f.type === 'collection') out.add(handle); else if (f.type === 'menu') out.addMenu(handle); else out.addProduct(handle);
   }
 }
@@ -157,8 +174,8 @@ export function pageDependencies(artifact: ArtifactLike, opts: PageDependencyOpt
     }
     // snippets last: the merchant's picks above must not be crowded out by the cap
     for (const ir of Object.values(rec(a.snippets))) fromNodes(ir, out, 0);
-    return { collections: [...out.handles], products: [...out.productHandles], categories: out.categories, menus: [...out.menuHandles] };
+    return { collections: [...new Set([...out.handles, ...out.listCollections])], products: [...new Set([...out.productHandles, ...out.listProducts])], categories: out.categories, menus: [...out.menuHandles], pages: [...out.pageHandles] };
   } catch {
-    return { collections: [], products: [], categories: false, menus: [] };
+    return { collections: [], products: [], categories: false, menus: [], pages: [] };
   }
 }

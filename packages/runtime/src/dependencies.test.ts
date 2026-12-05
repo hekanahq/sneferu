@@ -90,10 +90,10 @@ describe('pageDependencies', () => {
     expect(pageDependencies(full, { template: 'index', sections: Array.from({ length: 20 }, (_, i) => ({ id: `s${i}`, type: 'grid', props: { list: `c-${i}` } })) }).categories).toBe(true);
   });
   it('never throws on a malformed artifact', () => {
-    expect(pageDependencies({} as never, { template: 'index' })).toEqual({ collections: [], products: [], categories: false, menus: [] });
-    expect(pageDependencies(null as never, { template: 'index' })).toEqual({ collections: [], products: [], categories: false, menus: [] });
-    expect(pageDependencies(artifact(), { template: '__proto__' })).toEqual({ collections: ['featured'], products: [], categories: false, menus: [] });
-    expect(pageDependencies(artifact(), { template: 'index', sections: 'x' as never })).toEqual({ collections: ['featured', 'new'], products: [], categories: false, menus: [] });
+    expect(pageDependencies({} as never, { template: 'index' })).toEqual({ collections: [], products: [], categories: false, menus: [], pages: [] });
+    expect(pageDependencies(null as never, { template: 'index' })).toEqual({ collections: [], products: [], categories: false, menus: [], pages: [] });
+    expect(pageDependencies(artifact(), { template: '__proto__' })).toEqual({ collections: ['featured'], products: [], categories: false, menus: [], pages: [] });
+    expect(pageDependencies(artifact(), { template: 'index', sections: 'x' as never })).toEqual({ collections: ['featured', 'new'], products: [], categories: false, menus: [], pages: [] });
     const junk = { manifest: { settings: 'x' }, layout: 'x', templates: { index: [null, 1, { k: 'loop' }, { k: 'el', attrs: 'x', children: [{ k: 'text', e: { k: 'lookup', fn: 'collection', args: 'x' } }] }] },
       templateSections: { index: [null, { type: 'hero' }, { type: 'faq', blocks: 'x' }, { type: 'faq', blocks: [null, {}] }] },
       sections: { hero: { schema: { settings: { list: null } } }, faq: null }, blocks: 'x', snippets: { a: 'x' } };
@@ -104,7 +104,7 @@ describe('pageDependencies', () => {
     expect(pageDependencies(nested, { template: 'index' }).collections).toEqual(['shallow', 'new']);
     const accessor = { ...artifact() } as Record<string, unknown>;
     Object.defineProperty(accessor, 'snippets', { get() { throw new Error('boom'); }, enumerable: true });
-    expect(pageDependencies(accessor as never, { template: 'index' })).toEqual({ collections: [], products: [], categories: false, menus: [] });
+    expect(pageDependencies(accessor as never, { template: 'index' })).toEqual({ collections: [], products: [], categories: false, menus: [], pages: [] });
   });
   it('reads own properties only', () => {
     const proto = Object.create({ list: 'inherited' }) as Record<string, unknown>;

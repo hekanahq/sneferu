@@ -1,4 +1,4 @@
-import { tokenVar, type Expr } from '@hekana/sneferu-core';
+import { tokenVar, MAX_PRODUCT_LIST, MAX_COLLECTION_LIST, type Expr } from '@hekana/sneferu-core';
 import type { RenderContext, Scope } from './context';
 import { FILTER_IMPLS } from './filters';
 import { translate } from './translate';
@@ -6,6 +6,17 @@ import { resolveUrl } from './url';
 import { lookupMenu } from './menus';
 
 const MAX_CATEGORIES = 50;
+
+/** The items a list setting names, in the merchant's order; handles with no loaded data are skipped. */
+function pickList(list: unknown, max: number, get: (handle: string) => unknown): unknown[] {
+  if (!Array.isArray(list)) return [];
+  const out: unknown[] = [];
+  for (const h of list.slice(0, max)) {
+    const item = typeof h === 'string' ? get(h) : undefined;
+    if (item !== undefined) out.push(item);
+  }
+  return out;
+}
 const BLOCKED = new Set(['__proto__', 'prototype', 'constructor']);
 const own = (o: object, k: string | number) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -43,7 +54,12 @@ function lookup(fn: string, args: unknown[], ctx: RenderContext, named?: Record<
   switch (fn) {
     // a merchant who never picked a collection gives '' or undefined: an empty list, never a lookup
     case 'collection': return typeof args[0] === 'string' && args[0] !== '' && own(ctx.collections, args[0]) ? ctx.collections[args[0]] : { products: [] };
-    case 'collections': return Array.isArray(ctx.categories) ? ctx.categories.slice(0, MAX_CATEGORIES) : [];
+    case 'collections': {
+      if (args.length > 0) return pickList(args[0], MAX_COLLECTION_LIST, (h) => (own(ctx.collections, h) ? { handle: h, ...(ctx.url && !('url' in ctx.collections[h]!) ? { url: ctx.url(`/category/${h}`) } : {}), ...ctx.collections[h] } : undefined));
+      return Array.isArray(ctx.categories) ? ctx.categories.slice(0, MAX_CATEGORIES) : [];
+    }
+    case 'products': return pickList(args[0], MAX_PRODUCT_LIST, (h) => (own(ctx.products, h) ? ctx.products[h] : undefined));
+    case 'page': return ctx.pages && own(ctx.pages, a0) ? ctx.pages[a0] : undefined;
     case 'product': return own(ctx.products, a0) ? ctx.products[a0] : undefined;
     case 't': return translate(ctx, a0, named);
     case 'settings': return get(ctx.settings, a0);

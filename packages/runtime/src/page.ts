@@ -75,7 +75,7 @@ export interface RenderOptions {
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const TEXTY = new Set<string>(['text', 'textarea', 'rich_text']);
+const TEXTY = new Set<string>(['text', 'textarea', 'rich_text', 'inline_richtext']);
 export const settingsFor = (schema: FieldSchema, props: unknown, locale: 'ar' | 'en', presets?: Readonly<Record<string, StylePreset>>) => {
   // defaults go through coerceSetting too, so a localized { ar, en } default resolves
   // a localized text field always resolves to a string, '' when it has neither value nor default
