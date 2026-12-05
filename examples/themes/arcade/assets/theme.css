@@ -131,7 +131,7 @@ form.arc-search input, .arc-search input { min-height: 44px; min-width: 0; paddi
 .arc-tile-title { font-weight: 600; font-size: 17px; }
 
 /* How to redeem */
-.arc-step-list { counter-reset: arc-step; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.arc-step-list { counter-reset: arc-step; margin: 0; padding: 0; width: 100%; }
 .arc-step { counter-increment: arc-step; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 24px 16px; border-radius: 14px; background: var(--hk-color-surface); border: 1px solid var(--hk-color-line); }
 .arc-step-icon { display: inline-flex; width: 52px; height: 52px; align-items: center; justify-content: center; border-radius: 14px; color: var(--arc-cyan); background: color-mix(in srgb, var(--arc-cyan) 8%, transparent); margin-bottom: 6px; }
 .arc-step-icon .ic { width: 28px; height: 28px; stroke: url(#arc-grad); }
@@ -338,7 +338,6 @@ form.arc-search input, .arc-search input { min-height: 44px; min-width: 0; paddi
   .arc-tile { min-height: 96px; gap: 8px; padding: 14px 8px; }
   .arc-tile-icon .ic { width: 38px; height: 38px; }
   .arc-tile-title { font-size: 14px; }
-  .arc-step-list { gap: 8px; }
   .arc-step { padding: 14px 6px; background: transparent; border: 0; }
   .arc-step-icon { width: 40px; height: 40px; }
   .arc-step-n { display: none; }

@@ -179,6 +179,11 @@ export function validateTemplate(
             }
             seen.add(prop);
           }
+          if (tag.validate) {
+            const literals: Record<string, string> = {};
+            for (const a of n.attrs) if (!PASSTHROUGH(a.name) && a.parts.length === 1 && typeof a.parts[0] === 'string') literals[a.name] = a.parts[0];
+            for (const m of tag.validate(literals)) out.push(err('SN3072', `<${n.tag}>: ${m}`, at(n)));
+          }
           for (const [p, f] of Object.entries(tag.props)) if (f.required && !seen.has(p)) out.push(err('SN2005', `<${n.tag}> requires "${kebab(p)}"`, at(n)));
           if (n.tag === 'hk-app-block') {
             const literal = (name: string): string | undefined => {

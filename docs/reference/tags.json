@@ -130,7 +130,9 @@
       "allowedChildren": "*",
       "responsive": [
         "direction",
-        "gap"
+        "gap",
+        "align",
+        "justify"
       ],
       "props": [
         {
@@ -169,7 +171,7 @@
             "end",
             "stretch"
           ],
-          "responsive": false,
+          "responsive": true,
           "label": {
             "en": "Align"
           }
@@ -184,7 +186,7 @@
             "end",
             "between"
           ],
-          "responsive": false,
+          "responsive": true,
           "label": {
             "en": "Justify"
           }
@@ -202,6 +204,77 @@
       ]
     },
     {
+      "name": "hk-cluster",
+      "category": "layout",
+      "label": {
+        "en": "Cluster"
+      },
+      "allowedChildren": "*",
+      "responsive": [
+        "gap",
+        "align",
+        "justify"
+      ],
+      "props": [
+        {
+          "name": "gap",
+          "attr": "gap",
+          "type": "number",
+          "default": 12,
+          "min": 0,
+          "max": 160,
+          "responsive": true,
+          "label": {
+            "en": "Gap"
+          }
+        },
+        {
+          "name": "align",
+          "attr": "align",
+          "type": "select",
+          "default": "center",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "baseline"
+          ],
+          "responsive": true,
+          "label": {
+            "en": "Align"
+          }
+        },
+        {
+          "name": "justify",
+          "attr": "justify",
+          "type": "select",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "between",
+            "around",
+            "evenly"
+          ],
+          "responsive": true,
+          "label": {
+            "en": "Justify"
+          }
+        },
+        {
+          "name": "wrap",
+          "attr": "wrap",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Wrap"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-grid",
       "category": "layout",
       "label": {
@@ -210,7 +283,9 @@
       "allowedChildren": "*",
       "responsive": [
         "columns",
-        "gap"
+        "gap",
+        "align",
+        "justify"
       ],
       "props": [
         {
@@ -246,6 +321,212 @@
           "responsive": false,
           "label": {
             "en": "Min item width"
+          }
+        },
+        {
+          "name": "autoFit",
+          "attr": "auto-fit",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Collapse empty tracks (auto-fit)"
+          }
+        },
+        {
+          "name": "align",
+          "attr": "align",
+          "type": "select",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "baseline"
+          ],
+          "responsive": true,
+          "label": {
+            "en": "Align"
+          }
+        },
+        {
+          "name": "justify",
+          "attr": "justify",
+          "type": "select",
+          "options": [
+            "start",
+            "center",
+            "end"
+          ],
+          "responsive": true,
+          "label": {
+            "en": "Justify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-cell",
+      "category": "layout",
+      "label": {
+        "en": "Grid cell"
+      },
+      "allowedChildren": "*",
+      "responsive": [
+        "span",
+        "row-span",
+        "start",
+        "align"
+      ],
+      "props": [
+        {
+          "name": "span",
+          "attr": "span",
+          "type": "text",
+          "default": "1",
+          "responsive": true,
+          "label": {
+            "en": "Column span (1-12 or full)"
+          }
+        },
+        {
+          "name": "rowSpan",
+          "attr": "row-span",
+          "type": "range",
+          "default": 1,
+          "min": 1,
+          "max": 12,
+          "responsive": true,
+          "label": {
+            "en": "Row span"
+          }
+        },
+        {
+          "name": "start",
+          "attr": "start",
+          "type": "range",
+          "min": 1,
+          "max": 12,
+          "responsive": true,
+          "label": {
+            "en": "Start column"
+          }
+        },
+        {
+          "name": "align",
+          "attr": "align",
+          "type": "select",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ],
+          "responsive": true,
+          "label": {
+            "en": "Vertical align"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-columns",
+      "category": "layout",
+      "label": {
+        "en": "Columns"
+      },
+      "allowedChildren": "*",
+      "responsive": [
+        "gap",
+        "align"
+      ],
+      "props": [
+        {
+          "name": "columns",
+          "attr": "columns",
+          "type": "range",
+          "default": 2,
+          "min": 2,
+          "max": 4,
+          "responsive": false,
+          "label": {
+            "en": "Columns"
+          }
+        },
+        {
+          "name": "ratio",
+          "attr": "ratio",
+          "type": "select",
+          "default": "1:1",
+          "options": [
+            "1:1",
+            "1:2",
+            "2:1",
+            "1:3",
+            "3:1",
+            "1:1:1",
+            "1:2:1",
+            "2:1:1",
+            "1:1:2",
+            "1:1:1:1",
+            "2:1:1:1"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Ratio"
+          }
+        },
+        {
+          "name": "gap",
+          "attr": "gap",
+          "type": "number",
+          "default": 24,
+          "min": 0,
+          "max": 160,
+          "responsive": true,
+          "label": {
+            "en": "Gap"
+          }
+        },
+        {
+          "name": "align",
+          "attr": "align",
+          "type": "select",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch",
+            "baseline"
+          ],
+          "responsive": true,
+          "label": {
+            "en": "Align"
+          }
+        },
+        {
+          "name": "stackAt",
+          "attr": "stack-at",
+          "type": "select",
+          "default": "mobile",
+          "options": [
+            "mobile",
+            "tablet",
+            "never"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Stack at"
+          }
+        },
+        {
+          "name": "reverseOnMobile",
+          "attr": "reverse-on-mobile",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Reverse when stacked"
           }
         }
       ]

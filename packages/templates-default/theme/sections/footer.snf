@@ -25,9 +25,9 @@
         {% if section.settings.about_text %}
           <p>{{ section.settings.about_text }}</p>
         {% endif %}
-        <div class="sf-social-list">
+        <hk-cluster class="sf-social-list" gap="spacing.2">
           {% for block in section.blocks %}{% if block.type == 'social-link' %}<hk-block of="{{ block }}" />{% endif %}{% endfor %}
-        </div>
+        </hk-cluster>
       </div>
       {% if menu(section.settings.menu).items %}
         <div class="sf-footer-col sf-footer-menu-col">

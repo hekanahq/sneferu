@@ -8,11 +8,11 @@
       align="center"
       class="arc-h2"
     />
-    <div class="arc-step-list">
+    <hk-grid class="arc-step-list" columns="3" gap="16" mobile-gap="8">
       {% for block in section.blocks %}
         <hk-block of="{{ block }}" />
       {% endfor %}
-    </div>
+    </hk-grid>
   </hk-stack>
 </hk-section>
 <hk-schema>

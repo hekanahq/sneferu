@@ -48,6 +48,8 @@ export interface HkTag {
   responsive: string[];
   bindable: string[] | '*';
   render(props: Record<string, unknown>, ctx: TagRenderContext): string;
+  /** Optional compile-time check of the literal (not {{ }}) attribute values; returns one message per problem (SN3072). */
+  validate?(literals: Record<string, string>): string[];
   controller?: string;
   /**
    * The words the tag prints itself (`ctx.t(key)`), keyed by locale key. The compiler adds the ones a

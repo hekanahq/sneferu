@@ -1,0 +1,86 @@
+# 29. Layout primitives
+
+Five tags lay out a section without a line of CSS: `hk-stack`, `hk-cluster`, `hk-grid` (with `hk-cell`)
+and `hk-columns`. They compile to plain CSS in your store's stylesheet, need no JavaScript, and use
+logical properties only, so the same markup is right in Arabic (right to left) and English.
+
+Every spacing and alignment prop takes a [responsive value](28-flexible-sections.mdx) and a spacing
+token. `gap="spacing.3"` is the third step of the token scale (`var(--hk-space-3)`); a plain number is
+pixels. Per-breakpoint attributes work too: `gap="24" tablet-gap="16" mobile-gap="8"`, and a
+responsive setting `gap="{{ section.settings.gap }}"` just works.
+
+## hk-stack
+
+Children in a line, vertical by default, with a gap.
+
+```html
+<hk-stack gap="spacing.3" align="start" mobile-direction="column">
+  <h2>{{ section.settings.title }}</h2>
+  <p>{{ section.settings.text }}</p>
+</hk-stack>
+```
+
+`direction` is `row` or `column`. `align` is `start`, `center`, `end` or `stretch`; `justify` is
+`start`, `center`, `end` or `between`. `wrap` lets a row wrap.
+
+## hk-cluster
+
+A horizontal row that wraps: buttons, tags, social links. Children keep their own width and flow onto the next line when
+they run out of room.
+
+```html
+<hk-cluster gap="spacing.2" justify="between" mobile-justify="center">
+  <hk-button label="Shop" href="/collections/all" />
+  <hk-button label="Contact" href="/pages/contact" variant="outline" />
+</hk-cluster>
+```
+
+`align` takes `start`, `center` (the default), `end`, `stretch` or `baseline`. `justify` also takes
+`around` and `evenly`. `wrap="false"` keeps one line.
+
+## hk-grid and hk-cell
+
+A grid with a column count per breakpoint, or with as many columns as fit.
+
+```html
+<hk-grid columns="4" tablet-columns="2" mobile-columns="1" gap="spacing.3">
+  <hk-cell span="2" mobile-span="full"><p>Wide</p></hk-cell>
+  <hk-cell><p>Narrow</p></hk-cell>
+</hk-grid>
+
+<hk-grid min-item="240" auto-fit="true" gap="spacing.4">...</hk-grid>
+```
+
+With `min-item` (80 to 600 px) the grid fits as many columns as it can; `auto-fit` collapses empty
+tracks so the items stretch (the default `auto-fill` keeps them). `align` places items on the block axis
+and `justify` on the inline axis (`start`, `center`, `end`).
+
+`hk-cell` goes inside an `hk-grid`. `span` is `1` to `12` or `full`; `row-span` is `1` to `12`; `start`
+pins the cell to a column (counted from the inline start, so it flips with the page direction); `align` sets
+its own block alignment.
+
+## hk-columns
+
+Two to four columns with a ratio preset, that stack on small screens.
+
+```html
+<hk-columns ratio="1:2" gap="spacing.4" align="center" reverse-on-mobile="true">
+  <div>The image</div>
+  <div>The text</div>
+</hk-columns>
+```
+
+| Prop | Values |
+|---|---|
+| `columns` | `2` to `4`. Defaults to the number of parts in `ratio`. |
+| `ratio` | `1:1`, `1:2`, `2:1`, `1:3`, `3:1`, `1:1:1`, `1:2:1`, `2:1:1`, `1:1:2`, `1:1:1:1`, `2:1:1:1` |
+| `gap`, `align` | As above; responsive. |
+| `stack-at` | `mobile` (default), `tablet` or `never`. Below it the columns stack into one. |
+| `reverse-on-mobile` | `true` puts the last column first when stacked. |
+
+## Mistakes the compiler catches
+
+A value written directly in the markup is checked when the theme is compiled. A wrong one is
+**SN3072**: an unknown `align`, a `columns` outside its range, a `span` of 13, or a `ratio` whose number of
+parts does not match `columns`. Values written as `{{ ... }}` are checked when the page renders and fall back to the default.
+See [diagnostics](../diagnostics.mdx).
