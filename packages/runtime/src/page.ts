@@ -58,6 +58,9 @@ export interface RenderOptions {
   fontBase?: string;
   /** The request: `path` becomes `request.path` (a site-relative path, else ''). */
   request?: { path?: string };
+  /** The host sets these only for the theme editor: `request.design_mode` (editing) and `request.visual_preview_mode` (section-library thumbnails). Anything else renders both false. */
+  designMode?: boolean;
+  visualPreviewMode?: boolean;
   /** The same page in the other language: `alternateUrl` becomes `localization.alternate_url` (checked with safeUrl). */
   localization?: { alternateUrl?: string };
   /**
@@ -173,7 +176,7 @@ function pageObjects(opts: RenderOptions, manifest: ArtifactLike['manifest'], lo
   const alt = opts.localization?.alternateUrl;
   const altUrl = ships && typeof alt === 'string' && alt !== '' ? safeUrl(alt) : '';
   return {
-    request: Object.freeze({ path, page_type: parseTemplateName(opts.template)?.type ?? opts.template, locale }),
+    request: Object.freeze({ path, page_type: parseTemplateName(opts.template)?.type ?? opts.template, locale, design_mode: opts.designMode === true, visual_preview_mode: opts.visualPreviewMode === true }),
     localization: Object.freeze({ locale, alternate_locale: ships ? other : null, alternate_url: altUrl === '#' ? '' : altUrl }),
   };
 }

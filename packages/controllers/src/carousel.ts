@@ -1,3 +1,4 @@
+import { EVENT_BLOCK_SELECT, EVENT_BLOCK_DESELECT } from './editor-hooks';
 import { join, listen, mk, readConfig, setHidden, type Ctl } from './dom';
 
 const SLIDE_TAGS = new Set(['DIV', 'FIGURE', 'ARTICLE', 'SECTION']);
@@ -111,6 +112,14 @@ export const carousel: Ctl = (el) => {
       else if (t === pause) setPaused(!paused);
       else if (dots.includes(t as HTMLButtonElement)) go(dots.indexOf(t as HTMLButtonElement));
     }),
+    listen(el, EVENT_BLOCK_SELECT, (e: Event) => {
+      const i = slides.findIndex((s) => s.contains(e.target as Node));
+      if (i < 0) return;
+      hold = true;
+      run();
+      go(i);
+    }),
+    listen(el, EVENT_BLOCK_DESELECT, () => { hold = false; run(); }),
     listen(track, 'scroll', () => {
       if (frame || typeof requestAnimationFrame !== 'function') return;
       frame = requestAnimationFrame(() => {

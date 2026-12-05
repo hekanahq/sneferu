@@ -186,6 +186,25 @@ hekana.on('section:load', ({ el }) => el && init(el));
 hekana.on('section:unload', ({ el }) => el && teardown(el));
 ```
 
+### In the theme editor
+
+Inside the editor's preview frame, four more events tell your script what the merchant is looking at:
+
+| Event | Fires when |
+| - | - |
+| `section:select` | a section is selected in the editor |
+| `section:deselect` | the selection leaves that section |
+| `block:select` | a block is selected; `detail.sectionId` is its section and `detail.id` the block |
+| `block:deselect` | the selection leaves that block |
+
+```js
+hekana.on('block:select', ({ el }) => el && showSlide(el));
+```
+
+The same events are DOM events on the section or block element (`hk:section-select`, `hk:section-deselect`, `hk:block-select`, `hk:block-deselect`, with `detail.sectionId` and `detail.blockId`); they bubble. They never fire on a live store, because only the editor's preview frame asks for them. `hk-carousel` listens for `hk:block-select`: selecting a slide in the editor scrolls to it and holds autoplay until the selection leaves.
+
+In a template, `{% if request.design_mode %}` is true only while the theme editor draws the page, and `request.visual_preview_mode` only for a section-library thumbnail; both are false on every store page. Use them to show a placeholder for an empty section, never to change what the store sells or prints.
+
 ## Example: a custom slider
 
 Template, in a section:
