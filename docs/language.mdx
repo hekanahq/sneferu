@@ -152,7 +152,7 @@ This is the only way to output HTML from data. See [Security and limits](guide/0
 | `section` | in sections: `section.id`, `section.type`, `section.settings.*`, `section.blocks` |
 | `block` | in blocks: `block.id`, `block.type`, `block.settings.*` |
 | `locale`, `dir` | `ar` / `en`, `rtl` / `ltr` |
-| `request`, `localization` | the path, the page type and the same page in the other language (see [Page types](guide/16-page-types.mdx)) |
+| `request`, `localization` | `request.path`, `request.page_type`, `request.locale`, `request.design_mode` and `request.visual_preview_mode` (both `false` on every store page, `true` only in the theme editor: see [Adding JavaScript](guide/25-adding-javascript.mdx#in-the-theme-editor)), and the same page in the other language (see [Page types](guide/16-page-types.mdx)) |
 | `product`, `collection`, `search`, `page`, `paginate` | the page's data, only on the template of that page type |
 | `forloop` | inside `{% for %}`: `forloop.index` (from 1), `forloop.first`, `forloop.last` |
 | `assign` / `capture` variables | as named by the template, from where they are set (see Directives) |

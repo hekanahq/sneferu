@@ -118,7 +118,11 @@ export interface HekanaSections {
   render(ids: string[]): Promise<Readonly<Record<string, string>>>;
 }
 
+export type HekanaSectionEventName = 'section:load' | 'section:unload' | 'section:select' | 'section:deselect' | 'block:select' | 'block:deselect';
+
 export interface HekanaSectionDetail {
+  /** For a block event, the id of the section the block is in. */
+  readonly sectionId?: string;
   /** The section's id in the page (the editor's section id). */
   readonly id: string;
   readonly el: HTMLElement | null;
@@ -138,8 +142,13 @@ export interface Hekana {
   readonly product: HekanaProduct;
   readonly events: HekanaEvents;
   /** Fires when the editor adds, replaces or removes a section, so a script can re-init it or clean up. Returns an unsubscribe function. */
-  on(type: 'section:load' | 'section:unload', fn: (detail: HekanaSectionDetail) => void): () => void;
-  off(type: 'section:load' | 'section:unload', fn: (detail: HekanaSectionDetail) => void): void;
+  /**
+   * `section:load` and `section:unload` fire on the store. `section:select`, `section:deselect`,
+   * `block:select` and `block:deselect` fire only inside the theme editor's preview, when the
+   * merchant selects or leaves a section or block (for a block, `id` is the block and `sectionId` its section).
+   */
+  on(type: HekanaSectionEventName, fn: (detail: HekanaSectionDetail) => void): () => void;
+  off(type: HekanaSectionEventName, fn: (detail: HekanaSectionDetail) => void): void;
 }
 
 declare global {

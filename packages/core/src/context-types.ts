@@ -67,7 +67,13 @@ export interface ThemeMenuItem { title: string; url: string; active: boolean; ch
 export interface ThemeMenu { handle: string; title: string; items: ThemeMenuItem[] }
 
 /** Built by the runtime on every page. */
-export interface ThemeRequest { path: string; page_type: string; locale: 'ar' | 'en' }
+export interface ThemeRequest {
+  path: string; page_type: string; locale: 'ar' | 'en';
+  /** True only while the theme editor renders the page for editing; false on every storefront render. */
+  design_mode: boolean;
+  /** True only when the page is rendered as a section-library thumbnail; false on every storefront render. */
+  visual_preview_mode: boolean;
+}
 export interface ThemeLocalization { locale: 'ar' | 'en'; alternate_locale: 'ar' | 'en' | null; alternate_url: string }
 
 /** One node of a stored page or group tree: a theme section with its blocks as children. */

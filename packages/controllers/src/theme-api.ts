@@ -1,3 +1,4 @@
+import { EVENT_SECTION_SELECT, EVENT_SECTION_DESELECT, EVENT_BLOCK_SELECT, EVENT_BLOCK_DESELECT } from './editor-hooks';
 import { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE, type CartHost, type CartLine, type ThemeProduct, type ThemeVariant } from './host';
 
 /** Semver of `window.hekana`. A major bump may break scripts; minor adds; patch fixes. */
@@ -8,6 +9,8 @@ export const HEKANA_EVENTS = [
   'page_viewed', 'product_viewed', 'collection_viewed', 'search_submitted',
   'cart_viewed', 'product_added_to_cart', 'checkout_started', 'purchase',
 ] as const;
+type HekanaSectionEvent = 'section:load' | 'section:unload' | 'section:select' | 'section:deselect' | 'block:select' | 'block:deselect';
+const SECTION_EVENTS = new Set<string>(['section:load', 'section:unload', 'section:select', 'section:deselect', 'block:select', 'block:deselect']);
 export type HekanaEventName = (typeof HEKANA_EVENTS)[number];
 
 /** Section rendering contract; the same values and rules as `@hekana/sneferu-core` sections.ts (a test keeps them equal). */
@@ -160,6 +163,19 @@ export function installThemeApi({ win, host }: ThemeApiOptions): ThemeApiHandle 
   doc.addEventListener(EVENT_SECTION_LOAD, onLoad);
   doc.addEventListener(EVENT_SECTION_UNLOAD, onUnload);
   downs.push(() => { doc.removeEventListener(EVENT_SECTION_LOAD, onLoad); doc.removeEventListener(EVENT_SECTION_UNLOAD, onUnload); });
+  const editorEvent = (name: string, type: 'section:select' | 'section:deselect' | 'block:select' | 'block:deselect') => {
+    const fn = (e: Event) => {
+      const el = e.target as HTMLElement | null;
+      const d = ((e as CustomEvent).detail ?? {}) as { sectionId?: string; blockId?: string };
+      bus.emit(type, Object.freeze({ id: type.startsWith('block') ? (d.blockId ?? '') : (d.sectionId ?? ''), sectionId: d.sectionId ?? '', el }));
+    };
+    doc.addEventListener(name, fn);
+    downs.push(() => doc.removeEventListener(name, fn));
+  };
+  editorEvent(EVENT_SECTION_SELECT, 'section:select');
+  editorEvent(EVENT_SECTION_DESELECT, 'section:deselect');
+  editorEvent(EVENT_BLOCK_SELECT, 'block:select');
+  editorEvent(EVENT_BLOCK_DESELECT, 'block:deselect');
 
   const onAdded = (e: Event) => bus.emit('cart:added', (e as CustomEvent).detail ? Object.freeze({ ...(e as CustomEvent).detail }) : null);
   doc.addEventListener(EVENT_CART_ADDED, onAdded);
@@ -251,8 +267,8 @@ export function installThemeApi({ win, host }: ThemeApiOptions): ThemeApiHandle 
     sections,
     product,
     events,
-    on: (type: 'section:load' | 'section:unload', fn: (d: { id: string; el: HTMLElement | null }) => void) => (type === 'section:load' || type === 'section:unload' ? bus.on(type, fn) : () => {}),
-    off: (type: 'section:load' | 'section:unload', fn: (d: { id: string; el: HTMLElement | null }) => void) => bus.off(type, fn),
+    on: (type: HekanaSectionEvent, fn: (d: { id: string; el: HTMLElement | null }) => void) => (SECTION_EVENTS.has(type) ? bus.on(type, fn) : () => {}),
+    off: (type: HekanaSectionEvent, fn: (d: { id: string; el: HTMLElement | null }) => void) => bus.off(type, fn),
   });
 
   Object.defineProperty(win, 'hekana', { value: api, configurable: true, enumerable: true, writable: false });
