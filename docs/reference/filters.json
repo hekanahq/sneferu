@@ -1,0 +1,799 @@
+{
+ "filters": [
+  {
+   "name": "money",
+   "group": "Money",
+   "input": "price in minor units (piastres, cents)",
+   "args": "optional format `'decimal'` or `'whole'` (default: theme.json `money.format`, else `'decimal'`), optional unit `'minor'` or `'major'`",
+   "doc": "The price with the store currency, formatted for the page language: `EGP 1,290.00` in English, `1,290.00 ج.م` in Arabic. `whole` drops the decimals when they are `.00`.",
+   "examples": [
+    {
+     "expr": "129000 | money",
+     "result": "EGP 1,290.00"
+    },
+    {
+     "expr": "129000 | money: 'whole'",
+     "result": "EGP 1,290"
+    },
+    {
+     "expr": "1290 | money: 'decimal', 'major'",
+     "result": "EGP 1,290.00"
+    }
+   ]
+  },
+  {
+   "name": "img",
+   "group": "General",
+   "input": "image reference",
+   "args": "optional width",
+   "doc": "A URL for the image, sized to the nearest width the host offers.",
+   "examples": []
+  },
+  {
+   "name": "date",
+   "group": "Dates",
+   "input": "ISO date or date-time string, epoch seconds or milliseconds, or `'now'`",
+   "args": "optional strftime format; without one, the long date for the page language",
+   "doc": "Formats a date in the store's time zone (`store.timezone`, default UTC). Month and day names follow the page language (Arabic names with Western digits). Formats: `%Y %y %C %m %d %e %j %H %I %l %M %S %L %p %P %A %a %B %b %h %u %w %Z %z %s %F %T %D %R %%`; `%-d` drops the padding and `%^B` upper-cases. An unknown `%x` is printed as written. `'now'` and `'today'` read the clock (set `ctx.now` to pin it).",
+   "examples": [
+    {
+     "expr": "'2026-10-10' | date",
+     "result": "10 October 2026"
+    },
+    {
+     "expr": "'2026-10-10' | date: '%d/%m/%Y'",
+     "result": "10/10/2026"
+    },
+    {
+     "expr": "'2026-10-04T15:30:00Z' | date: '%A %-d %B %Y, %I:%M %p'",
+     "result": "Sunday 4 October 2026, 03:30 PM"
+    }
+   ]
+  },
+  {
+   "name": "t",
+   "group": "General",
+   "input": "translation key",
+   "args": "optional named variables (see translations)",
+   "doc": "Looks the key up in `locales/<locale>.json`, falling back to the default locale, then the key itself.",
+   "examples": [
+    {
+     "expr": "'nothing.here' | t",
+     "result": "nothing.here"
+    }
+   ]
+  },
+  {
+   "name": "escape",
+   "group": "General",
+   "input": "any",
+   "args": "none",
+   "doc": "Converts to a string. Output is escaped anyway.",
+   "examples": [
+    {
+     "expr": "'a & b' | escape",
+     "result": "a & b"
+    }
+   ]
+  },
+  {
+   "name": "upcase",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Upper case.",
+   "examples": [
+    {
+     "expr": "'abc' | upcase",
+     "result": "ABC"
+    }
+   ]
+  },
+  {
+   "name": "downcase",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Lower case.",
+   "examples": [
+    {
+     "expr": "'ABC' | downcase",
+     "result": "abc"
+    }
+   ]
+  },
+  {
+   "name": "truncate",
+   "group": "Strings",
+   "input": "string",
+   "args": "max length (default 50)",
+   "doc": "Cuts to the length, ending with an ellipsis.",
+   "examples": [
+    {
+     "expr": "'abcdefgh' | truncate: 4",
+     "result": "abc…"
+    }
+   ]
+  },
+  {
+   "name": "default",
+   "group": "General",
+   "input": "any",
+   "args": "fallback",
+   "doc": "The fallback when the input is nil, an empty string or an empty array.",
+   "examples": [
+    {
+     "expr": "nil | default: 'n/a'",
+     "result": "n/a"
+    },
+    {
+     "expr": "'x' | default: 'n/a'",
+     "result": "x"
+    }
+   ]
+  },
+  {
+   "name": "size",
+   "group": "General",
+   "input": "array or string",
+   "args": "none",
+   "doc": "The number of items or characters.",
+   "examples": [
+    {
+     "expr": "'abc' | size",
+     "result": "3"
+    },
+    {
+     "expr": "products | size",
+     "result": "3"
+    }
+   ]
+  },
+  {
+   "name": "first",
+   "group": "General",
+   "input": "array",
+   "args": "none",
+   "doc": "The first item.",
+   "examples": [
+    {
+     "expr": "products | map: 'title' | first",
+     "result": "Mug"
+    }
+   ]
+  },
+  {
+   "name": "last",
+   "group": "General",
+   "input": "array",
+   "args": "none",
+   "doc": "The last item.",
+   "examples": [
+    {
+     "expr": "products | map: 'title' | last",
+     "result": "Cap"
+    }
+   ]
+  },
+  {
+   "name": "join",
+   "group": "General",
+   "input": "array",
+   "args": "separator (default `, `)",
+   "doc": "Joins the items into one string.",
+   "examples": [
+    {
+     "expr": "products | map: 'title' | join: ' / '",
+     "result": "Mug / Bag / Cap"
+    }
+   ]
+  },
+  {
+   "name": "json_attr",
+   "group": "General",
+   "input": "any",
+   "args": "none",
+   "doc": "JSON for a `data-*` attribute.",
+   "examples": [
+    {
+     "expr": "'a' | json_attr",
+     "result": "\"a\""
+    }
+   ]
+  },
+  {
+   "name": "tag_values",
+   "group": "General",
+   "input": "array of tags",
+   "args": "the prefix",
+   "doc": "The values of tags written `prefix:value`. Prefix match ignores case; values are trimmed, empty and repeated ones dropped, at most 20. A value may carry its Arabic after a bar (`top:Lemon|ليمون`).",
+   "examples": []
+  },
+  {
+   "name": "append",
+   "group": "Strings",
+   "input": "string",
+   "args": "text",
+   "doc": "Adds text to the end.",
+   "examples": [
+    {
+     "expr": "'sale' | append: '!'",
+     "result": "sale!"
+    }
+   ]
+  },
+  {
+   "name": "prepend",
+   "group": "Strings",
+   "input": "string",
+   "args": "text",
+   "doc": "Adds text to the start.",
+   "examples": [
+    {
+     "expr": "'sale' | prepend: 'big '",
+     "result": "big sale"
+    }
+   ]
+  },
+  {
+   "name": "replace",
+   "group": "Strings",
+   "input": "string",
+   "args": "search, replacement",
+   "doc": "Replaces every occurrence. An empty search changes nothing.",
+   "examples": [
+    {
+     "expr": "'a-b-c' | replace: '-', '+'",
+     "result": "a+b+c"
+    }
+   ]
+  },
+  {
+   "name": "replace_first",
+   "group": "Strings",
+   "input": "string",
+   "args": "search, replacement",
+   "doc": "Replaces the first occurrence.",
+   "examples": [
+    {
+     "expr": "'a-b-c' | replace_first: '-', '+'",
+     "result": "a+b-c"
+    }
+   ]
+  },
+  {
+   "name": "remove",
+   "group": "Strings",
+   "input": "string",
+   "args": "text",
+   "doc": "Removes every occurrence.",
+   "examples": [
+    {
+     "expr": "'a-b-c' | remove: '-'",
+     "result": "abc"
+    }
+   ]
+  },
+  {
+   "name": "remove_first",
+   "group": "Strings",
+   "input": "string",
+   "args": "text",
+   "doc": "Removes the first occurrence.",
+   "examples": [
+    {
+     "expr": "'a-b-c' | remove_first: '-'",
+     "result": "ab-c"
+    }
+   ]
+  },
+  {
+   "name": "split",
+   "group": "Strings",
+   "input": "string",
+   "args": "separator",
+   "doc": "Splits into an array of at most 250 parts. An empty separator gives characters; a non-string gives an empty array.",
+   "examples": [
+    {
+     "expr": "'a,b,c' | split: ',' | size",
+     "result": "3"
+    },
+    {
+     "expr": "'a,b,c' | split: ',' | last",
+     "result": "c"
+    }
+   ]
+  },
+  {
+   "name": "strip",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Removes whitespace at both ends.",
+   "examples": [
+    {
+     "expr": "title | strip",
+     "result": "Fresh Roasted Coffee"
+    }
+   ]
+  },
+  {
+   "name": "lstrip",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Removes whitespace at the start.",
+   "examples": [
+    {
+     "expr": "'  a ' | lstrip | size",
+     "result": "2"
+    }
+   ]
+  },
+  {
+   "name": "rstrip",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Removes whitespace at the end.",
+   "examples": [
+    {
+     "expr": "'  a ' | rstrip | size",
+     "result": "3"
+    }
+   ]
+  },
+  {
+   "name": "strip_html",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Removes tags, comments and the contents of `script` and `style`. The result is plain text and is escaped when printed.",
+   "examples": [
+    {
+     "expr": "'<p>Hello <b>you</b></p>' | strip_html",
+     "result": "Hello you"
+    }
+   ]
+  },
+  {
+   "name": "strip_newlines",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Removes line breaks.",
+   "examples": [
+    {
+     "expr": "poem | strip_newlines",
+     "result": "ab"
+    }
+   ]
+  },
+  {
+   "name": "newline_to_br",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Puts `<br>` before each line break. `{{ }}` output is escaped, so the tags show as text; pass the result to an `hk-rich-text` `html` prop to render them (it is sanitised there).",
+   "examples": [
+    {
+     "expr": "poem | newline_to_br",
+     "result": "a<br>\nb"
+    }
+   ]
+  },
+  {
+   "name": "capitalize",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "The first letter in upper case, the rest in lower case.",
+   "examples": [
+    {
+     "expr": "'mIXed CASE' | capitalize",
+     "result": "Mixed case"
+    }
+   ]
+  },
+  {
+   "name": "url_encode",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Percent-encodes for use in a URL; a space becomes `+`.",
+   "examples": [
+    {
+     "expr": "'a b&c' | url_encode",
+     "result": "a+b%26c"
+    }
+   ]
+  },
+  {
+   "name": "handleize",
+   "group": "Strings",
+   "input": "string",
+   "args": "none",
+   "doc": "Lower case words joined by dashes, for ids and URLs. Arabic letters are kept and diacritics dropped.",
+   "examples": [
+    {
+     "expr": "'Summer  Sale 2026!' | handleize",
+     "result": "summer-sale-2026"
+    }
+   ]
+  },
+  {
+   "name": "slice",
+   "group": "Strings",
+   "input": "string or array",
+   "args": "start, length (default 1)",
+   "doc": "A part of a string or an array. A negative start counts from the end.",
+   "examples": [
+    {
+     "expr": "'hello' | slice: 1, 3",
+     "result": "ell"
+    },
+    {
+     "expr": "'hello' | slice: -2, 2",
+     "result": "lo"
+    },
+    {
+     "expr": "products | slice: 1, 2 | map: 'title' | join: ','",
+     "result": "Bag,Cap"
+    }
+   ]
+  },
+  {
+   "name": "truncatewords",
+   "group": "Strings",
+   "input": "string",
+   "args": "word count (default 15)",
+   "doc": "Keeps the first words and ends with an ellipsis when it cut anything.",
+   "examples": [
+    {
+     "expr": "'one two three four' | truncatewords: 2",
+     "result": "one two…"
+    }
+   ]
+  },
+  {
+   "name": "pluralize",
+   "group": "Strings",
+   "input": "number",
+   "args": "singular, plural",
+   "doc": "The singular when the number is 1, the plural otherwise. For Arabic and other languages with several plural forms use `t` with `count`.",
+   "examples": [
+    {
+     "expr": "1 | pluralize: 'item', 'items'",
+     "result": "item"
+    },
+    {
+     "expr": "3 | pluralize: 'item', 'items'",
+     "result": "items"
+    }
+   ]
+  },
+  {
+   "name": "map",
+   "group": "Arrays",
+   "input": "array",
+   "args": "property (a dotted path works)",
+   "doc": "The property of each item. Only own properties are read; a missing one gives nil.",
+   "examples": [
+    {
+     "expr": "products | map: 'title' | join: ', '",
+     "result": "Mug, Bag, Cap"
+    }
+   ]
+  },
+  {
+   "name": "where",
+   "group": "Arrays",
+   "input": "array",
+   "args": "property, optional value",
+   "doc": "The items whose property is truthy, or equals the value (`==` rules).",
+   "examples": [
+    {
+     "expr": "products | where: 'available' | map: 'title' | join: ', '",
+     "result": "Mug, Cap"
+    },
+    {
+     "expr": "products | where: 'vendor', 'Acme' | size",
+     "result": "2"
+    }
+   ]
+  },
+  {
+   "name": "sort",
+   "group": "Arrays",
+   "input": "array",
+   "args": "optional property",
+   "doc": "Sorts, numbers numerically and text by code point; items without the property go last. The sort is stable.",
+   "examples": [
+    {
+     "expr": "products | sort: 'price' | map: 'title' | join: ', '",
+     "result": "Mug, Cap, Bag"
+    }
+   ]
+  },
+  {
+   "name": "sort_natural",
+   "group": "Arrays",
+   "input": "array",
+   "args": "optional property",
+   "doc": "Sorts ignoring case, with numbers compared by value (`item2` before `item10`), in the page language.",
+   "examples": [
+    {
+     "expr": "'b,A,c' | split: ',' | sort_natural | join: ','",
+     "result": "A,b,c"
+    }
+   ]
+  },
+  {
+   "name": "uniq",
+   "group": "Arrays",
+   "input": "array",
+   "args": "optional property",
+   "doc": "Drops repeated items (or items repeating the property).",
+   "examples": [
+    {
+     "expr": "products | uniq: 'vendor' | map: 'title' | join: ', '",
+     "result": "Mug, Bag"
+    }
+   ]
+  },
+  {
+   "name": "reverse",
+   "group": "Arrays",
+   "input": "array",
+   "args": "none",
+   "doc": "Reverses the order.",
+   "examples": [
+    {
+     "expr": "'a,b,c' | split: ',' | reverse | join: ''",
+     "result": "cba"
+    }
+   ]
+  },
+  {
+   "name": "concat",
+   "group": "Arrays",
+   "input": "array",
+   "args": "another array",
+   "doc": "Joins two arrays (at most 250 items).",
+   "examples": [
+    {
+     "expr": "'a,b' | split: ',' | concat: ('c' | split: ',') | join: ''",
+     "result": "abc"
+    }
+   ]
+  },
+  {
+   "name": "compact",
+   "group": "Arrays",
+   "input": "array",
+   "args": "optional property",
+   "doc": "Drops nil items (or items whose property is nil).",
+   "examples": [
+    {
+     "expr": "products | map: 'missing' | compact | size",
+     "result": "0"
+    }
+   ]
+  },
+  {
+   "name": "sum",
+   "group": "Arrays",
+   "input": "array",
+   "args": "optional property",
+   "doc": "Adds the numbers (or the property of each item). Values that are not numbers are skipped.",
+   "examples": [
+    {
+     "expr": "products | sum: 'price'",
+     "result": "90000"
+    }
+   ]
+  },
+  {
+   "name": "plus",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "Adds.",
+   "examples": [
+    {
+     "expr": "price | plus: 5000",
+     "result": "50000"
+    }
+   ]
+  },
+  {
+   "name": "minus",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "Subtracts.",
+   "examples": [
+    {
+     "expr": "compare_at | minus: price",
+     "result": "15000"
+    }
+   ]
+  },
+  {
+   "name": "times",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "Multiplies.",
+   "examples": [
+    {
+     "expr": "2 | times: 2.5",
+     "result": "5"
+    }
+   ]
+  },
+  {
+   "name": "divided_by",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "Divides. Division is always decimal (`7 | divided_by: 2` is `3.5`; add `| floor` for whole-number division). Dividing by 0 gives an empty string.",
+   "examples": [
+    {
+     "expr": "7 | divided_by: 2",
+     "result": "3.5"
+    },
+    {
+     "expr": "7 | divided_by: 0",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "name": "modulo",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "The remainder, taking the sign of the divisor (`-7 | modulo: 3` is `2`).",
+   "examples": [
+    {
+     "expr": "7 | modulo: 3",
+     "result": "1"
+    },
+    {
+     "expr": "-7 | modulo: 3",
+     "result": "2"
+    }
+   ]
+  },
+  {
+   "name": "round",
+   "group": "Math",
+   "input": "number",
+   "args": "decimal places (0 to 10, default 0)",
+   "doc": "Rounds half away from zero.",
+   "examples": [
+    {
+     "expr": "2.5 | round",
+     "result": "3"
+    },
+    {
+     "expr": "3.14159 | round: 2",
+     "result": "3.14"
+    },
+    {
+     "expr": "compare_at | minus: price | times: 100 | divided_by: compare_at | round",
+     "result": "25"
+    }
+   ]
+  },
+  {
+   "name": "ceil",
+   "group": "Math",
+   "input": "number",
+   "args": "none",
+   "doc": "Rounds up.",
+   "examples": [
+    {
+     "expr": "1.2 | ceil",
+     "result": "2"
+    }
+   ]
+  },
+  {
+   "name": "floor",
+   "group": "Math",
+   "input": "number",
+   "args": "none",
+   "doc": "Rounds down.",
+   "examples": [
+    {
+     "expr": "1.8 | floor",
+     "result": "1"
+    }
+   ]
+  },
+  {
+   "name": "abs",
+   "group": "Math",
+   "input": "number",
+   "args": "none",
+   "doc": "The absolute value.",
+   "examples": [
+    {
+     "expr": "-5 | abs",
+     "result": "5"
+    }
+   ]
+  },
+  {
+   "name": "at_least",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "The larger of the two.",
+   "examples": [
+    {
+     "expr": "3 | at_least: 5",
+     "result": "5"
+    }
+   ]
+  },
+  {
+   "name": "at_most",
+   "group": "Math",
+   "input": "number",
+   "args": "number",
+   "doc": "The smaller of the two.",
+   "examples": [
+    {
+     "expr": "10 | at_most: 5",
+     "result": "5"
+    }
+   ]
+  },
+  {
+   "name": "money_without_currency",
+   "group": "Money",
+   "input": "price in minor units",
+   "args": "same as `money`",
+   "doc": "Only the number, no currency.",
+   "examples": [
+    {
+     "expr": "129000 | money_without_currency",
+     "result": "1,290.00"
+    }
+   ]
+  },
+  {
+   "name": "money_with_currency",
+   "group": "Money",
+   "input": "price in minor units",
+   "args": "same as `money`",
+   "doc": "The number followed by the ISO currency code, the same in every language.",
+   "examples": [
+    {
+     "expr": "129000 | money_with_currency",
+     "result": "1,290.00 EGP"
+    }
+   ]
+  },
+  {
+   "name": "money_without_trailing_zeros",
+   "group": "Money",
+   "input": "price in minor units",
+   "args": "optional unit `'minor'` or `'major'`",
+   "doc": "Like `money`, with the decimals dropped when they are `.00` (and kept otherwise).",
+   "examples": [
+    {
+     "expr": "129000 | money_without_trailing_zeros",
+     "result": "EGP 1,290"
+    },
+    {
+     "expr": "129050 | money_without_trailing_zeros",
+     "result": "EGP 1,290.50"
+    }
+   ]
+  }
+ ]
+}

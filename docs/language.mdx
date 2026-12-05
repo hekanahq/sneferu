@@ -54,7 +54,7 @@ tail        = "." ident | "[" integer "]" ;
 
 Notes:
 
-- Strings use `'single'` or `"double"` quotes. There is no arithmetic, no assignment and no method calls (`a.b()` is rejected).
+- Strings use `'single'` or `"double"` quotes. There is no assignment and no method calls (`a.b()` is rejected); do arithmetic with the math filters (`price | times: 2`).
 - Comparison operators `>`, `<`, `>=`, `<=` are true only when both sides are numbers. `==` and `!=` are strict.
 - Truthiness (in `{% if %}`, `{% elsif %}`, `and`, `or`, `not`): `nil`, `false`, `0`, an empty string `''` and an empty array `[]` are false; everything else (including `{}` and `'0'`) is true. `{% if collection('x').products %}` is therefore false for an empty collection.
 - `{% else %}` may appear once per `{% if %}`, after every `{% elsif %}` (SN1109 otherwise).
@@ -145,23 +145,27 @@ This is the only way to output HTML from data. See [Security and limits](guide/0
 
 ## Filters
 
-Apply with `|`, arguments after `:` (`{{ title | truncate: 40 }}`).
+Apply with `|`, arguments after `:` separated by commas, and chain as many as you like: `{{ product.compare_at | minus: product.price | times: 100 | divided_by: product.compare_at | round }}%`.
 
-| Filter | Input | Args | Example |
-| - | - | - | - |
-| `money` | price in minor units (piastres, cents) | optional format `'decimal'` or `'whole'` (default: theme.json `money.format`, else `'decimal'`), optional unit `'minor'` or `'major'` | EGP: `129000` gives `EGP 1,290.00`; `money: 'whole'` gives `EGP 1,290` (two decimals kept when there are piastres); `{{ 120 \| money: 'whole', 'major' }}` gives `EGP 120`. Other store currencies use the ISO code: `USD 1,290.00`. On an Arabic page the currency comes after the number. Western digits, `,` grouping. |
-| `img` | image reference | optional width | `{{ p.image \| img: 400 }}` gives a sized image URL |
-| `date` | ISO date string | none | `2026-10-10` gives `10 October 2026` (English) or the Arabic date with Western numerals |
-| `t` | translation key | none | `{{ 'shop_now' \| t }}` gives the text from `locales/<locale>.json`, falling back to the default locale, then the key |
-| `escape` | any | none | `{{ x \| escape }}` converts to a string (output is escaped anyway) |
-| `upcase` / `downcase` | string | none | `abc` gives `ABC` |
-| `truncate` | string | max length (default 50) | `{{ 'abcdefgh' \| truncate: 4 }}` gives `abc…` |
-| `default` | any | fallback | `{{ x \| default: 'n/a' }}` when `x` is nil or empty |
-| `size` | array or string | none | `{{ items \| size }}` gives `3` |
-| `first` / `last` | array | none | `{{ items \| first }}` |
-| `join` | array | separator (default `, `) | `{{ tags \| join: ' / ' }}` gives `a / b` |
-| `json_attr` | any | none | JSON for a `data-*` attribute |
-| `tag_values` | array of tags | the prefix | `{{ product.tags \| tag_values: 'top' }}` gives `["Bergamot", "Lemon"]` for the tags `top:Bergamot` and `top:Lemon`. Prefix match ignores case, values are trimmed, empty and repeated ones dropped, at most 20. A value may carry its Arabic after a bar, `top:Bergamot\|برغموت`: Arabic pages get the part after the bar, English pages the part before |
+There are 57 filters in six groups. The full list, with the input, arguments and a worked example for each, is the generated [filter reference](reference/filters.mdx).
+
+| Group | Filters |
+| - | - |
+| General | `t`, `img`, `escape`, `default`, `size`, `first`, `last`, `join`, `json_attr`, `tag_values` |
+| Strings | `upcase`, `downcase`, `capitalize`, `truncate`, `truncatewords`, `append`, `prepend`, `replace`, `replace_first`, `remove`, `remove_first`, `split`, `strip`, `lstrip`, `rstrip`, `strip_html`, `strip_newlines`, `newline_to_br`, `url_encode`, `handleize`, `slice`, `pluralize` |
+| Arrays | `map`, `where`, `sort`, `sort_natural`, `uniq`, `reverse`, `concat`, `compact`, `sum` |
+| Math | `plus`, `minus`, `times`, `divided_by`, `modulo`, `round`, `ceil`, `floor`, `abs`, `at_least`, `at_most` |
+| Money | `money`, `money_without_currency`, `money_with_currency`, `money_without_trailing_zeros` |
+| Dates | `date` (a strftime format, or `'now'`) |
+
+Rules every filter follows:
+
+- It is total. A value it cannot use gives an empty string (an empty array for the array filters); `NaN` and `Infinity` never come out, and nothing throws.
+- Sizes are capped so the render budget holds: strings at 10 KB, arrays at 250 items, `split` at 250 parts.
+- `map`, `where`, `sort` and `sum` read own properties only, by the same rules as a path (`__proto__`, `prototype` and `constructor` are always nil).
+- Output is escaped for where it is printed, whatever the filters did. `newline_to_br` and `strip_html` do not change that: pass text through an `hk-rich-text` `html` prop to render markup (it is sanitised there).
+- `divided_by` is always decimal (`7 | divided_by: 2` is `3.5`, where Liquid gives `3`); add `| floor` for whole-number division.
+- An unknown filter is a compile error (SN1105).
 
 ## Lookups
 

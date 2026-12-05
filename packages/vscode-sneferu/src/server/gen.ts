@@ -43,7 +43,6 @@ const constList = (src: string, name: string): string[] => {
   const m = new RegExp(`export const ${name} = \\[([^\\]]*)\\]`).exec(src);
   return m ? [...m[1]!.matchAll(/'([^']+)'/g)].map((x) => x[1]!) : [];
 };
-const col = (t: Table, name: string) => t.header.indexOf(name);
 
 interface RawTag { name: string; category: string; label: { en?: string }; allowedChildren: string[] | '*'; responsive: string[]; props: Array<Omit<PropDoc, 'label'> & { label?: { en?: string } }> }
 
@@ -74,19 +73,13 @@ export function buildData(read: (path: string) => string): LangData {
   );
 
   // filters: names from the code, docs from the guide (prose) and the language reference (args)
-  const gF = find(guide, 'filter');
-  const lF = find(lang, 'filter');
-  const docFor = (t: Table | undefined, name: string, c: string) => {
-    const row = t?.rows.find((r) => codes(r[0]!).includes(name));
-    const i = t ? col(t, c) : -1;
-    return row && i >= 0 ? row[i] : undefined;
-  };
-  const filters = constList(version, 'FILTERS').map((name) => ({
-    name,
-    doc: docFor(gF, name, 'input → output') ?? docFor(lF, name, 'example') ?? '',
-    input: docFor(lF, name, 'input'),
-    args: docFor(lF, name, 'args'),
-  }));
+  // filters come from the generated reference (docs/reference/filters.json), the same source as the docs page
+  const filterRef = (JSON.parse(read('docs/reference/filters.json')) as { filters: { name: string; doc: string; input: string; args: string; examples: { expr: string; result: string }[] }[] }).filters;
+  const filters = constList(version, 'FILTERS').map((name) => {
+    const f = filterRef.find((x) => x.name === name);
+    const ex = f?.examples[0];
+    return { name, doc: f ? `${f.doc}${ex ? `\n\nExample: \`{{ ${ex.expr} }}\` gives \`${ex.result.replace(/\n/g, '\\n')}\`` : ''}` : '', input: f?.input, args: f?.args };
+  });
 
   const gL = find(guide, 'lookup');
   const lookups = constList(version, 'LOOKUPS').map((name) => {

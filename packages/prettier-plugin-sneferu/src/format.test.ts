@@ -9,6 +9,8 @@ const CASES: Record<string, string> = {
   'long open tag with children': '<hk-section background="{{ section.settings.background }}" padding-y="112" tablet-padding-y="80" mobile-padding-y="56"><hk-text text="x" /></hk-section>',
   'interpolation spacing': '<p>{{product.title|upcase}} {{ price|money }} {{ x | truncate:20 }} {{ collection("featured").products | size }}</p>',
   'filters with several arguments': '<p>{{ a|default:"none" }} {{ t("cart.count")|default:  b , c }}</p>',
+  'math filter chain': '<p>{{ a|minus:b|times:100|divided_by:a|round }}%</p>',
+  'array and date filters': "<p>{{ p.items|where:'available',true|map:'title'|join:', ' }} {{ 'now'|date:'%d %B %Y' }} {{ x|concat:(y|split:',') }}</p>",
   'operators and keywords': '{% if a==1 and not b or c!=\'x\' %}<b>yes</b>{% endif %}',
   'if elsif else': '<div>{% if a %}<p>A</p>{% elsif b %}<p>B</p>{% else %}<p>C</p>{% endif %}</div>',
   'for with limit': '<ul>{% for p in collection(\'featured\').products limit:4 %}<li>{{ p.title }}</li>{% endfor %}</ul>',
