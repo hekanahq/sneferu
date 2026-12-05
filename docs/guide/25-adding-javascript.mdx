@@ -130,17 +130,35 @@ only after your script is loaded by `<hk-script>`, never at the top of the page.
 | `hekana.cart.add({ productId, variantId?, quantity? })` | adds a line; resolves `{ ok, message? }`. Quantity is 1 to 9999 |
 | `hekana.cart.update(key, quantity)` | sets a line's quantity; `0` removes it |
 | `hekana.cart.remove(key)` | removes a line |
+| `hekana.cart.summary()` | `{ itemCount, lineCount, subtotal (piastres), currency, formattedSubtotal }` for the cart as it is now. Use it to refresh a header count or a drawer after `cart.add` |
 | `hekana.cart.on('change', fn)` | `fn(lines)` after every cart change. Returns an unsubscribe function |
 | `hekana.cart.on('added', fn)` | `fn({ productId, variantId, quantity })` after a successful add |
 | `hekana.cart.off(type, fn)` | removes a listener |
 
 These use the same cart the store's own buttons use. No customer details are on a line.
 
+### Render sections from the server
+
+`hekana.sections.render(ids)` returns the server-rendered HTML of up to five sections of the current page, as
+`{ [id]: html }`. Ids are the `data-hk-section` ids the page carries. An id the page does not have is left out.
+It rejects with a `RangeError` for more than five ids or an invalid id.
+
+```js
+const { header } = await hekana.sections.render(['header']);
+document.querySelector('[data-hk-section="header"]')?.replaceWith(
+  Object.assign(document.createElement('template'), { innerHTML: header }).content,
+);
+```
+
+Under the hood it asks the page URL with `?sections=a,b` and receives JSON; `?section_id=x` returns one section's bare
+HTML. A returned section is exactly its slice of the full page. The storefront never answers on checkout, payment or
+account pages, which is also where theme scripts do not run.
+
 ### Product
 
 | | |
 | --- | --- |
-| `hekana.product.get()` | on a product page, `{ id, handle, title, url, price, variants: [{ id, title, sku, price, compareAtPrice, available }] }`; `null` elsewhere |
+| `hekana.product.get()` | on a product page, `{ id, handle, title, url, price, variants }`; `null` elsewhere. `variants` is `[{ id, title, sku, price, compareAtPrice, available }]` when the store provides them, and an empty list when it does not |
 | `hekana.product.getVariant()` | the variant the visitor has chosen, or `null` |
 | `hekana.product.on('variantchange', fn)` | `fn(variant)` when the choice changes |
 

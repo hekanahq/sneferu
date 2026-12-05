@@ -32,3 +32,4 @@ export * from './embed';
 export * from './field-binding';
 export * from './editor-protocol';
 export * from './scripts';
+export * from './sections';

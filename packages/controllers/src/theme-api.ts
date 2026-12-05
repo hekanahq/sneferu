@@ -10,6 +10,25 @@ export const HEKANA_EVENTS = [
 ] as const;
 export type HekanaEventName = (typeof HEKANA_EVENTS)[number];
 
+/** Section rendering contract; the same values and rules as `@hekana/sneferu-core` sections.ts (a test keeps them equal). */
+export const SECTION_RENDER_MAX = 5;
+const SECTION_PARAM = 'sections';
+const SECTION_ID_PARAM = 'section_id';
+const SECTION_ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/;
+
+function sectionIds(input: unknown): { ids: string[] } | { error: 'none' | 'too_many' | 'invalid' } {
+  if (!Array.isArray(input)) return { error: 'none' };
+  const ids: string[] = [];
+  for (const raw of input) {
+    const id = String(raw).trim();
+    if (id === '') continue;
+    if (!SECTION_ID.test(id)) return { error: 'invalid' };
+    if (!ids.includes(id)) ids.push(id);
+  }
+  if (ids.length === 0) return { error: 'none' };
+  return ids.length > SECTION_RENDER_MAX ? { error: 'too_many' } : { ids };
+}
+
 export const EVENT_SECTION_LOAD = 'hk:section-load';
 export const EVENT_SECTION_UNLOAD = 'hk:section-unload';
 export const EVENT_SCRIPT_ERROR = 'hk:script-error';
@@ -163,6 +182,7 @@ export function installThemeApi({ win, host }: ThemeApiOptions): ThemeApiHandle 
 
   const cart = Object.freeze({
     get: () => freezeLines(host.get()),
+    summary: () => summarize(),
     add: (input: { productId: string; variantId?: string; quantity?: number }) => {
       const quantity = Math.max(1, Math.min(9999, Math.floor(Number(input?.quantity ?? 1)) || 1));
       if (typeof input?.productId !== 'string' || input.productId === '') return Promise.resolve({ ok: false, message: 'productId is required' });
@@ -172,6 +192,38 @@ export function installThemeApi({ win, host }: ThemeApiOptions): ThemeApiHandle 
     remove: (key: string) => host.remove(String(key)),
     on: (type: 'change' | 'added', fn: (payload: unknown) => void) => bus.on(`cart:${type}`, fn),
     off: (type: 'change' | 'added', fn: (payload: unknown) => void) => bus.off(`cart:${type}`, fn),
+  });
+
+  const summarize = () => {
+    const lines = host.get();
+    const itemCount = lines.reduce((n, l) => n + (Number(l.quantity) || 0), 0);
+    const subtotal = lines.reduce((n, l) => n + (Number(l.unitPrice) || 0) * (Number(l.quantity) || 0), 0);
+    return Object.freeze({ itemCount, lineCount: lines.length, subtotal, currency: host.currency, formattedSubtotal: host.format(subtotal) });
+  };
+
+  const sections = Object.freeze({
+    max: SECTION_RENDER_MAX,
+    /** Asks the storefront for the server-rendered HTML of up to 5 sections of the current page. */
+    render: async (ids: string[]): Promise<Readonly<Record<string, string>>> => {
+      const req = sectionIds(ids);
+      if ('error' in req) throw new RangeError(req.error === 'too_many' ? `hekana.sections.render takes at most ${SECTION_RENDER_MAX} section ids` : req.error === 'invalid' ? 'hekana.sections.render got an invalid section id' : 'hekana.sections.render needs section ids');
+      const wanted = req.ids;
+      let got: Record<string, unknown>;
+      if (host.renderSections) got = await host.renderSections(wanted);
+      else {
+        const url = new URL(win.location.href);
+        url.searchParams.delete(SECTION_ID_PARAM);
+        url.searchParams.set(SECTION_PARAM, wanted.join(','));
+        const f = (win as unknown as { fetch?: typeof fetch }).fetch;
+        if (!f) throw new Error('fetch is not available');
+        const res = await f.call(win, url.toString(), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        if (!res.ok) throw new Error(`section rendering failed (${res.status})`);
+        got = (await res.json()) as Record<string, unknown>;
+      }
+      const out: Record<string, string> = {};
+      for (const id of wanted) if (typeof got?.[id] === 'string') out[id] = got[id] as string;
+      return Object.freeze(out);
+    },
   });
 
   const product = Object.freeze({
@@ -196,6 +248,7 @@ export function installThemeApi({ win, host }: ThemeApiOptions): ThemeApiHandle 
     currency: host.currency,
     formatMoney: (minor: number) => host.format(Number(minor) || 0),
     cart,
+    sections,
     product,
     events,
     on: (type: 'section:load' | 'section:unload', fn: (d: { id: string; el: HTMLElement | null }) => void) => (type === 'section:load' || type === 'section:unload' ? bus.on(type, fn) : () => {}),
