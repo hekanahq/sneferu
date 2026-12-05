@@ -1,4 +1,4 @@
-import { LIMITS, MAX_PRODUCT_LIST, MAX_COLLECTION_LIST, PAGE_HANDLE } from '@hekana/sneferu-core';
+import { MAX_BLOCK_DEPTH, LIMITS, MAX_PRODUCT_LIST, MAX_COLLECTION_LIST, PAGE_HANDLE } from '@hekana/sneferu-core';
 import type { ArtifactLike, PageNode } from './page';
 
 /** At most this many collections are preloaded for one page. */
@@ -150,19 +150,24 @@ export function pageDependencies(artifact: ArtifactLike, opts: PageDependencyOpt
     fromSettings(rec(a.manifest).settings, rec(opts).settings, out);
 
     const saved = rec(opts).sections;
-    const seed = (r: Record<string, unknown>, depth = 0): unknown => ({ type: r.type, props: r.settings, children: depth < 2 ? arr(r.blocks).map((b) => seed(rec(b), depth + 1)) : [] });
+    const seed = (r: Record<string, unknown>, depth = 0): unknown => ({ type: r.type, props: r.settings, children: depth < MAX_BLOCK_DEPTH ? arr(r.blocks).map((b) => seed(rec(b), depth + 1)) : [] });
     const used = Array.isArray(saved) ? saved : arr(own(rec(a.templateSections), template)).map((s) => {
       const r = rec(s);
       return seed(r);
     });
     const visit = (node: unknown, depth: number): void => {
-      if (out.done || depth > 2) return;
+      if (out.done || depth > MAX_BLOCK_DEPTH) return;
       const n = rec(node);
       if (typeof n.type !== 'string' || n.hidden) return;
       const def = rec(own(depth === 0 ? sectionDefs : blockDefs, n.type));
       fromNodes(def.ir, out, 0);
       fromSettings(rec(def.schema).settings, n.props, out);
-      for (const child of arr(n.children)) visit(child, depth + 1);
+      const kids = arr(n.children);
+      for (const child of kids) visit(child, depth + 1);
+      for (const d of arr(rec(def.schema).staticBlocks)) {
+        const sd = rec(d);
+        if (typeof sd.type === 'string' && !kids.some((k) => rec(k).static === true && rec(k).id === sd.id)) visit({ id: sd.id, type: sd.type, static: true }, depth + 1);
+      }
     };
     for (const node of used) visit(node, 0);
     // shared groups: the merchant's tree for a group, else the theme's default for it

@@ -241,7 +241,11 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
       }
       case 'comp': {
         if (n.tag === 'hk-block' && env.blocks) {
-            const b = evaluate(n.props.of && n.props.of.k === 'expr' ? n.props.of.e : { k: 'path', p: [] }, scope, env.ctx) as { id?: unknown; type?: unknown } | undefined;
+            const stat = n.props.static;
+        const holder = (scope.block ?? scope.section) as { static_blocks?: unknown } | undefined;
+        const b = (stat && stat.k === 'static' && typeof stat.v === 'string'
+          ? (holder && typeof holder.static_blocks === 'object' && holder.static_blocks !== null && Object.hasOwn(holder.static_blocks, stat.v) ? (holder.static_blocks as Record<string, unknown>)[stat.v] : undefined)
+          : evaluate(n.props.of && n.props.of.k === 'expr' ? n.props.of.e : { k: 'path', p: [] }, scope, env.ctx)) as { id?: unknown; type?: unknown } | undefined;
           if (typeof b !== 'object' || b === null) break;
           const def = typeof b.type === 'string' ? own(env.blocks, b.type) : undefined;
           if (!def) { env.diagnostics.push(err('SN4012', `block type '${toStr(b.type)}' is not in this theme`)); break; }

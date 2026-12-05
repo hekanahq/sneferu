@@ -98,7 +98,7 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN3027 | Snippet include cycle, e.g. `snippet include cycle: a → b → a` | Break the cycle; a snippet may not (indirectly) render itself. |
 | SN3026 | A template's schema `sections` (or a section's `blocks`) is malformed | Use an array of `{ "type": "...", "settings": {...}, "blocks": [...] }`. |
 | SN3028 | A template's default section lists a block type that is not in `blocks/` | Create the block or fix the type. |
-| SN3029 | A default section (in a template or a group) lists a block its section or parent block does not allow, more than `blocks.max`, or blocks nested deeper than two levels | Add the type to the section's `blocks.allowed`, or list fewer blocks. |
+| SN3029 | A default section (in a template or a group) lists a block its section or parent block does not allow, more than `blocks.max`, or blocks nested deeper than four levels | Add the type to the section's `blocks.allowed`, or list fewer blocks. |
 | SN3030 | A section or block `<hk-schema>` lacks a `name` or has bad `settings` | Add a `name` string; `settings` must be an object. |
 | SN3031 | A setting's `label` is not a string (warning) | Write the label as a string. |
 | SN3032 | `tokens.fonts` is not an object, has a key other than `heading`, `body`, `mono`, or names a font that is not in the catalogue | Use one of the catalogue families exactly as written (see [Fonts](guide/05-styling-and-responsive.mdx#fonts)). |
@@ -111,7 +111,8 @@ Every problem Sneferu reports has a stable code. The format is `file:line:col se
 | SN3039 | Warning: a group file for a group the layout never places | Add `<hk-section-group name="…" />` to the layout, or delete the file. |
 | SN3040 | A section's `templates` list is empty, too long or names something that is not a page type, an alternate or a group | Use page types, `product.<alt>` or `header`, `footer`, `announcement`. |
 | SN3041 | A default section sits where its `templates` list says it may not (in a template or a group) | Add the template or group to the list, or use another section. |
-| SN3042 | `blocks.allowed` names a block that is not in `blocks/` | Create the block or fix the name. |
+| SN3042 | `blocks.allowed` names a block that is not in `blocks/` (other than `@theme`), is not a list of names, or `private` is not true/false | Create the block or fix the name. |
+| SN3077 | `staticBlocks` is malformed (more than 8, bad or repeated id), or `<hk-block static>` names an id the schema does not declare, is combined with `of`, or is outside a section or block | List `{ "id", "type" }` entries in the schema and use the same id. |
 | SN3043 | A file in `sections/`, `blocks/` or `snippets/` is named `hk-…`; that prefix is reserved for the default store's own sections, blocks and snippets | Rename the file (and every reference to it) without the `hk-` prefix. |
 | SN3044 | One name in both forms in one folder, such as `sections/hero.snf` and `sections/hero.sneferu` | Keep one file; `.snf` is the current extension, `.sneferu` still works. |
 | SN3045 | A `migrations/*.json` file is malformed: not JSON, unknown keys, bad names, a rename to itself, two names renamed to one, or a name both renamed and removed | Use `{ "from", "to", "settings"?, "sections"?, "blocks"? }`, each with `rename` (old: new) and `remove` (list). |

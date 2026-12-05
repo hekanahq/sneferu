@@ -1,4 +1,4 @@
-import { MAX_BLOCK_DEPTH, err, isGroupName, parseTemplateName, type Diagnostic, type GroupName, type PageNode } from '@hekana/sneferu-core';
+import { MAX_BLOCK_DEPTH, blockAllowed, err, isGroupName, parseTemplateName, type Diagnostic, type GroupName, type PageNode } from '@hekana/sneferu-core';
 import type { SectionSchema } from './compile';
 
 /** A default section as a template's `<hk-schema>` or a group file lists it, after checking. */
@@ -48,7 +48,7 @@ export function checkEntries(raw: unknown, c: EntryCheck, out: Diagnostic[]): De
       const def = Object.hasOwn(c.blocks, b.type) ? c.blocks[b.type] : undefined;
       if (!def) { out.push(err('SN3028', `${c.label}: unknown block type '${b.type}'`, at)); return; }
       const allowed = parent.allowed;
-      if (!allowed || !allowed.allowed.includes(b.type)) { out.push(err('SN3029', `${c.label}: block '${b.type}' not allowed in '${parent.type}'`, at)); return; }
+      if (!allowed || !blockAllowed(allowed.allowed, b.type, def.schema.private === true)) { out.push(err('SN3029', `${c.label}: block '${b.type}' not allowed in '${parent.type}'`, at)); return; }
       if (j >= allowed.max) { out.push(err('SN3029', `${c.label}: '${parent.type}' allows at most ${allowed.max} blocks`, at)); return; }
       let id: string | undefined;
       if (b.id !== undefined) {

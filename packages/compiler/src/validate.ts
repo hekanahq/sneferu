@@ -46,6 +46,7 @@ export function validateTemplate(
     file: string; registry: TagRegistry; snippets: ReadonlySet<string>; kind: 'layout' | 'template' | 'section' | 'block' | 'snippet';
     /** The file's own `<hk-schema>` settings (section and block files). */
     settingsSchema?: Record<string, unknown>;
+    staticBlockIds?: readonly string[];
     /** theme.json `settings`. */
     themeSettings?: Record<string, unknown>;
     /** The paths `token()` accepts in this theme (see `tokenPaths`). */
@@ -178,7 +179,15 @@ export function validateTemplate(
           else if (groupsSeen.has(name)) out.push(err('SN2019', `<hk-section-group name="${name}"> appears twice; a group sits in the layout once`, at(n)));
           else groupsSeen.add(name);
         }
-        if (n.tag === 'hk-slot' && opts.kind !== 'layout' && opts.kind !== 'template') out.push(err('SN2011', '<hk-slot> is only allowed in layout and templates', at(n)));
+        if (n.tag === 'hk-block' && n.attrs.some((a) => a.name === 'static')) {
+        const a = n.attrs.find((x) => x.name === 'static')!;
+        const id = a.parts.every((p) => typeof p === 'string') ? (a.parts as string[]).join('') : undefined;
+        const declared = opts.staticBlockIds ?? [];
+        if (opts.kind !== 'section' && opts.kind !== 'block') out.push(err('SN3077', '<hk-block static="…"> is only allowed in a section or a block', at(n)));
+        else if (n.attrs.some((x) => x.name === 'of')) out.push(err('SN3077', '<hk-block> takes of="…" or static="…", not both', at(n)));
+        else if (id === undefined || !declared.includes(id)) out.push(err('SN3077', `<hk-block static="…"> needs a fixed id that this schema lists in staticBlocks${declared.length ? ` (${declared.join(', ')})` : ''}.${id ? suggest(id, [...declared]) : ''}`, at(n)));
+      }
+      if (n.tag === 'hk-slot' && opts.kind !== 'layout' && opts.kind !== 'template') out.push(err('SN2011', '<hk-slot> is only allowed in layout and templates', at(n)));
         if (n.tag === 'hk-part') {
           const parts = parent?.parts ?? [];
           if (!parent || parts.length === 0) out.push(err('SN2013', '<hk-part> is only allowed directly inside a tag that has parts (for example <hk-product-card>)', at(n)));

@@ -11,7 +11,7 @@ import { themeTokenCss } from './tokens';
 import { themeFontCss } from './fonts';
 import { bindMenuRequest } from './menus';
 
-interface Schemaed { ir: IRNode[]; schema: { settings: FieldSchema } }
+interface Schemaed { ir: IRNode[]; schema: { settings: FieldSchema; staticBlocks?: { id: string; type: string }[] } }
 interface DefaultSection { type: string; settings: Record<string, unknown>; hidden?: boolean; blocks?: DefaultSection[] }
 export interface ArtifactLike {
   manifest: { id: string; settings?: FieldSchema; defaultLocale?: string; tokens?: unknown; stylePresets?: Record<string, StylePreset>; money?: unknown; locales?: string[] };
@@ -232,18 +232,35 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
   const presets = artifact.manifest.stylePresets;
   const visibleOf = (schema: FieldSchema, settings: Record<string, unknown>): Record<string, boolean> => Object.fromEntries(Object.entries(schema).map(([k, f]) => [k, f.visible_if === undefined || evaluateVisibleIf(f.visible_if, { settings, tokens: artifact.manifest.tokens })]));
   const layoutOf = (schema: FieldSchema, settings: Record<string, unknown>): Record<string, unknown> => Object.fromEntries((['align', 'valign'] as const).filter((k) => schema[k]?.type === 'alignment' && settings[k] !== undefined).map((k) => [k, settings[k]]));
-  const toBlocks = (list: unknown, depth: number): { id: unknown; type: string; settings: Record<string, unknown>; visible: Record<string, boolean>; layout: Record<string, unknown>; blocks: unknown[] }[] =>
-    (Array.isArray(list) ? list : []).filter((c): c is PageNode => isObj(c) && typeof c.type === 'string' && !c.hidden).slice(0, MAX_BLOCKS)
-      .map((c) => { const bs = own(artifact.blocks, c.type)?.schema.settings ?? {}; const settings = settingsFor(bs, c.props, locale, presets); return { id: c.id, type: c.type, settings, visible: visibleOf(bs, settings), layout: layoutOf(bs, settings), blocks: depth < MAX_BLOCK_DEPTH ? toBlocks(c.children, depth + 1) : [] }; });
+  type BlockObj = { id: unknown; type: string; settings: Record<string, unknown>; visible: Record<string, boolean>; layout: Record<string, unknown>; blocks: unknown[]; static_blocks: Record<string, unknown> };
+  const mkBlock = (c: { id: unknown; type: string; props?: Record<string, unknown>; children?: unknown }, depth: number): BlockObj => {
+    const def = own(artifact.blocks, c.type);
+    const bs = def?.schema.settings ?? {};
+    const settings = settingsFor(bs, c.props, locale, presets);
+    const kids = depth < MAX_BLOCK_DEPTH ? splitBlocks(c.children, def?.schema.staticBlocks, depth + 1) : { blocks: [], statics: {} };
+    return { id: c.id, type: c.type, settings, visible: visibleOf(bs, settings), layout: layoutOf(bs, settings), blocks: kids.blocks, static_blocks: kids.statics };
+  };
+  /** Blocks the merchant arranges, and the static blocks the schema declares (the saved one, or the block's defaults). */
+  const splitBlocks = (list: unknown, declared: { id: string; type: string }[] | undefined, depth: number): { blocks: BlockObj[]; statics: Record<string, BlockObj> } => {
+    const all = (Array.isArray(list) ? list : []).filter((c): c is PageNode => isObj(c) && typeof c.type === 'string');
+    const statics: Record<string, BlockObj> = {};
+    for (const d of Array.isArray(declared) ? declared : []) {
+      const saved = all.find((c) => c.static === true && c.id === d.id && c.type === d.type);
+      if (saved?.hidden) continue;
+      if (own(artifact.blocks, d.type)) statics[d.id] = mkBlock(saved ?? { id: d.id, type: d.type }, depth);
+    }
+    const blocks = all.filter((c) => c.static !== true && !c.hidden).slice(0, MAX_BLOCKS).map((c) => mkBlock(c, depth));
+    return { blocks, statics };
+  };
 
   const renderSection = (node: PageNode, idPrefix = ''): string => {
     if (!isObj(node) || typeof node.type !== 'string') { env.diagnostics.push(err('SN4011', 'page section is malformed')); return '<!-- section unavailable -->'; }
     const def = own(artifact.sections, node.type);
     if (!def) { env.diagnostics.push(err('SN4011', `section '${node.type}' is not in this theme`)); return `<!-- section ${escapeAttr(toStr(node.id))} unavailable -->`; }
     if (defaultSections.has(node.type)) usedDefaults = true;
-    const blocks = toBlocks(node.children, 1);
+    const { blocks, statics } = splitBlocks(node.children, def.schema.staticBlocks, 1);
     const sectionSettings = settingsFor(def.schema.settings, node.props, locale, presets);
-    const scope: Scope = { ...base, section: { id: node.id, type: node.type, settings: sectionSettings, visible: visibleOf(def.schema.settings, sectionSettings), blocks } };
+    const scope: Scope = { ...base, section: { id: node.id, type: node.type, settings: sectionSettings, visible: visibleOf(def.schema.settings, sectionSettings), blocks, static_blocks: statics } };
     const unavailable = `<!-- section ${escapeAttr(toStr(node.id))} unavailable -->`;
     if (env.budget.exceeded) return unavailable;
     // each section renders against what is left of the page budget, so one runaway
