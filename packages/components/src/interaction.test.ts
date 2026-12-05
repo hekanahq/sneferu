@@ -1,0 +1,130 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { defaultUrl, type TagRenderContext } from '@hekana/sneferu-core';
+import { createDefaultRegistry } from './index';
+
+const r = createDefaultRegistry();
+const render = (tag: string, props: Record<string, unknown>, locale: 'ar' | 'en' = 'en', kids = '<p>body</p>', id = 'c1') => {
+  const css: string[] = [];
+  const c: TagRenderContext = { id, css: (x) => css.push(x), controller: () => {}, data: {}, locale, dir: locale === 'ar' ? 'rtl' : 'ltr', t: (k) => k, renderChildren: () => kids, url: (p) => defaultUrl(p, locale) };
+  return { html: r.get(tag)!.render(props, c), css: css.join('\n') };
+};
+const product = {
+  id: 'p1', title: 'Mug "A"', handle: 'mug', url: '/products/mug', price: 1250, available: true,
+  images: [{ url: 'https://cdn.x/1.webp' }], variants: [{ id: 'v1', title: 'S', price: 1250, available: true, options: ['S'] }], selected_variant: { id: 'v1' },
+};
+
+const CASES: Array<[string, string, Record<string, unknown>, 'ar' | 'en']> = [
+  ['tabs en', 'hk-tabs', { label: 'Details', initial: 2 }, 'en'],
+  ['tab ar', 'hk-tab', { label: 'الوصف' }, 'ar'],
+  ['accordion single', 'hk-accordion', { single: true }, 'en'],
+  ['accordion item open', 'hk-accordion-item', { label: 'Shipping', open: true }, 'en'],
+  ['modal en', 'hk-modal', { label: 'Size guide', heading: 'Sizes', anchor: 'size-guide' }, 'en'],
+  ['modal ar', 'hk-modal', { label: 'دليل المقاسات' }, 'ar'],
+  ['sticky en', 'hk-sticky-atc', { product }, 'en'],
+  ['sticky ar sold out', 'hk-sticky-atc', { product: { ...product, available: false } }, 'ar'],
+  ['quick view en', 'hk-quick-view', { product }, 'en'],
+  ['quick view ar', 'hk-quick-view', { product, variant: 'link' }, 'ar'],
+  ['wishlist en', 'hk-wishlist', { product, showLabel: true }, 'en'],
+  ['wishlist page ar', 'hk-wishlist-page', {}, 'ar'],
+  ['compare en', 'hk-compare', { product, max: 3, href: '/pages/compare' }, 'en'],
+  ['compare table ar', 'hk-compare-table', {}, 'ar'],
+];
+
+describe('interaction tags: golden markup', () => {
+  const file = fileURLToPath(new URL('./interaction.golden.json', import.meta.url));
+  const actual = Object.fromEntries(CASES.map(([name, tag, props, locale]) => [name, render(tag, props, locale).html]));
+  if (process.env.UPDATE_GOLDEN === '1' || !existsSync(file)) writeFileSync(file, `${JSON.stringify(actual, null, 2)}\n`);
+  const golden = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
+  for (const [name] of CASES) it(name, () => expect(actual[name]).toBe(golden[name]));
+});
+
+describe('interaction tags: accessibility', () => {
+  it('tabs: the panels are real sections with headings, so the content reads without JS', () => {
+    const { html } = render('hk-tab', { label: 'One' });
+    expect(html).toBe('<section class="sn-c1 sn-tab-panel" data-hk-label="One"><h3 class="sn-tab-heading">One</h3><p>body</p></section>');
+    expect(render('hk-tabs', { label: 'Details' }).html).toContain('data-hk-controller="tabs"');
+  });
+
+  it('accordion: native details and summary, one shared name only when single', () => {
+    const item = render('hk-accordion-item', { label: 'Q' }).html;
+    const single = r.get('hk-accordion')!.render({ single: true }, { id: 'c1', css() {}, controller() {}, data: {}, locale: 'en', dir: 'ltr', t: (k) => k, renderChildren: () => item, url: (p) => p });
+    expect(single).toContain('<details class="sn-c1 sn-accordion-item" data-hk-item="done" name="c1-group"><summary>Q</summary>');
+    const multi = r.get('hk-accordion')!.render({}, { id: 'c1', css() {}, controller() {}, data: {}, locale: 'en', dir: 'ltr', t: (k) => k, renderChildren: () => item, url: (p) => p });
+    expect(multi).not.toContain('name="c1-group"');
+  });
+
+  it('accordion: a nested accordion keeps its own group', () => {
+    const inner = r.get('hk-accordion')!.render({ single: false }, { id: 'in', css() {}, controller() {}, data: {}, locale: 'en', dir: 'ltr', t: (k) => k, renderChildren: () => render('hk-accordion-item', { label: 'I' }).html, url: (p) => p });
+    const outer = r.get('hk-accordion')!.render({ single: true }, { id: 'out', css() {}, controller() {}, data: {}, locale: 'en', dir: 'ltr', t: (k) => k, renderChildren: () => inner, url: (p) => p });
+    expect(outer).not.toContain('name="out-group"');
+  });
+
+  it('modal: labelled dialog, a trigger that works as a link without JS, a close link', () => {
+    const { html, css } = render('hk-modal', { label: 'Open', heading: 'Sizes' });
+    expect(html).toContain('<a class="sn-btn sn-btn-solid sn-modal-trigger" href="#c1-modal" role="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="c1-modal">Open</a>');
+    expect(html).toContain('<dialog id="c1-modal" class="sn-modal-panel" aria-labelledby="c1-modal-title">');
+    expect(html).toContain('<a class="sn-modal-close" href="#" data-hk-close aria-label="Close">');
+    expect(css).toContain('.sn-modal-panel:target:not([open]){display:block');
+  });
+
+  it('modal: an unsafe anchor is reduced to a safe id', () => {
+    expect(render('hk-modal', { label: 'x', anchor: 'a b"><x' }).html).toContain('href="#a-b');
+    expect(render('hk-modal', { label: 'x', anchor: 'a b"><x' }).html).not.toContain('"><x');
+  });
+
+  it('sticky: starts hidden, 44px button, keeps clear of the consent bar, reduced motion only animates when allowed', () => {
+    const { html, css } = render('hk-sticky-atc', { product });
+    expect(html).toContain('data-hk-controller="sticky-atc"');
+    expect(html).toContain(' hidden>');
+    expect(html).toContain('<button type="button" class="sn-btn sn-btn-solid sn-sticky-button"');
+    expect(css).toContain('.sn-sticky-button{flex:none;min-height:44px;min-width:44px');
+    expect(css).toContain('inset-block-end:var(--hk-sticky-offset,0px)');
+    expect(css).toContain('@media (prefers-reduced-motion:no-preference){.sn-sticky-atc:not([hidden]){animation');
+    expect(render('hk-sticky-atc', {}).html).toBe('');
+  });
+
+  it('quick view: a plain link to the product page, named for the product', () => {
+    const { html } = render('hk-quick-view', { product });
+    expect(html).toContain('<a class="sn-btn sn-btn-outline sn-quick-view-link" href="/en/products/mug" aria-label="Quick view of Mug &quot;A&quot;">Quick view</a>');
+    expect(html).toContain('&quot;handle&quot;:&quot;mug&quot;');
+    expect(render('hk-quick-view', { product: { id: 'p' } }).html).toBe('');
+  });
+
+  it('wishlist and compare: controls are hidden until the controller runs, targets are 44px', () => {
+    const w = render('hk-wishlist', { product });
+    expect(w.html).toMatch(/^<button type="button" class="sn-c1 sn-wishlist" data-hk-controller="wishlist" data-hk-product="p1"[^>]* aria-pressed="false" aria-label="Add to wishlist" hidden>/);
+    expect(w.css).toContain('.sn-wishlist{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px');
+    const c = render('hk-compare', { product, max: 9 });
+    expect(c.html).toContain('hidden><button type="button" class="sn-compare-toggle" aria-pressed="false">');
+    expect(c.html).toContain('&quot;max&quot;:4');
+    expect(render('hk-compare', { product, max: 1 }).html).toContain('&quot;max&quot;:2');
+    expect(c.css).toContain('.sn-compare-toggle{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px');
+  });
+
+  it('wishlist page and compare table: a no-JS note and a labelled, focusable scroll region', () => {
+    expect(render('hk-wishlist-page', {}).html).toContain('<noscript><p>Turn on JavaScript to see your wishlist</p></noscript>');
+    const t = render('hk-compare-table', {}).html;
+    expect(t).toContain('aria-label="Product comparison"');
+    expect(t).toContain('<div class="sn-compare-scroll" role="region" tabindex="0" hidden></div>');
+  });
+
+  it('prints Arabic words and uses logical (RTL-safe) CSS only', () => {
+    expect(render('hk-quick-view', { product }, 'ar').html).toContain('>عرض سريع</a>');
+    expect(render('hk-wishlist-page', {}, 'ar').html).toContain('لم تحفظ أي منتجات بعد');
+    const all = CASES.map(([, tag, props, locale]) => render(tag, props, locale).css).join('\n');
+    expect(all).not.toMatch(/(^|[;{])\s*(left|right|margin-left|margin-right|padding-left|padding-right)\s*:/);
+    expect(all).not.toMatch(/text-align:(left|right)/);
+  });
+
+  it('every motion rule is behind prefers-reduced-motion', () => {
+    for (const [, tag, props, locale] of CASES) {
+      const css = render(tag, props, locale).css;
+      for (const m of css.matchAll(/(animation|transition)\s*:/g)) {
+        const before = css.slice(0, m.index);
+        expect(before.lastIndexOf('@media (prefers-reduced-motion:no-preference)'), `${tag}: ${m[0]}`).toBeGreaterThan(-1);
+      }
+    }
+  });
+});

@@ -2409,6 +2409,177 @@
       ]
     },
     {
+      "name": "hk-tabs",
+      "category": "ui",
+      "label": {
+        "en": "Tabs"
+      },
+      "allowedChildren": [
+        "hk-tab"
+      ],
+      "responsive": [],
+      "props": [
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Label for the tab list"
+          }
+        },
+        {
+          "name": "initial",
+          "attr": "initial",
+          "type": "number",
+          "default": 1,
+          "min": 1,
+          "max": 12,
+          "responsive": false,
+          "label": {
+            "en": "Tab shown first"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-tab",
+      "category": "ui",
+      "label": {
+        "en": "Tab"
+      },
+      "allowedChildren": "*",
+      "responsive": [],
+      "props": [
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 80,
+          "responsive": false,
+          "label": {
+            "en": "Tab title"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-accordion",
+      "category": "ui",
+      "label": {
+        "en": "Accordion"
+      },
+      "allowedChildren": [
+        "hk-accordion-item"
+      ],
+      "responsive": [],
+      "props": [
+        {
+          "name": "single",
+          "attr": "single",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "One item open at a time"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-accordion-item",
+      "category": "ui",
+      "label": {
+        "en": "Accordion item"
+      },
+      "allowedChildren": "*",
+      "responsive": [],
+      "props": [
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 160,
+          "responsive": false,
+          "label": {
+            "en": "Title"
+          }
+        },
+        {
+          "name": "open",
+          "attr": "open",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Open at first"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-modal",
+      "category": "ui",
+      "label": {
+        "en": "Modal"
+      },
+      "allowedChildren": "*",
+      "responsive": [],
+      "props": [
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "default": "",
+          "maxLength": 80,
+          "responsive": false,
+          "label": {
+            "en": "Button text"
+          }
+        },
+        {
+          "name": "heading",
+          "attr": "heading",
+          "type": "text",
+          "default": "",
+          "maxLength": 120,
+          "responsive": false,
+          "label": {
+            "en": "Dialog title"
+          }
+        },
+        {
+          "name": "anchor",
+          "attr": "anchor",
+          "type": "text",
+          "default": "",
+          "maxLength": 60,
+          "responsive": false,
+          "label": {
+            "en": "Id that opens it from any #link"
+          }
+        },
+        {
+          "name": "variant",
+          "attr": "variant",
+          "type": "select",
+          "default": "solid",
+          "options": [
+            "solid",
+            "outline"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Button style"
+          }
+        }
+      ]
+    },
+    {
       "name": "hk-price",
       "category": "commerce",
       "label": {
@@ -2968,6 +3139,203 @@
           }
         }
       ]
+    },
+    {
+      "name": "hk-sticky-atc",
+      "category": "commerce",
+      "label": {
+        "en": "Sticky add to cart"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "product",
+          "attr": "product",
+          "type": "data",
+          "responsive": false,
+          "label": {
+            "en": "Product"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "Button label"
+          }
+        },
+        {
+          "name": "soldOutLabel",
+          "attr": "sold-out-label",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "Sold out label"
+          }
+        },
+        {
+          "name": "image",
+          "attr": "image",
+          "type": "boolean",
+          "default": true,
+          "responsive": false,
+          "label": {
+            "en": "Show the image"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-quick-view",
+      "category": "commerce",
+      "label": {
+        "en": "Quick view"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "product",
+          "attr": "product",
+          "type": "data",
+          "responsive": false,
+          "label": {
+            "en": "Product"
+          }
+        },
+        {
+          "name": "label",
+          "attr": "label",
+          "type": "text",
+          "responsive": false,
+          "label": {
+            "en": "Link text"
+          }
+        },
+        {
+          "name": "variant",
+          "attr": "variant",
+          "type": "select",
+          "default": "outline",
+          "options": [
+            "outline",
+            "solid",
+            "link"
+          ],
+          "responsive": false,
+          "label": {
+            "en": "Style"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-wishlist",
+      "category": "commerce",
+      "label": {
+        "en": "Wishlist heart"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "product",
+          "attr": "product",
+          "type": "data",
+          "responsive": false,
+          "label": {
+            "en": "Product"
+          }
+        },
+        {
+          "name": "showLabel",
+          "attr": "show-label",
+          "type": "boolean",
+          "default": false,
+          "responsive": false,
+          "label": {
+            "en": "Show text next to the heart"
+          }
+        },
+        {
+          "name": "size",
+          "attr": "size",
+          "type": "number",
+          "default": 22,
+          "min": 12,
+          "max": 48,
+          "responsive": false,
+          "label": {
+            "en": "Icon size"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-wishlist-page",
+      "category": "commerce",
+      "label": {
+        "en": "Wishlist page"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": []
+    },
+    {
+      "name": "hk-compare",
+      "category": "commerce",
+      "label": {
+        "en": "Add to compare"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": [
+        {
+          "name": "product",
+          "attr": "product",
+          "type": "data",
+          "responsive": false,
+          "label": {
+            "en": "Product"
+          }
+        },
+        {
+          "name": "max",
+          "attr": "max",
+          "type": "number",
+          "default": 4,
+          "min": 2,
+          "max": 4,
+          "responsive": false,
+          "label": {
+            "en": "Most products to compare"
+          }
+        },
+        {
+          "name": "href",
+          "attr": "href",
+          "type": "text",
+          "default": "",
+          "maxLength": 200,
+          "responsive": false,
+          "label": {
+            "en": "Link to the comparison page"
+          }
+        }
+      ]
+    },
+    {
+      "name": "hk-compare-table",
+      "category": "commerce",
+      "label": {
+        "en": "Compare table"
+      },
+      "allowedChildren": [],
+      "responsive": [],
+      "props": []
     },
     {
       "name": "hk-script",

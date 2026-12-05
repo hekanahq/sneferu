@@ -125,6 +125,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 27. [Design tokens](docs/guide/27-design-tokens.mdx): spacing, type, shadows, borders, containers, breakpoints, button and card styles, the CSS variables, `token()` and the editor settings
 28. [Flexible sections](docs/guide/28-flexible-sections.mdx): setting groups, style presets, nested blocks, responsive values, spacing and alignment settings, `visible_if` with and/or
 29. [Theme checks](docs/guide/29-theme-checks.mdx): `sneferu check` with text, JSON and SARIF output, `.sneferu-check.json`, inline disable comments, and every check with its fix
+30. [Interaction tags](docs/guide/30-interaction-tags.mdx): tabs, accordion, modal, sticky add to cart, quick view, wishlist, compare
 
 ## Reference
 

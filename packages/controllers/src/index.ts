@@ -17,9 +17,17 @@ import { countdown } from './countdown';
 import { carousel } from './carousel';
 import { themeScript } from './theme-script';
 
-export type { CartHost, CartLine, CartText, ContactMessage, ThemeProduct, ThemeVariant } from './host';
 export { HEKANA_API_VERSION, HEKANA_EVENTS, EVENT_SECTION_LOAD, EVENT_SECTION_UNLOAD, EVENT_SCRIPT_ERROR, installThemeApi, notifySectionLoad, notifySectionUnload, publicEventData, type HekanaEvent, type HekanaEventName } from './theme-api';
-export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE } from './host';
+import { tabs } from './tabs';
+import { accordion } from './accordion';
+import { modalDialog } from './modal-dialog';
+import { stickyAtc } from './sticky-atc';
+import { quickView } from './quick-view';
+import { wishlist, wishlistPage } from './wishlist';
+import { compare, compareTable } from './compare';
+
+export type { CartHost, CartLine, CartText, ContactMessage, ThemeProduct, ThemeVariant, ProductSummary, QuickViewProduct, QuickViewVariant, SuggestLink, SuggestResult, WishlistHost } from './host';
+export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE, EVENT_WISHLIST_CHANGE, EVENT_COMPARE_CHANGE } from './host';
 export { MSG_CHECKOUT_HEIGHT, MSG_CHECKOUT_LINE, MSG_CHECKOUT_READY } from './inline-checkout';
 export { MSG_APP_BLOCK_HEIGHT, MSG_APP_BLOCK_UNAVAILABLE } from './app-block';
 
@@ -40,6 +48,15 @@ const controllers: Array<[string, Ctl]> = [
   ['menu-drawer', menuDrawer],
   ['contact', contact],
   ['theme-script', themeScript],
+  ['tabs', tabs],
+  ['accordion', accordion],
+  ['modal', modalDialog],
+  ['sticky-atc', stickyAtc],
+  ['quick-view', quickView],
+  ['wishlist', wishlist],
+  ['wishlist-page', wishlistPage],
+  ['compare', compare],
+  ['compare-table', compareTable],
 ];
 
 const started = new WeakMap<object, () => void>();
