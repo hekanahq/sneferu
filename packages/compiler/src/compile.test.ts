@@ -78,7 +78,7 @@ describe('compileTheme', () => {
     for (const bad of ['whole', { format: 'Whole' }, { format: 2 }, { format: 'whole', unit: 'major' }, null, []])
       expect(compileTheme(withMoney(bad), reg).diagnostics.filter((d) => d.severity === 'error').map((d) => d.code), JSON.stringify(bad)).toEqual(['SN3033']);
   });
-  it('accepts pageSize for collection and search from 4 to 96 and rejects anything else (SN3095)', () => {
+  it('accepts pageSize for collection and search from 4 to 96 and rejects anything else (SN3098)', () => {
     const withSize = (pageSize: unknown) => base().map((x) => (x.path === 'theme.json' ? f(x.path, JSON.stringify({ ...manifest, pageSize })) : x));
     for (const ok of [{ collection: 12 }, { search: 4, collection: 96 }, {}]) {
       const r = compileTheme(withSize(ok), reg);
@@ -86,7 +86,7 @@ describe('compileTheme', () => {
       expect(r.artifact!.manifest.pageSize).toEqual(ok);
     }
     for (const bad of [12, { collection: 3 }, { collection: 97 }, { search: 12.5 }, { collection: '12' }, { products: 12 }, null, []])
-      expect(compileTheme(withSize(bad), reg).diagnostics.filter((d) => d.severity === 'error').map((d) => d.code), JSON.stringify(bad)).toEqual(['SN3095']);
+      expect(compileTheme(withSize(bad), reg).diagnostics.filter((d) => d.severity === 'error').map((d) => d.code), JSON.stringify(bad)).toEqual(['SN3098']);
   });
   it('is deterministic: same input, same hash', () => {
     expect(compileTheme(base(), reg).artifact!.hash).toBe(compileTheme(base(), reg).artifact!.hash);

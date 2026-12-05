@@ -109,7 +109,7 @@ export function validateManifest(json: unknown): { manifest?: Manifest; diagnost
     const ok = typeof pageSize === 'object' && pageSize !== null && !Array.isArray(pageSize)
       && Object.keys(pageSize).every((k) => k === 'collection' || k === 'search')
       && isSize((pageSize as { collection?: unknown }).collection) && isSize((pageSize as { search?: unknown }).search);
-    if (!ok) out.push(err('SN3095', `pageSize must be { "collection": n, "search": n } with whole numbers from ${PAGE_SIZE_MIN} to ${PAGE_SIZE_MAX}`, at));
+    if (!ok) out.push(err('SN3098', `pageSize must be { "collection": n, "search": n } with whole numbers from ${PAGE_SIZE_MIN} to ${PAGE_SIZE_MAX}`, at));
   }
   const hosts = (m as { allowedScriptHosts?: unknown }).allowedScriptHosts;
   if (hosts !== undefined) {
