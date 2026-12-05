@@ -1,6 +1,6 @@
 import { contextAt, exprContext, wordAt } from './context';
 import { membersOf, topLevel, typeOf, type Env } from './model';
-import { translationDoc } from './completion';
+import { DIRECTIVE_ENTRIES, translationDoc } from './completion';
 import { fieldDoc, filterDoc, lookupDoc, propDoc, scopeDoc, tagDoc } from './docs';
 
 export interface HoverResult { markdown: string; start: number; end: number }
@@ -47,6 +47,7 @@ export function hover(env: Env): HoverResult | undefined {
     return undefined;
   }
   if (!w) return undefined;
+  if (e.k === 'directive') { const d = DIRECTIVE_ENTRIES.find(([name]) => name === w.word); return res(d && `**{% ${d[0]} %}**\n\n${d[2]}`); }
   if (e.k === 'filter') return res(filterDoc(data, w.word));
   if (e.k === 'path') {
     if (e.base) {

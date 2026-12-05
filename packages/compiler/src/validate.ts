@@ -112,8 +112,11 @@ export function validateTemplate(
         if (n.limitExpr?.k === 'path') checkSetting(n.limitExpr.p, ['number', 'range'], `limit: ${n.limitExpr.p.join('.')}`, n);
         const lim = n.limit ?? LIMITS.loopDefault;
         if (lim > LIMITS.loopMax || lim < 1) out.push(err('SN2007', `loop limit ${lim} is invalid: loop limit must be between 1 and ${LIMITS.loopMax}`, at(n)));
+        if (n.offsetExpr?.k === 'path') checkSetting(n.offsetExpr.p, ['number', 'range'], `offset: ${n.offsetExpr.p.join('.')}`, n);
+        if (n.offset !== undefined && n.offset > LIMITS.loopMax * 4) out.push(err('SN2022', `loop offset ${n.offset} is invalid: offset must be between 0 and ${LIMITS.loopMax * 4}`, at(n)));
         visit(n.body);
         bind(n.as, -1);
+        if (n.else) visit(n.else);
       } else if (n.t === 'interp') {
         exprs(n.expr, n);
       } else if (n.t === 'if') {

@@ -1,4 +1,5 @@
 import { err, type Diagnostic } from '@hekana/sneferu-core';
+import { blockEnd, escapeRawText, isInlineComment, tagInner } from './liquid-lex';
 
 export interface Loc { line: number; col: number }
 export interface RawAttr { name: string; value: string | null; loc: Loc }
@@ -48,8 +49,22 @@ export function lex(src: string, file: string): { tokens: Token[]; diagnostics: 
         break;
       }
       advance(2);
-      const inner = src.slice(i, end).trim();
+      const inner = tagInner(src.slice(i, end));
       advance(end + 2 - i);
+      if (!isInterp && (inner === 'comment' || inner === 'raw')) {
+        const block = blockEnd(src, i, inner);
+        if (!block) {
+          diagnostics.push(err('SN1110', `{% ${inner} %} is never closed: add {% end${inner} %}`, { file, ...start }));
+          advance(src.length - i);
+          break;
+        }
+        const body = src.slice(i, block.start);
+        if (inner === 'raw' && body) tokens.push({ t: 'text', v: escapeRawText(body), loc: loc() });
+        advance(block.end - i);
+        textLoc = loc();
+        continue;
+      }
+      if (!isInterp && isInlineComment(inner)) { textLoc = loc(); continue; }
       tokens.push(isInterp ? { t: 'interp', src: inner, loc: start } : { t: 'dir', src: inner, loc: start });
       textLoc = loc();
       continue;

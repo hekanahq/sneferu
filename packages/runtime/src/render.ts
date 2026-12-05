@@ -13,6 +13,12 @@ export function clampLimit(v: unknown): number {
   return Number.isInteger(n) && n >= 1 ? Math.min(n, LIMITS.loopMax) : LIMITS.loopDefault;
 }
 
+export function clampOffset(v: unknown): number {
+  if (typeof v !== 'number' && (typeof v !== 'string' || v.trim() === '')) return 0;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 ? Math.min(n, LIMITS.loopMax * 4) : 0;
+}
+
 const isPart = (c: IRNode): c is Extract<IRNode, { k: 'comp' }> => c.k === 'comp' && c.tag === 'hk-part';
 /** A part's name is static only; an expression never matches. */
 const partName = (c: Extract<IRNode, { k: 'comp' }>): string | undefined => {
@@ -39,6 +45,8 @@ export interface Env {
   inspectAlias?: Readonly<Record<string, string>>;
   /** Renders a shared section group (<hk-section-group name="header" />). Set only for the layout; absent, the tag prints nothing and reports SN4013 once. */
   group?: (name: string) => string;
+  /** Set by `{% break %}` (2) and `{% continue %}` (1) so the loop stops the current pass. */
+  loopCtl?: { s: 0 | 1 | 2 };
 }
 
 /** Own-property lookup: author/merchant strings must never reach Object.prototype. */
@@ -113,6 +121,7 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
   const add = (s: string): boolean => { if (env.budget.out(s.length)) { html += s; return true; } noteExceeded(env); return false; };
   const raw = (s: string) => { html += s; };
   for (const n of nodes) {
+    if (env.loopCtl && env.loopCtl.s !== 0) break;
     // every node visited, of every kind, is charged: fan-out cannot outrun the budget
     if (env.budget.exceeded || !env.budget.node()) { noteExceeded(env); break; }
     switch (n.k) {
@@ -154,16 +163,29 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
       case 'loop': {
         const src = evaluate(n.src, scope, env.ctx);
         const limit = typeof n.limit === 'number' ? n.limit : clampLimit(evaluate(n.limit, scope, env.ctx));
-        const list = Array.isArray(src) ? src.slice(0, limit) : [];
+        const offset = n.offset === undefined ? 0 : typeof n.offset === 'number' ? n.offset : clampOffset(evaluate(n.offset, scope, env.ctx));
+        const all = Array.isArray(src) ? src : [];
+        for (let k = Math.min(offset, all.length); k > 0; k--) if (!env.budget.iter()) break;
+        const list = all.slice(offset, offset + limit);
+        if (n.reversed) list.reverse();
+        if (list.length === 0 && n.else) { raw(renderNodes(n.else, scope, env)); break; }
         // The loop variable hides a snippet argument of the same name.
         const loopEnv = env.inspectAlias && Object.hasOwn(env.inspectAlias, n.as) ? { ...env, inspectAlias: Object.fromEntries(Object.entries(env.inspectAlias).filter(([k]) => k !== n.as)) } : env;
-        list.forEach((item, index) => {
-          if (env.budget.exceeded || !env.budget.iter()) return;
-          raw(renderNodes(n.body, { ...scope, [n.as]: item, forloop: { index: index + 1, first: index === 0, last: index === list.length - 1 } }, loopEnv));
-        });
+        const ctl: { s: 0 | 1 | 2 } = { s: 0 };
+        const bodyEnv: Env = { ...loopEnv, loopCtl: ctl };
+        const parent = Object.hasOwn(scope, 'forloop') ? { parentloop: scope.forloop } : {};
+        for (let index = 0; index < list.length; index++) {
+          if (env.budget.exceeded || !env.budget.iter()) break;
+          ctl.s = 0;
+          const forloop = { index: index + 1, index0: index, rindex: list.length - index, rindex0: list.length - index - 1, first: index === 0, last: index === list.length - 1, length: list.length, ...parent };
+          raw(renderNodes(n.body, { ...scope, [n.as]: list[index], forloop }, bodyEnv));
+          if ((ctl as { s: number }).s === 2) break;
+        }
         noteExceeded(env);
         break;
       }
+      case 'break': if (env.loopCtl) env.loopCtl.s = 2; break;
+      case 'continue': if (env.loopCtl) env.loopCtl.s = 1; break;
       case 'slot': {
         const fill = own(env.slots, n.name); if (fill) raw(fill()); break;
       }
@@ -172,7 +194,7 @@ export function renderNodes(nodes: IRNode[], scope: Scope, env: Env): string {
         if (!body) { env.diagnostics.push(err('SN4004', `snippet '${n.snippet}' not found`)); break; }
         if (env.include >= env.budget.maxInclude) { reportOnce(env, 'SN4002', `include depth exceeded at '${n.snippet}'`); break; }
         const args = Object.fromEntries(Object.entries(n.args).map(([k, e]) => [k, evaluate(e, scope, env.ctx)]));
-        const snippetEnv: Env = { ...env, include: env.include + 1 };
+        const snippetEnv: Env = { ...env, include: env.include + 1, loopCtl: undefined };
         if (env.inspect) {
           const alias: Record<string, string> = Object.assign(Object.create(null) as Record<string, string>, env.inspectAlias);
           for (const [k, e] of Object.entries(n.args)) {

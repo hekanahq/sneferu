@@ -148,7 +148,7 @@ export function runBaseChecks(theme: ThemeIndex, opts: { assetSizeWarnKb?: numbe
           }
           visit(n.children);
         } else if (n.t === 'if') { n.branches.forEach((b) => visit(b.body)); if (n.else) visit(n.else); }
-        else if (n.t === 'for') visit(n.body);
+        else if (n.t === 'for') { visit(n.body); if (n.else) visit(n.else); }
       }
     };
     visit(parsed.nodes);

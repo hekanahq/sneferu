@@ -56,6 +56,9 @@ export function membersOf(ty: Ty, env: Env): Member[] {
     case 'forloop': return [
       { name: 'index', ty: 'unknown', doc: 'The iteration, from 1.' }, { name: 'first', ty: 'unknown', doc: 'True on the first iteration.' },
       { name: 'last', ty: 'unknown', doc: 'True on the last iteration.' },
+      { name: 'index0', ty: 'unknown', doc: 'The iteration, from 0.' }, { name: 'rindex', ty: 'unknown', doc: 'Iterations left, counting down to 1.' },
+      { name: 'rindex0', ty: 'unknown', doc: 'Iterations left, counting down to 0.' }, { name: 'length', ty: 'unknown', doc: 'How many iterations the loop runs (after offset and limit).' },
+      { name: 'parentloop', ty: 'forloop', doc: 'The forloop of the enclosing {% for %}, when there is one.' },
     ];
     case 'collection': return [{ name: 'title', ty: 'string', doc: 'The collection title.' }, { name: 'products', ty: 'products', doc: 'The products in the collection.' }];
     case 'product': return env.data.productFields.map((f) => ({ name: f.name, ty: f.name === 'image' ? 'image' : 'unknown', doc: f.doc }));

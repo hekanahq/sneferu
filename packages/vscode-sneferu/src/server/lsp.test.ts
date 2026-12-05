@@ -94,7 +94,9 @@ describe('completion', () => {
     expect(labels(envAt(ARCADE, 'blocks/chip.snf', "{% render '§' %}")).sort()).toEqual(readdirSync(join(ARCADE, 'snippets')).map((f) => f.replace(/\.snf$/, '')).sort());
   });
   it('directives after {%', () => {
-    expect(labels(envAt(STARTER, 'sections/hero.snf', '{% §'))).toEqual(['if', 'elsif', 'else', 'endif', 'for', 'endfor', 'render']);
+    expect(labels(envAt(STARTER, 'sections/hero.snf', '{% §'))).toEqual(['if', 'elsif', 'else', 'endif', 'unless', 'endunless', 'case', 'when', 'endcase', 'for', 'endfor', 'break', 'continue', 'comment', 'endcomment', 'raw', 'endraw', 'render']);
+    expect(labels(envAt(STARTER, 'sections/hero.snf', '{% for p in x reversed %}{{ forloop.§ }}{% endfor %}'))).toEqual(expect.arrayContaining(['index', 'index0', 'rindex', 'rindex0', 'first', 'last', 'length', 'parentloop']));
+    expect(labels(envAt(STARTER, 'sections/hero.snf', "{% for p in collection('featured').products offset: 1 limit: 2 reversed %}{{ p.§ }}{% endfor %}"))).toEqual(expect.arrayContaining(['title', 'url']));
   });
   it('field types inside <hk-schema>', () => {
     expect(labels(envAt(STARTER, 'sections/hero.snf', '<hk-schema>{ "settings": { "a": { "type": "§" } } }</hk-schema>'))).toEqual(expect.arrayContaining(['text', 'range', 'select', 'color', 'product']));
@@ -107,6 +109,10 @@ describe('hover', () => {
     expect(h('<hk-im§age src="x" />')).toContain('`<hk-image>` · Image');
     expect(h('<hk-image aspect-r§atio="1/1" />')).toMatch(/aspect-ratio.*Aspect ratio/s);
     expect(h('<hk-grid mobile-col§umns="2" />')).toContain('mobile-columns');
+  });
+  it('directives', () => {
+    expect(h('{% unl§ess x %}{% endunless %}')).toContain('condition is false');
+    expect(h('{% brea§k %}')).toContain('innermost');
   });
   it('filters, lookups and scope', () => {
     expect(h('{{ x | mon§ey }}')).toContain('minor units');

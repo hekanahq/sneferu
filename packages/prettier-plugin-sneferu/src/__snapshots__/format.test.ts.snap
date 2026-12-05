@@ -19,6 +19,41 @@ exports[`printer > blank lines between blocks are kept (one) 1`] = `
 "
 `;
 
+exports[`printer > break and continue 1`] = `
+"<ul>
+  {% for p in products %}{% if p.hidden %}{% continue %}{% endif %}{% if p.stop %}{% break %}{% endif %}
+    <li>{{ p.title }}</li>
+  {% endfor %}
+</ul>
+"
+`;
+
+exports[`printer > case and when 1`] = `
+"<div>
+  {% case p.kind %}{% when 'a', 'b' %}
+    <p>A</p>
+  {% when 'c', 'd' %}
+    <p>C</p>
+  {% else %}
+    <p>?</p>
+  {% endcase %}
+</div>
+"
+`;
+
+exports[`printer > comment and raw blocks stay as written 1`] = `
+"<div>
+  {% comment %}  keep {{ this }}  {% endcomment %}
+  {% raw %}{{ and }} {% this %}{% endraw %}
+</div>
+"
+`;
+
+exports[`printer > contains 1`] = `
+"{% if p.tags contains 'sale' and not p.title contains 'x' %}<b>sale</b>{% endif %}
+"
+`;
+
 exports[`printer > filters with several arguments 1`] = `
 "<p>{{ a | default: 'none' }} {{ t('cart.count') | default: b, c }}</p>
 "
@@ -28,6 +63,17 @@ exports[`printer > for with limit 1`] = `
 "<ul>
   {% for p in collection('featured').products limit: 4 %}
     <li>{{ p.title }}</li>
+  {% endfor %}
+</ul>
+"
+`;
+
+exports[`printer > for with offset, reversed and else 1`] = `
+"<ul>
+  {% for p in products limit: 4 offset: 2 reversed %}
+    <li>{{ p.title }}</li>
+  {% else %}
+    <li>none</li>
   {% endfor %}
 </ul>
 "
@@ -222,10 +268,30 @@ exports[`printer > unknown directive is kept 1`] = `
 "
 `;
 
+exports[`printer > unless 1`] = `
+"<div>
+  {% unless a == 1 %}
+    <p>A</p>
+  {% elsif b %}
+    <p>B</p>
+  {% else %}
+    <p>C</p>
+  {% endunless %}
+</div>
+"
+`;
+
 exports[`printer > void and self-closing 1`] = `
 "<div>
   <img src="/a.png" alt="A"><br>
   <hk-sections />
 </div>
+"
+`;
+
+exports[`printer > whitespace control dashes are dropped 1`] = `
+"<p>
+  {% if a %}{{ a }}{% endif %}
+</p>
 "
 `;

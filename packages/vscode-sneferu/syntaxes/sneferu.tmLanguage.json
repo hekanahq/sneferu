@@ -13,6 +13,9 @@
   {
    "include": "#schema"
   },
+  { "include": "#commentBlock" },
+  { "include": "#rawBlock" },
+  { "include": "#inlineComment" },
   {
    "include": "#interp"
   },
@@ -98,9 +101,27 @@
     }
    ]
   },
-  "directive": {
+  "commentBlock": {
+      "name": "comment.block.liquid.sneferu",
+      "begin": "(\\{%-?)\\s*(comment)\\s*(-?%\\})",
+      "end": "(\\{%-?)\\s*(endcomment)\\s*(-?%\\})",
+      "beginCaptures": { "1": { "name": "punctuation.section.embedded.begin.sneferu" }, "2": { "name": "keyword.other.directive.sneferu" }, "3": { "name": "punctuation.section.embedded.end.sneferu" } },
+      "endCaptures": { "1": { "name": "punctuation.section.embedded.begin.sneferu" }, "2": { "name": "keyword.other.directive.sneferu" }, "3": { "name": "punctuation.section.embedded.end.sneferu" } }
+    },
+    "rawBlock": {
+      "name": "meta.raw.liquid.sneferu",
+      "begin": "(\\{%-?)\\s*(raw)\\s*(-?%\\})",
+      "end": "(\\{%-?)\\s*(endraw)\\s*(-?%\\})",
+      "beginCaptures": { "1": { "name": "punctuation.section.embedded.begin.sneferu" }, "2": { "name": "keyword.other.directive.sneferu" }, "3": { "name": "punctuation.section.embedded.end.sneferu" } },
+      "endCaptures": { "1": { "name": "punctuation.section.embedded.begin.sneferu" }, "2": { "name": "keyword.other.directive.sneferu" }, "3": { "name": "punctuation.section.embedded.end.sneferu" } }
+    },
+    "inlineComment": {
+      "name": "comment.line.liquid.sneferu",
+      "match": "\\{%-?\\s*#[^%]*-?%\\}"
+    },
+    "directive": {
    "name": "meta.embedded.expression.sneferu meta.directive.sneferu",
-   "begin": "(\\{%-?)\\s*(if|elsif|else|endif|for|endfor|render|[a-z_]+)?",
+   "begin": "(\\{%-?)\\s*(if|elsif|else|endif|unless|endunless|case|when|endcase|for|endfor|break|continue|render|assign|endassign|capture|endcapture|[a-z_]+)?",
    "beginCaptures": {
     "1": {
      "name": "punctuation.section.embedded.begin.sneferu"
@@ -136,11 +157,11 @@
     },
     {
      "name": "keyword.operator.logical.sneferu",
-     "match": "\\b(and|or|not|in)\\b"
+     "match": "\\b(and|or|not|in|contains)\\b"
     },
     {
      "name": "keyword.other.directive.sneferu",
-     "match": "\\blimit(?=\\s*:)"
+     "match": "\\b(limit|offset)(?=\\s*:)|\\breversed\\b"
     },
     {
      "match": "(\\|)\\s*([a-zA-Z_]\\w*)",

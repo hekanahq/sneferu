@@ -31,7 +31,7 @@ export function lint(file: string, nodes: AstNode[], out: string[]): void {
       }
       lint(file, n.children, out);
     } else if (n.t === 'if') { n.branches.forEach((b) => lint(file, b.body, out)); if (n.else) lint(file, n.else, out); }
-    else if (n.t === 'for') lint(file, n.body, out);
+    else if (n.t === 'for') { lint(file, n.body, out); if (n.else) lint(file, n.else, out); }
     else if (n.t === 'render') {
       // literal strings handed to a snippet: only fixed tokens (style names), never text or links
       for (const [k, e] of Object.entries(n.args)) if (e.k === 'lit' && typeof e.v === 'string' && RENDER_TEXT_ARGS.has(k) && !ALLOW.href.has(e.v)) out.push(`${file}: render arg ${k} is a static string`);

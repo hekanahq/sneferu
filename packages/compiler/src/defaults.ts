@@ -38,7 +38,7 @@ function walk(nodes: IRNode[], onNode: (n: IRNode) => void, onExpr: (e: Expr) =>
       case 'text': exprs(n.e, onExpr); break;
       case 'el': for (const a of n.attrs) for (const p of a.parts) if (typeof p !== 'string') exprs(p, onExpr); walk(n.children, onNode, onExpr, d + 1); break;
       case 'if': for (const b of n.branches) { exprs(b.test, onExpr); walk(b.body, onNode, onExpr, d + 1); } if (n.else) walk(n.else, onNode, onExpr, d + 1); break;
-      case 'loop': exprs(n.src, onExpr); walk(n.body, onNode, onExpr, d + 1); break;
+      case 'loop': exprs(n.src, onExpr); walk(n.body, onNode, onExpr, d + 1); if (n.else) walk(n.else, onNode, onExpr, d + 1); break;
       case 'comp': for (const v of Object.values(n.props)) value(v, onExpr, 0); walk(n.children, onNode, onExpr, d + 1); break;
       case 'render': for (const e of Object.values(n.args)) exprs(e, onExpr); break;
       default: break;
@@ -70,7 +70,7 @@ function renameIR(nodes: IRNode[], snippets: ReadonlySet<string>): IRNode[] {
     switch (n.k) {
       case 'render': return { ...n, snippet: snippets.has(n.snippet) ? rn(n.snippet) : n.snippet };
       case 'el': case 'comp': return { ...n, children: renameIR(n.children, snippets) } as IRNode;
-      case 'loop': return { ...n, body: renameIR(n.body, snippets) };
+      case 'loop': return { ...n, body: renameIR(n.body, snippets), ...(n.else ? { else: renameIR(n.else, snippets) } : {}) };
       case 'if': return { ...n, branches: n.branches.map((b) => ({ ...b, body: renameIR(b.body, snippets) })), ...(n.else ? { else: renameIR(n.else, snippets) } : {}) };
       default: return n;
     }

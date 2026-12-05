@@ -25,6 +25,27 @@ function tagItem(t: TagDoc, data: LangData): CompletionItem {
   };
 }
 
+export const DIRECTIVE_ENTRIES: [string, string, string][] = [
+  ['if', 'if ${1:condition} %}$0{% endif', 'Render the body when the condition is true.'],
+  ['elsif', 'elsif ${1:condition}', 'Another condition inside {% if %}.'],
+  ['else', 'else', 'The fallback branch of {% if %}, {% unless %}, {% case %} or {% for %} (an empty list).'],
+  ['endif', 'endif', 'Closes {% if %}.'],
+  ['unless', 'unless ${1:condition} %}$0{% endunless', 'Render the body when the condition is false.'],
+  ['endunless', 'endunless', 'Closes {% unless %}.'],
+  ['case', 'case ${1:value} %}{% when ${2:\'a\'} %}$0{% endcase', 'Pick a branch by comparing a value with each {% when %}.'],
+  ['when', 'when ${1:value}', 'A branch of {% case %}: one or more values separated by commas or `or`.'],
+  ['endcase', 'endcase', 'Closes {% case %}.'],
+  ['for', 'for ${1:item} in ${2:collection(\'featured\').products} %}$0{% endfor', 'Loop over an array (default limit 50, maximum 250). Modifiers: `limit: n`, `offset: n`, `reversed`. `{% else %}` runs for an empty list. Inside: `forloop.index`, `index0`, `rindex`, `rindex0`, `first`, `last`, `length`, `parentloop`.'],
+  ['endfor', 'endfor', 'Closes {% for %}.'],
+  ['break', 'break', 'Leave the innermost {% for %} loop.'],
+  ['continue', 'continue', 'Skip to the next pass of the innermost {% for %} loop.'],
+  ['comment', 'comment %}$0{% endcomment', 'Everything up to {% endcomment %} is dropped (comments nest).'],
+  ['endcomment', 'endcomment', 'Closes {% comment %}.'],
+  ['raw', 'raw %}$0{% endraw', 'Print everything up to {% endraw %} as written, braces included.'],
+  ['endraw', 'endraw', 'Closes {% raw %}.'],
+  ['render', "render '${1:snippet}'", 'Render snippets/<name>.snf, with optional `key: value` arguments.'],
+];
+
 export function complete(env: Env): CompletionItem[] {
   const { data, text, offset, theme } = env;
   const c = contextAt(text, offset);
@@ -73,15 +94,7 @@ export function complete(env: Env): CompletionItem[] {
   if (c.k !== 'expr') return [];
   const e = exprContext(c.delim, c.text);
   if (e.k === 'directive') {
-    const D: [string, string, string][] = [
-      ['if', 'if ${1:condition} %}$0{% endif', 'Render the body when the condition is true.'],
-      ['elsif', 'elsif ${1:condition}', 'Another condition inside {% if %}.'],
-      ['else', 'else', 'The fallback branch of {% if %}.'],
-      ['endif', 'endif', 'Closes {% if %}.'],
-      ['for', 'for ${1:item} in ${2:collection(\'featured\').products} %}$0{% endfor', 'Loop over an array (default limit 50, maximum 250).'],
-      ['endfor', 'endfor', 'Closes {% for %}.'],
-      ['render', "render '${1:snippet}'", 'Render snippets/<name>.snf, with optional `key: value` arguments.'],
-    ];
+    const D = DIRECTIVE_ENTRIES;
     return D.map(([label, insert, doc]) => ({ label, kind: CompletionItemKind.Keyword, documentation: md(doc), insertText: insert, insertTextFormat: InsertTextFormat.Snippet }));
   }
   if (e.k === 'filter') {

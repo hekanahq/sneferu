@@ -97,7 +97,7 @@ const hasGroupTag = (nodes: IRNode[], d = 0): boolean => d <= 128 && nodes.some(
     case 'comp': return n.tag === 'hk-section-group' || hasGroupTag(n.children, d + 1);
     case 'el': return hasGroupTag(n.children, d + 1);
     case 'if': return n.branches.some((b) => hasGroupTag(b.body, d + 1)) || (n.else !== undefined && hasGroupTag(n.else, d + 1));
-    case 'loop': return hasGroupTag(n.body, d + 1);
+    case 'loop': return hasGroupTag(n.body, d + 1) || (n.else !== undefined && hasGroupTag(n.else, d + 1));
     default: return false;
   }
 });
