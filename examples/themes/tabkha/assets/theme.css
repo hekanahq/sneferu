@@ -329,3 +329,22 @@
 @media (max-width: 639px) { .tk-card-add .sn-btn { min-width: 0; padding-inline: 16px; font-size: 13px; } }
 .sn-btn:not(.sn-btn-outline):not(.sn-btn-ghost) { background: var(--hk-color-primary); border-color: var(--hk-color-primary); color: var(--hk-color-surface); }
 .tk-hero .sn-btn:not(.sn-btn-outline):not(.sn-btn-ghost) { background: var(--hk-color-surface); border-color: var(--hk-color-surface); color: var(--hk-color-tomato-deep); }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.tk-menu-drawer { flex: none; }
+.tk-drawer-nav { display: grid; gap: 2px; }
+.tk-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.tk-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.tk-drawer-nav a.tk-drawer-sub { padding-inline-start: 24px; }
+.tk-drawer-nav a.tk-drawer-deep { padding-inline-start: 40px; }
+.tk-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .tk-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .tk-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tk-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .tk-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .tk-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}

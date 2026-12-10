@@ -376,3 +376,23 @@
   .bz-card-title { font-size: 13px; }
   .bz-trust-item { flex-basis: 30%; }
 }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.bz-menu-drawer { flex: none; }
+.bz-drawer-nav { display: grid; gap: 2px; }
+.bz-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.bz-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.bz-drawer-nav a.bz-drawer-sub { padding-inline-start: 24px; }
+.bz-drawer-nav a.bz-drawer-deep { padding-inline-start: 40px; }
+.bz-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 640px) { .bz-menu-drawer { display: none; } }
+@media (max-width: 639px) {
+  .bz-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .bz-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 639px) {
+  .bz-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .bz-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}
+@media (max-width: 639px) { .bz-header .bz-header-bar .bz-search-bar { order: 5 !important; flex: 0 0 100%; } }

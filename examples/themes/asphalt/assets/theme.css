@@ -419,3 +419,22 @@
 .as-section-head .as-h2 { font-size: clamp(28px, 3.6vw, 44px); }
 .as-hero-title { font-size: clamp(36px, 4.8vw, 64px); }
 .as-cart-link .sn-cart-count { background: var(--as-orange); color: var(--as-ink); border: 2px solid var(--as-ink); }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.as-menu-drawer { flex: none; }
+.as-drawer-nav { display: grid; gap: 2px; }
+.as-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.as-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.as-drawer-nav a.as-drawer-sub { padding-inline-start: 24px; }
+.as-drawer-nav a.as-drawer-deep { padding-inline-start: 40px; }
+.as-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .as-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .as-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .as-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .as-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .as-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}

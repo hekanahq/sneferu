@@ -331,3 +331,22 @@
 .sk-trust-icon { padding: 10px; border-radius: 50%; background: var(--hk-color-sage); color: var(--hk-color-primary); }
 
 @media (min-width: 900px) { .sk-tiles-pull { position: relative; z-index: 2; margin-top: -84px; } }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.sk-menu-drawer { flex: none; }
+.sk-drawer-nav { display: grid; gap: 2px; }
+.sk-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.sk-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.sk-drawer-nav a.sk-drawer-sub { padding-inline-start: 24px; }
+.sk-drawer-nav a.sk-drawer-deep { padding-inline-start: 40px; }
+.sk-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .sk-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .sk-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sk-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .sk-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .sk-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}

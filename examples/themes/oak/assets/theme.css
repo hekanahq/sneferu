@@ -381,3 +381,22 @@
   .oak-grid { gap: 20px 12px; }
 }
 .oak-main h2 + .oak-grid { margin-top: 16px; }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.oak-menu-drawer { flex: none; }
+.oak-drawer-nav { display: grid; gap: 2px; }
+.oak-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.oak-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.oak-drawer-nav a.oak-drawer-sub { padding-inline-start: 24px; }
+.oak-drawer-nav a.oak-drawer-deep { padding-inline-start: 40px; }
+.oak-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .oak-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .oak-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .oak-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .oak-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .oak-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}

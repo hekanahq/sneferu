@@ -219,3 +219,21 @@ a:focus-visible, .sn-btn:focus-visible { outline: 2px solid var(--tw-red); outli
   .tw-footer-grid > * { flex-basis: 100%; }
   .tw-card-title { font-size: 13px; }
 }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.tw-menu-drawer { flex: none; }
+.tw-drawer-nav { display: grid; gap: 2px; }
+.tw-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.tw-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.tw-drawer-nav a.tw-drawer-sub { padding-inline-start: 24px; }
+@media (min-width: 1024px) { .tw-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .tw-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tw-header-actions { margin-inline-start: auto; gap: 4px; }
+  .tw-header-bar .tw-search { order: 5; flex-basis: 100%; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .tw-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .tw-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}
