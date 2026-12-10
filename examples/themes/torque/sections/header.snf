@@ -1,6 +1,21 @@
 <header class="tq-header tq-scheme-{{ section.settings.scheme }} tq-sticky-{{ section.settings.sticky }}">
   <hk-container>
     <div class="tq-header-bar">
+      <hk-menu-drawer class="tq-menu-drawer" label="{{ t('menu') }}" title="{{ t('menu') }}">
+        <nav class="tq-drawer-nav" aria-label="{{ t('menu') }}">
+          {% if menu(section.settings.menu).items %}
+            {% for item in menu(section.settings.menu).items %}
+              <a class="tq-drawer-link" href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>
+              {% for sub in item.children %}
+                <a class="tq-drawer-link tq-drawer-sub" href="{{ sub.url }}" aria-current="{{ sub.active }}">{{ sub.title }}</a>
+                {% for leaf in sub.children %}
+                  <a class="tq-drawer-link tq-drawer-deep" href="{{ leaf.url }}" aria-current="{{ leaf.active }}">{{ leaf.title }}</a>
+                {% endfor %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}{% for block in section.blocks %}<hk-block of="{{ block }}" />{% endfor %}{% endif %}
+        </nav>
+      </hk-menu-drawer>
       <a class="tq-logo" href="{{ url('/') }}">
         {% if section.settings.logo %}
           <img

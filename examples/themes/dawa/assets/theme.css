@@ -269,3 +269,17 @@
 .dw-empty { grid-template-columns: minmax(0, 1fr); }
 .dw-skip { inset-inline-start: 0; transform: translateY(-200%); }
 .dw-skip:focus { transform: none; }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.dw-menu-drawer { flex: none; }
+.dw-drawer-nav { display: grid; gap: 2px; }
+.dw-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.dw-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.dw-drawer-nav a.dw-drawer-sub { padding-inline-start: 24px; }
+.dw-drawer-nav a.dw-drawer-deep { padding-inline-start: 40px; }
+.dw-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .dw-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .dw-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .dw-header-actions { margin-inline-start: auto; gap: 4px; }
+}

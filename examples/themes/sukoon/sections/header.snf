@@ -1,6 +1,21 @@
 <header class="sk-header sk-scheme-{{ section.settings.scheme }} sk-sticky-{{ section.settings.sticky }}">
   <hk-container>
     <div class="sk-header-bar">
+      <hk-menu-drawer class="sk-menu-drawer" label="{{ t('menu') }}" title="{{ t('menu') }}">
+        <nav class="sk-drawer-nav" aria-label="{{ t('menu') }}">
+          {% if menu(section.settings.menu).items %}
+            {% for item in menu(section.settings.menu).items %}
+              <a class="sk-drawer-link" href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>
+              {% for sub in item.children %}
+                <a class="sk-drawer-link sk-drawer-sub" href="{{ sub.url }}" aria-current="{{ sub.active }}">{{ sub.title }}</a>
+                {% for leaf in sub.children %}
+                  <a class="sk-drawer-link sk-drawer-deep" href="{{ leaf.url }}" aria-current="{{ leaf.active }}">{{ leaf.title }}</a>
+                {% endfor %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}{% for block in section.blocks %}<hk-block of="{{ block }}" />{% endfor %}{% endif %}
+        </nav>
+      </hk-menu-drawer>
       <a class="sk-logo" href="{{ url('/') }}">
         {% if section.settings.logo %}
           <img

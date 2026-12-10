@@ -378,3 +378,6 @@ dialog.sn-cart-drawer .sn-cart-subtotal-value { color: var(--hk-color-accent); }
   .ls-footer-grid { grid-template-columns: 1fr; gap: 14px; }
   .ls-empty .ls-nf-code { font-size: 64px; }
 }
+/* Platform tag styles load after this sheet and beat the single-class hide rules above, so scope them. */
+@media (max-width: 1023px) { .ls-header .ls-locale-bar { display: none; } }
+@media (max-width: 899px) { .ls-header .ls-search-bar { display: none; } }

@@ -376,3 +376,22 @@
 .kn-search-page-form .sn-search, .kn-search-panel .sn-search { border-radius: 2px; }
 .kn-search-page-form .sn-search { border: 1px solid var(--hk-color-line); background: var(--hk-color-surface); }
 .kn-collection-head > p.kn-muted { border-radius: 0; }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.kn-menu-drawer { flex: none; }
+.kn-drawer-nav { display: grid; gap: 2px; }
+.kn-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.kn-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.kn-drawer-nav a.kn-drawer-sub { padding-inline-start: 24px; }
+.kn-drawer-nav a.kn-drawer-deep { padding-inline-start: 40px; }
+.kn-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .kn-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .kn-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .kn-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .kn-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .kn-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}

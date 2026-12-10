@@ -1,6 +1,17 @@
 <header class="tw-header">
   <hk-container>
     <div class="tw-header-bar">
+      <hk-menu-drawer class="tw-menu-drawer" label="{{ t('menu') }}" title="{{ t('menu') }}">
+        <nav class="tw-drawer-nav" aria-label="{{ t('menu') }}">
+          {% for item in menu(section.settings.menu).items %}
+            <a href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>
+            {% for sub in item.children %}
+              <a class="tw-drawer-sub" href="{{ sub.url }}" aria-current="{{ sub.active }}">{{ sub.title }}</a>
+            {% endfor %}
+          {% endfor %}
+          {% for block in section.blocks %}<hk-block of="{{ block }}" />{% endfor %}
+        </nav>
+      </hk-menu-drawer>
       <a class="tw-logo" href="{{ url('/') }}">
         {% if section.settings.logo %}
           <img
@@ -60,6 +71,14 @@
       "max": 5
     },
     "settings": {
+      "menu": {
+        "type": "menu",
+        "label": {
+          "en": "Phone menu",
+          "ar": "قائمة الموبايل"
+        },
+        "default": "main"
+      },
       "logo": {
         "type": "image",
         "label": {

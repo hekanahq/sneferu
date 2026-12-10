@@ -1,6 +1,21 @@
 <header class="ca-header ca-scheme-{{ section.settings.scheme }} ca-sticky-{{ section.settings.sticky }}">
   <hk-container>
     <div class="ca-header-bar">
+      <hk-menu-drawer class="ca-menu-drawer" label="{{ t('menu') }}" title="{{ t('menu') }}">
+        <nav class="ca-drawer-nav" aria-label="{{ t('menu') }}">
+          {% if menu(section.settings.menu).items %}
+            {% for item in menu(section.settings.menu).items %}
+              <a class="ca-drawer-link" href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>
+              {% for sub in item.children %}
+                <a class="ca-drawer-link ca-drawer-sub" href="{{ sub.url }}" aria-current="{{ sub.active }}">{{ sub.title }}</a>
+                {% for leaf in sub.children %}
+                  <a class="ca-drawer-link ca-drawer-deep" href="{{ leaf.url }}" aria-current="{{ leaf.active }}">{{ leaf.title }}</a>
+                {% endfor %}
+              {% endfor %}
+            {% endfor %}
+          {% else %}{% for block in section.blocks %}<hk-block of="{{ block }}" />{% endfor %}{% endif %}
+        </nav>
+      </hk-menu-drawer>
       <a class="ca-logo" href="{{ url('/') }}">
         {% if section.settings.logo %}
           <img

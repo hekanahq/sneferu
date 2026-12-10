@@ -390,3 +390,22 @@
 @media (min-width: 1040px) { .vt-wide > .vt-grid.vt-cols-2, .vt-wide > .vt-grid.vt-cols-3, .vt-products .vt-grid.vt-cols-2, .vt-products .vt-grid.vt-cols-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .vt-side-sub { list-style: none; margin: 0; padding: 0; padding-inline-start: 30px; display: grid; gap: 2px; }
 .vt-side-sublink { font-size: 13px; color: var(--hk-color-muted, var(--hk-color-text)); }
+
+/* Phone menu: the header links are hidden at this width, so they move into a drawer. */
+.vt-menu-drawer { flex: none; }
+.vt-drawer-nav { display: grid; gap: 2px; }
+.vt-drawer-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 8px; color: var(--hk-color-text); text-decoration: none; }
+.vt-drawer-nav a[aria-current='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.vt-drawer-nav a.vt-drawer-sub { padding-inline-start: 24px; }
+.vt-drawer-nav a.vt-drawer-deep { padding-inline-start: 40px; }
+.vt-drawer-nav div { position: static; display: grid; min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+@media (min-width: 1024px) { .vt-menu-drawer { display: none; } }
+@media (max-width: 1023px) {
+  .vt-header-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .vt-header-actions { margin-inline-start: auto; gap: 4px; }
+}
+/* One row on a phone: the logo takes the space that is left and never pushes the icons down. */
+@media (max-width: 1023px) {
+  .vt-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+  .vt-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
+}
