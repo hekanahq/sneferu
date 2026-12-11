@@ -107,7 +107,8 @@ describe('the example themes are complete stores of their own', () => {
     const a = artifact as unknown as ArtifactLike & { locales: Record<string, Record<string, string>>; manifest: { defaultLocale?: string; locales: ('ar' | 'en')[] } };
     it(`${name}: validates clean and ships its own template for every page type`, () => {
       expect(diagnostics.filter((d) => d.severity === 'error').map(formatDiagnostic)).toEqual([]);
-      expect(a.manifest).toMatchObject({ version: '2.0.2' });
+      // the manifest carries the theme's own version; the migration steps below all end at 2.0.2
+      expect(a.manifest).toMatchObject({ version: (JSON.parse(readFileSync(join(dir, 'theme.json'), 'utf8')) as { version: string }).version });
       // 1.2.0 stores saved the SDK's borrowed hk-* page sections; the migration carries them to this theme's own
       const m = (artifact as unknown as { migrations?: { from: string; to: string; sections?: { rename?: Record<string, string> } }[] }).migrations ?? [];
       expect(m.map((x) => `${x.from}>${x.to}`)).toEqual(['1.2.0>2.0.2', '2.0.0>2.0.2', '2.0.1>2.0.2']);
