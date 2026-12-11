@@ -7,9 +7,17 @@
             {% for item in menu(section.settings.menu).items %}
               <a class="tk-drawer-link" href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>
               {% for sub in item.children %}
-                <a class="tk-drawer-link tk-drawer-sub" href="{{ sub.url }}" aria-current="{{ sub.active }}">{{ sub.title }}</a>
+                <a
+                  class="tk-drawer-link tk-drawer-sub"
+                  href="{{ sub.url }}"
+                  aria-current="{{ sub.active }}"
+                >{{ sub.title }}</a>
                 {% for leaf in sub.children %}
-                  <a class="tk-drawer-link tk-drawer-deep" href="{{ leaf.url }}" aria-current="{{ leaf.active }}">{{ leaf.title }}</a>
+                  <a
+                    class="tk-drawer-link tk-drawer-deep"
+                    href="{{ leaf.url }}"
+                    aria-current="{{ leaf.active }}"
+                  >{{ leaf.title }}</a>
                 {% endfor %}
               {% endfor %}
             {% endfor %}
