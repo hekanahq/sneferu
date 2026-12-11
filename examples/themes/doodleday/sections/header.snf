@@ -9,6 +9,7 @@
           width="160"
           height="{{ section.settings.logo_height }}"
         >
+        {% if section.settings.logo_text %}<span class="sf-logo-text">{{ section.settings.logo_text }}</span>{% endif %}
       </a>
       <nav class="sf-nav" aria-label="{{ t('menu') }}">
         {% for block in section.blocks %}<hk-block of="{{ block }}" />{% endfor %}

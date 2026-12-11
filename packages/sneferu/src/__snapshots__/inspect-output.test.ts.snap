@@ -59,19 +59,19 @@ exports[`production render is unchanged by the inspect code path > starter: insp
 
 exports[`production render is unchanged by the inspect code path > wekala: inspect off renders the pinned bytes 1`] = `
 {
-  "ar /": "83cdf2af4f54deef",
-  "ar /cart": "7b5f580de939939a",
-  "ar /no-such-page": "472d36f6b131a462",
-  "ar /pages/about": "08347787f827e3bd",
-  "ar /products": "0c747880a0f94a13",
-  "ar /products/sample-1": "6b7498292222c971",
-  "ar /search?q=a": "e2adbc084dff0058",
-  "en /": "97ba112ab571c40e",
-  "en /cart": "2879931d95012cef",
-  "en /no-such-page": "e9cb0bfac24b6909",
-  "en /pages/about": "f122715dd8143801",
-  "en /products": "157b53daf154df25",
-  "en /products/sample-1": "2d3b1044e8b99518",
-  "en /search?q=a": "5fa9ee8ced1ec00c",
+  "ar /": "b6e60c2715593f3e",
+  "ar /cart": "82ac292f403765b1",
+  "ar /no-such-page": "cdf267895b587444",
+  "ar /pages/about": "058f90dfcff3fca1",
+  "ar /products": "b717ed93015740a8",
+  "ar /products/sample-1": "80a86c38928d35f4",
+  "ar /search?q=a": "a9ea9cd390ef02af",
+  "en /": "3aa674ada865a7c1",
+  "en /cart": "7fb2586ed132cfb3",
+  "en /no-such-page": "37786f752c4bd58c",
+  "en /pages/about": "ec132f075445352d",
+  "en /products": "b6fd16f3fbfe60f7",
+  "en /products/sample-1": "f53d5af18a2750cd",
+  "en /search?q=a": "e7527c8c40ffa675",
 }
 `;
