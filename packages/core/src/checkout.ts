@@ -28,6 +28,9 @@ export type CheckoutLayout = (typeof CHECKOUT_LAYOUTS)[number];
 /** The progress indicator above the form: numbered circles, a segmented line, or none. */
 export const CHECKOUT_STEPPERS = ['numbers', 'line', 'none'] as const;
 export type CheckoutStepper = (typeof CHECKOUT_STEPPERS)[number];
+/** The shipping line on the product page and the cart estimate: shown (`on`) or hidden (`off`). */
+export const CHECKOUT_SHIPPING_ESTIMATES = ['on', 'off'] as const;
+export type CheckoutShippingEstimate = (typeof CHECKOUT_SHIPPING_ESTIMATES)[number];
 
 /** `font: "default"` is the theme's own body font. */
 export const CHECKOUT_FONT_DEFAULT = 'default';
@@ -52,6 +55,7 @@ export interface CheckoutSettings {
   chrome: CheckoutChromeMode;
   layout: CheckoutLayout;
   stepper: CheckoutStepper;
+  shipping_estimate: CheckoutShippingEstimate;
   trust_note: { ar: string; en: string };
 }
 export type CheckoutSettingId = keyof CheckoutSettings;
@@ -60,7 +64,7 @@ export type ThemeCheckout = Partial<Omit<CheckoutSettings, 'logo_image'>>;
 
 /** Every checkout setting, in editor order (the platform's list). */
 export const CHECKOUT_SETTING_IDS: readonly CheckoutSettingId[] = Object.freeze([
-  ...CHECKOUT_COLOR_IDS, 'font', 'radius', 'button_shape', 'logo', 'logo_image', 'chrome', 'layout', 'stepper', 'trust_note',
+  ...CHECKOUT_COLOR_IDS, 'font', 'radius', 'button_shape', 'logo', 'logo_image', 'chrome', 'layout', 'stepper', 'shipping_estimate', 'trust_note',
 ] as CheckoutSettingId[]);
 /** Settings only the merchant sets (in the builder); theme.json `checkout` may not. */
 export const CHECKOUT_MERCHANT_ONLY_IDS: readonly CheckoutSettingId[] = Object.freeze(['logo_image'] as CheckoutSettingId[]);
@@ -89,6 +93,7 @@ export const CHECKOUT_SETTINGS: Readonly<Record<CheckoutSettingId, Field>> = Obj
   chrome: { type: 'select', label: { ar: 'رأس وتذييل الصفحة', en: 'Header and footer' }, options: [...CHECKOUT_CHROME_MODES], default: 'theme', group: 'layout' },
   layout: { type: 'select', label: { ar: 'شكل صفحة الدفع', en: 'Checkout layout' }, options: [...CHECKOUT_LAYOUTS], default: 'side', group: 'layout' },
   stepper: { type: 'select', label: { ar: 'مؤشر الخطوات', en: 'Progress indicator' }, options: [...CHECKOUT_STEPPERS], default: 'numbers', group: 'layout' },
+  shipping_estimate: { type: 'select', label: { ar: 'سطر الشحن في صفحة المنتج', en: 'Shipping line on product page' }, options: [...CHECKOUT_SHIPPING_ESTIMATES], default: 'on', group: 'layout' },
   trust_note: { type: 'textarea', label: { ar: 'رسالة الثقة', en: 'Trust note' }, maxLength: CHECKOUT_TRUST_NOTE_MAX, localized: true, default: { ar: '', en: '' }, group: 'trust' },
 });
 
@@ -203,6 +208,7 @@ export function checkoutDefaults(tokens: unknown, themeSettings: Record<string, 
     chrome: 'theme',
     layout: 'side',
     stepper: 'numbers',
+    shipping_estimate: 'on',
     trust_note: { ar: '', en: '' },
   };
 }
