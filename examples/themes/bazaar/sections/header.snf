@@ -10,9 +10,17 @@
             {% for item in menu(section.settings.menu).items %}
               <a class="bz-drawer-link" href="{{ item.url }}" aria-current="{{ item.active }}">{{ item.title }}</a>
               {% for sub in item.children %}
-                <a class="bz-drawer-link bz-drawer-sub" href="{{ sub.url }}" aria-current="{{ sub.active }}">{{ sub.title }}</a>
+                <a
+                  class="bz-drawer-link bz-drawer-sub"
+                  href="{{ sub.url }}"
+                  aria-current="{{ sub.active }}"
+                >{{ sub.title }}</a>
                 {% for leaf in sub.children %}
-                  <a class="bz-drawer-link bz-drawer-deep" href="{{ leaf.url }}" aria-current="{{ leaf.active }}">{{ leaf.title }}</a>
+                  <a
+                    class="bz-drawer-link bz-drawer-deep"
+                    href="{{ leaf.url }}"
+                    aria-current="{{ leaf.active }}"
+                  >{{ leaf.title }}</a>
                 {% endfor %}
               {% endfor %}
             {% endfor %}
@@ -35,10 +43,16 @@
           <span class="bz-logo-text">{{ store.name }}</span>
         {% endif %}
       </a>
-      {% if section.settings.show_search %}
+      {% if section.settings.show_search and section.settings.search_style != 'icon' %}
         <div class="bz-search-bar"><hk-search-form placeholder="{{ t('search_placeholder') }}" /></div>
       {% endif %}
       <div class="bz-header-actions">
+        {% if section.settings.show_search and section.settings.search_style == 'icon' %}
+          <details class="bz-search-toggle">
+            <summary class="bz-icon-button" aria-label="{{ t('search') }}"><hk-icon name="search" /></summary>
+            <div class="bz-search-panel"><hk-search-form placeholder="{{ t('search_placeholder') }}" /></div>
+          </details>
+        {% endif %}
         {% if section.settings.show_language %}<hk-locale-switch />{% endif %}
         {% if section.settings.show_account %}
           <a class="bz-icon-button" href="{{ url('/account') }}" aria-label="{{ t('account') }}"><hk-icon name="user" /></a>

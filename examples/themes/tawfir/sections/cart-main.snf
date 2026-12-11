@@ -6,7 +6,10 @@
         <div class="tw-empty-box">
           <span class="tw-empty-icon" aria-hidden="true"><hk-icon name="shopping-cart" /></span>
           <h2 class="tw-h2">{{ section.settings.empty_title }}</h2>
-          <hk-button label="{{ section.settings.empty_label }}" href="/products" />
+          <hk-button
+            label="{{ section.settings.empty_label }}"
+            href="{{ url(section.settings.empty_link | default: '/products') }}"
+          />
         </div>
       </hk-part>
     </hk-cart-items>
@@ -94,6 +97,14 @@
         },
         "maxLength": 30,
         "localized": true
+      },
+      "empty_link": {
+        "type": "link",
+        "label": {
+          "en": "Empty cart button link",
+          "ar": "رابط زر السلة الفاضية"
+        },
+        "default": "/products"
       },
       "note": {
         "type": "text",

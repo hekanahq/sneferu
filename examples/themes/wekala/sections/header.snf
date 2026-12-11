@@ -20,10 +20,16 @@
           <span class="wk-logo-text">{{ store.name }}</span>
         {% endif %}
       </a>
-      {% if section.settings.show_search %}
+      {% if section.settings.show_search and section.settings.search_style != 'icon' %}
         <div class="wk-search-bar"><hk-search-form placeholder="{{ t('search_placeholder') }}" /></div>
       {% endif %}
       <div class="wk-header-actions">
+        {% if section.settings.show_search and section.settings.search_style == 'icon' %}
+          <details class="wk-search-toggle">
+            <summary class="wk-icon-button" aria-label="{{ t('search') }}"><hk-icon name="search" /></summary>
+            <div class="wk-search-panel"><hk-search-form placeholder="{{ t('search_placeholder') }}" /></div>
+          </details>
+        {% endif %}
         {% if section.settings.show_language %}<hk-locale-switch />{% endif %}
         {% if section.settings.show_account %}
           <a class="wk-icon-button" href="{{ url('/account') }}" aria-label="{{ t('account') }}"><hk-icon name="user" /></a>
