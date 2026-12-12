@@ -84,7 +84,7 @@ Write a comment in the file. In a template it is an HTML comment; in CSS it is a
 | `HeadingOrder` | warning | A heading that skips a level inside one file (an h1 followed by an h3). | Use the next level down, and style it with size instead of skipping a level. |
 | `ColorContrast` | warning | A pair of colour tokens (text on background and the pairs you list) is below the WCAG contrast ratio. | Darken the foreground or lighten the background until the ratio reaches 4.5. |
 | `TouchTarget` | warning | A button, link or input rule in CSS sets a height or width under 44 px. | Use at least 44 px (min-height: 44px), or pad the element up to that size. |
-| `SchemaLabelEnglish` | warning | A schema name or label with no English text (Arabic only, or { ar } without en). | Write { "en": "…", "ar": "…" }. |
+| `SchemaLabelEnglish` | warning | A schema name or label with no English text (Arabic only, or `{ ar }` without en). | Write `{ "en": "…", "ar": "…" }`. |
 | `SettingWithoutDefault` | warning | A setting of a type that needs a value (text, number, select, colour and so on) with no default. | Add a "default" so a new section looks right before the merchant edits it. |
 | `PresetMissing` | info | A section that takes blocks and can be added from the editor, but has no presets. | Add "presets" to the schema so the editor can offer it with starting blocks. |
 | `MissingTemplate` | warning | The theme has no template for one of the seven page types. | Add templates/<type>.snf (index, product, collection, search, cart, page, 404). |

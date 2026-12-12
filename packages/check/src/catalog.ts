@@ -68,8 +68,8 @@ export const CATALOG = {
     severity: 'warning', area: 'accessibility',
   },
   SchemaLabelEnglish: {
-    summary: 'A schema name or label with no English text (Arabic only, or { ar } without en).',
-    fix: 'Write { "en": "…", "ar": "…" }.',
+    summary: 'A schema name or label with no English text (Arabic only, or `{ ar }` without en).',
+    fix: 'Write `{ "en": "…", "ar": "…" }`.',
     severity: 'warning', area: 'translations',
   },
   SettingWithoutDefault: {
