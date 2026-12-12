@@ -19,12 +19,12 @@ export const CATALOG = {
   },
   UndefinedSetting: {
     summary: 'A template reads section.settings.x or block.settings.x that its schema does not declare.',
-    fix: 'Declare the setting in <hk-schema> or fix the name; today it is always empty.',
+    fix: 'Declare the setting in `<hk-schema>` or fix the name; today it is always empty.',
     severity: 'warning', area: 'structure',
   },
   TranslationKeyExists: {
     summary: "t('key') or 'key' | t names a key the default locale does not have.",
-    fix: 'Add the key to locales/<default>.json or fix the spelling.',
+    fix: 'Add the key to `locales/<default>.json` or fix the spelling.',
     severity: 'warning', area: 'translations',
   },
   MatchingTranslations: {
@@ -33,7 +33,7 @@ export const CATALOG = {
     severity: 'warning', area: 'translations',
   },
   MissingLocaleFile: {
-    summary: 'theme.json lists a locale with no locales/<code>.json.',
+    summary: 'theme.json lists a locale with no `locales/<code>.json`.',
     fix: 'Create the locale file or remove the code from theme.json.',
     severity: 'warning', area: 'translations',
   },
@@ -43,12 +43,12 @@ export const CATALOG = {
     severity: 'info', area: 'translations',
   },
   ImgAltText: {
-    summary: '<hk-image> or <img> without an alt attribute (alt="" marks a decorative image).',
+    summary: '`<hk-image>` or `<img>` without an alt attribute (alt="" marks a decorative image).',
     fix: 'Describe the image in alt, or write alt="" when it is decoration.',
     severity: 'warning', area: 'accessibility',
   },
   ImgDimensions: {
-    summary: '<img> without width and height, or <hk-image> with neither width and height nor aspect-ratio.',
+    summary: '`<img>` without width and height, or `<hk-image>` with neither width and height nor aspect-ratio.',
     fix: 'Give the image its size or a ratio so the page does not jump while it loads.',
     severity: 'warning', area: 'performance',
   },
@@ -84,7 +84,7 @@ export const CATALOG = {
   },
   MissingTemplate: {
     summary: 'The theme has no template for one of the seven page types.',
-    fix: 'Add templates/<type>.snf (index, product, collection, search, cart, page, 404).',
+    fix: 'Add `templates/<type>.snf` (index, product, collection, search, cart, page, 404).',
     severity: 'warning', area: 'structure',
   },
   MissingGroup: {
@@ -104,7 +104,7 @@ export const CATALOG = {
   },
   OrphanedSnippet: {
     summary: 'A snippet no template renders.',
-    fix: "Render it with {% render 'name' %} or delete the file.",
+    fix: "Render it with `{% render 'name' %}` or delete the file.",
     severity: 'hint', area: 'hygiene',
   },
   MissingAsset: {
@@ -123,7 +123,7 @@ export const CATALOG = {
     severity: 'warning', area: 'performance',
   },
   LoopWithoutLimit: {
-    summary: 'A {% for %} loop with no limit.',
+    summary: 'A `{% for %}` loop with no limit.',
     fix: 'Add limit: N so a large catalogue cannot make the page huge.',
     severity: 'info', area: 'performance',
   },

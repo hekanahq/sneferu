@@ -38,6 +38,7 @@ such as `collection(product.title)`, is SN1105.
 | `menu('main')` | the store's menu: `.title`, `.items` (each `{ title, url, active, child_active, children }`). Takes a handle or a `menu` setting: `menu(section.settings.menu)`. A missing menu is `{ handle, title: '', items: [] }`, never an error. See [Menus](20-menus.mdx) |
 | `t('shop_now')` | the text from `locales/<locale>.json`, then the default locale, then the key itself |
 | `settings('accent')` | one theme setting (same as `settings.accent`) |
+| `token('spacing.4')` | a design token as a CSS variable with its default as the fallback, for example `var(--hk-space-4,24px)`; see [Design tokens](27-design-tokens.mdx) |
 | `asset_url('logo.svg')` | the URL of `assets/logo.svg` |
 | `url('/products')` | a link for this page: `/en/products` on an English page, `/products` on an Arabic one. Takes a literal or any expression: `url(section.settings.link)` |
 
@@ -179,8 +180,7 @@ The rest of the filters, by kind. Every filter is total: it never throws, and a 
 | `rstrip` | Removes whitespace at the end. `{{ '  a ' \| rstrip \| size }}` → `3` |
 | `strip_html` | Removes tags, comments and the contents of `script` and `style`. The result is plain text and is escaped when printed. `{{ '<p>Hello <b>you</b></p>' \| strip_html }}` → `Hello you` |
 | `strip_newlines` | Removes line breaks. `{{ poem \| strip_newlines }}` → `ab` |
-| `newline_to_br` | Puts `<br>` before each line break. `{{ }}` output is escaped, so the tags show as text; pass the result to an `hk-rich-text` `html` prop to render them (it is sanitised there). `{{ poem \| newline_to_br }}` → `a<br>
-b` |
+| `newline_to_br` | Puts `<br>` before each line break. `{{ }}` output is escaped, so the tags show as text; pass the result to an `hk-rich-text` `html` prop to render them (it is sanitised there). `{{ poem \| newline_to_br }}` → `a<br>` then a line break, then `b` |
 | `capitalize` | The first letter in upper case, the rest in lower case. `{{ 'mIXed CASE' \| capitalize }}` → `Mixed case` |
 | `url_encode` | Percent-encodes for use in a URL; a space becomes `+`. `{{ 'a b&c' \| url_encode }}` → `a+b%26c` |
 | `handleize` | Lower case words joined by dashes, for ids and URLs. Arabic letters are kept and diacritics dropped. `{{ 'Summer  Sale 2026!' \| handleize }}` → `summer-sale-2026` |
