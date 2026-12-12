@@ -159,6 +159,70 @@ use `money` or `<hk-price amount="{{ p.price }}" compare-at="{{ p.compare_at }}"
 Dates and prices always use Western digits, in every locale, matching the rest
 of Hekana.
 
+### More filters
+
+The rest of the filters, by kind. Every filter is total: it never throws, and a value it cannot use gives an empty string or an empty array.
+
+**Strings**
+
+| Filter | What it does |
+| - | - |
+| `append` | Adds text to the end. `{{ 'sale' \| append: '!' }}` → `sale!` |
+| `prepend` | Adds text to the start. `{{ 'sale' \| prepend: 'big ' }}` → `big sale` |
+| `replace` | Replaces every occurrence. An empty search changes nothing. `{{ 'a-b-c' \| replace: '-', '+' }}` → `a+b+c` |
+| `replace_first` | Replaces the first occurrence. `{{ 'a-b-c' \| replace_first: '-', '+' }}` → `a+b-c` |
+| `remove` | Removes every occurrence. `{{ 'a-b-c' \| remove: '-' }}` → `abc` |
+| `remove_first` | Removes the first occurrence. `{{ 'a-b-c' \| remove_first: '-' }}` → `ab-c` |
+| `split` | Splits into an array of at most 250 parts. An empty separator gives characters; a non-string gives an empty array. `{{ 'a,b,c' \| split: ',' \| size }}` → `3` |
+| `strip` | Removes whitespace at both ends. `{{ title \| strip }}` → `Fresh Roasted Coffee` |
+| `lstrip` | Removes whitespace at the start. `{{ '  a ' \| lstrip \| size }}` → `2` |
+| `rstrip` | Removes whitespace at the end. `{{ '  a ' \| rstrip \| size }}` → `3` |
+| `strip_html` | Removes tags, comments and the contents of `script` and `style`. The result is plain text and is escaped when printed. `{{ '<p>Hello <b>you</b></p>' \| strip_html }}` → `Hello you` |
+| `strip_newlines` | Removes line breaks. `{{ poem \| strip_newlines }}` → `ab` |
+| `newline_to_br` | Puts `<br>` before each line break. `{{ }}` output is escaped, so the tags show as text; pass the result to an `hk-rich-text` `html` prop to render them (it is sanitised there). `{{ poem \| newline_to_br }}` → `a<br>
+b` |
+| `capitalize` | The first letter in upper case, the rest in lower case. `{{ 'mIXed CASE' \| capitalize }}` → `Mixed case` |
+| `url_encode` | Percent-encodes for use in a URL; a space becomes `+`. `{{ 'a b&c' \| url_encode }}` → `a+b%26c` |
+| `handleize` | Lower case words joined by dashes, for ids and URLs. Arabic letters are kept and diacritics dropped. `{{ 'Summer  Sale 2026!' \| handleize }}` → `summer-sale-2026` |
+| `slice` | A part of a string or an array. A negative start counts from the end. `{{ 'hello' \| slice: 1, 3 }}` → `ell` |
+| `truncatewords` | Keeps the first words and ends with an ellipsis when it cut anything. `{{ 'one two three four' \| truncatewords: 2 }}` → `one two…` |
+| `pluralize` | The singular when the number is 1, the plural otherwise. For Arabic and other languages with several plural forms use `t` with `count`. `{{ 1 \| pluralize: 'item', 'items' }}` → `item` |
+
+**Arrays**
+
+| Filter | What it does |
+| - | - |
+| `map` | The property of each item. Only own properties are read; a missing one gives nil. `{{ products \| map: 'title' \| join: ', ' }}` → `Mug, Bag, Cap` |
+| `sort` | Sorts, numbers numerically and text by code point; items without the property go last. The sort is stable. `{{ products \| sort: 'price' \| map: 'title' \| join: ', ' }}` → `Mug, Cap, Bag` |
+| `sort_natural` | Sorts ignoring case, with numbers compared by value (`item2` before `item10`), in the page language. `{{ 'b,A,c' \| split: ',' \| sort_natural \| join: ',' }}` → `A,b,c` |
+| `uniq` | Drops repeated items (or items repeating the property). `{{ products \| uniq: 'vendor' \| map: 'title' \| join: ', ' }}` → `Mug, Bag` |
+| `reverse` | Reverses the order. `{{ 'a,b,c' \| split: ',' \| reverse \| join: '' }}` → `cba` |
+| `concat` | Joins two arrays (at most 250 items). `{{ 'a,b' \| split: ',' \| concat: ('c' \| split: ',') \| join: '' }}` → `abc` |
+| `sum` | Adds the numbers (or the property of each item). Values that are not numbers are skipped. `{{ products \| sum: 'price' }}` → `90000` |
+
+**Math**
+
+| Filter | What it does |
+| - | - |
+| `minus` | Subtracts. `{{ compare_at \| minus: price }}` → `15000` |
+| `times` | Multiplies. `{{ 2 \| times: 2.5 }}` → `5` |
+| `divided_by` | Divides. Division is always decimal (`7 \| divided_by: 2` is `3.5`; add `\| floor` for whole-number division). Dividing by 0 gives an empty string. `{{ 7 \| divided_by: 2 }}` → `3.5` |
+| `modulo` | The remainder, taking the sign of the divisor (`-7 \| modulo: 3` is `2`). `{{ 7 \| modulo: 3 }}` → `1` |
+| `round` | Rounds half away from zero. `{{ 2.5 \| round }}` → `3` |
+| `ceil` | Rounds up. `{{ 1.2 \| ceil }}` → `2` |
+| `floor` | Rounds down. `{{ 1.8 \| floor }}` → `1` |
+| `abs` | The absolute value. `{{ -5 \| abs }}` → `5` |
+| `at_least` | The larger of the two. `{{ 3 \| at_least: 5 }}` → `5` |
+| `at_most` | The smaller of the two. `{{ 10 \| at_most: 5 }}` → `5` |
+
+**Money**
+
+| Filter | What it does |
+| - | - |
+| `money_without_currency` | Only the number, no currency. `{{ 129000 \| money_without_currency }}` → `1,290.00` |
+| `money_with_currency` | The number followed by the ISO currency code, the same in every language. `{{ 129000 \| money_with_currency }}` → `1,290.00 EGP` |
+| `money_without_trailing_zeros` | Like `money`, with the decimals dropped when they are `.00` (and kept otherwise). `{{ 129000 \| money_without_trailing_zeros }}` → `EGP 1,290` |
+
 ### Money formats
 
 `money` takes two optional arguments: the format and the unit.
