@@ -107,6 +107,12 @@ Only `type` and `label` are needed. One example of each type:
 | `page` | page handle | `"page": { "type": "page", "label": "Page" }`: read it with `page(section.settings.page)` |
 | `radio` | one of 2 to 8 `options`, shown as buttons | `"layout": { "type": "radio", "label": "Layout", "options": ["grid", "list"], "default": "grid" }` |
 | `inline_richtext` | a line of text with `b i em strong a br` only | `"note": { "type": "inline_richtext", "label": "Note", "default": "Free <b>delivery</b>" }` |
+| `alignment` | `start`, `center` or `end` | `"align": { "type": "alignment", "label": "Align", "default": "start", "responsive": true }`: logical, so `start` is the right edge in right-to-left (see [Flexible sections](28-flexible-sections.mdx)) |
+| `color_scheme` | the id of one of the theme's colour schemes | `"scheme": { "type": "color_scheme", "label": "Colour scheme", "default": "light" }`: pass it to `scheme=` on `hk-section` (see [Design tokens](27-design-tokens.mdx)) |
+| `color_scheme_group` | object: the colours of each scheme | The editor for the theme's schemes, added to the settings schema for you as `token_color_schemes` when the theme declares `tokens.colorSchemes`; you do not write it yourself (see [Design tokens](27-design-tokens.mdx)) |
+| `focal_point` | `{ "x": 50, "y": 30 }` | `"focal": { "type": "focal_point", "label": "Focal point", "default": { "x": 50, "y": 30 } }`: percentages across and down an image, 0 to 100 (see [Media controls](30-media-controls.mdx)) |
+| `image_pair` | `{ "desktop": <image>, "mobile": <image> }` | `"image": { "type": "image_pair", "label": "Image", "default": "" }`: either image alone is fine (see [Media controls](30-media-controls.mdx)) |
+| `overlay` | a colour, or an object such as a gradient | `"overlay": { "type": "overlay", "label": "Overlay", "default": { "type": "gradient", "from": "#000000", "to": "#000000", "fromOpacity": 0, "toOpacity": 60, "direction": "to-bottom" } }`: opacity is 0 to 100 (see [Media controls](30-media-controls.mdx)) |
 | `spacing` | string | `"gap": { "type": "spacing", "label": "Spacing", "default": "md" }` |
 | `typography` | string | `"font": { "type": "typography", "label": "Typography", "default": "body" }` |
 

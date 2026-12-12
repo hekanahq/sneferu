@@ -180,6 +180,27 @@ These are reported by the runtime while rendering a page. The page still renders
 | SN4015 | More than 100 variables assigned in one scope; later ones are not set | Reuse names, or move the work into a snippet. |
 | SN4014 | A section in a group (header, footer, announcement) has a `templates` list that does not name that group; the section is skipped | Add the group to the section's `templates`, or remove the section from the group. |
 
+## SN6xxx Theme fixtures
+
+The sample data in `fixtures/` is checked by `sneferu validate` and by `sneferu dev`. Each message names the file, the path inside it and the problem. [Guide 24](guide/24-theme-fixtures.mdx) describes the format.
+
+| Code | Meaning | Fix |
+| - | - | - |
+| SN6001 | Wrong shape: an object or list was expected. | Write the value the message names: an object, or a list. |
+| SN6002 | A required field is missing or empty. | Add the missing field. |
+| SN6003 | Wrong type for a text or true/false field. | Use text, or `true` / `false`, as the message says. |
+| SN6004 | A price is not a whole, non-negative number of piastres. | Write the price in piastres as a whole number, for example `12900` for 129.00. |
+| SN6005 | An image is not a path or `{ "url" }`. | Use a path such as `images/mug.svg`, or `{ "url": "..." }`. |
+| SN6006 | A handle has characters that are not allowed. | Use lower-case letters, digits and hyphens in the handle. |
+| SN6007 | Unknown field or locale. | Remove the field, or use the locale `ar` or `en`. |
+| SN6008 | `kind` is not `physical` or `digital`. | Set `kind` to `physical` or `digital`. |
+| SN6009 | A variant has a different number of `options` than the product declares. | Give each variant as many `options` as the product declares. |
+| SN6010 | A menu URL does not start with `/`, `https://`, `#`, `mailto:` or `tel:`. | Start the URL with one of the listed prefixes. |
+| SN6011 | A menu nests deeper than three levels. | Flatten the menu to three levels. |
+| SN6012 | A collection lists a product that does not exist. | List only handles that exist in `products.json`. |
+| SN6013 | A fixture file cannot be read or parsed. | Fix the JSON, or check the file can be read. |
+| SN6014 | A file in `fixtures/` is not a fixture (kinds are store, products, collections, menus, pages). | Rename the file to a fixture kind, or move it out of `fixtures/`. |
+
 ## SN9xxx Artifact integrity
 
 The runtime re-checks a compiled artifact before rendering. These indicate a corrupt or tampered artifact; rebuild it with `sneferu build`.
