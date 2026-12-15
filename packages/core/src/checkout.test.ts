@@ -8,7 +8,7 @@ import { FONTS } from './fonts';
 
 describe('CHECKOUT_SETTINGS', () => {
   it('has the platform ids, in order, each with a field of a known type and both labels', () => {
-    expect(CHECKOUT_SETTING_IDS).toEqual(['color_accent', 'color_button', 'color_button_text', 'color_background', 'color_surface', 'color_border', 'color_text', 'font', 'radius', 'button_shape', 'logo', 'logo_image', 'chrome', 'layout', 'stepper', 'shipping_estimate', 'trust_note']);
+    expect(CHECKOUT_SETTING_IDS).toEqual(['color_accent', 'color_button', 'color_button_text', 'color_background', 'color_surface', 'color_border', 'color_text', 'font', 'radius', 'button_shape', 'logo', 'logo_image', 'chrome', 'layout', 'stepper', 'shipping_estimate', 'background_image', 'background_mode', 'background_overlay', 'trust_note']);
     expect(Object.keys(CHECKOUT_SETTINGS)).toEqual([...CHECKOUT_SETTING_IDS]);
     for (const f of Object.values(CHECKOUT_SETTINGS)) {
       expect(FIELD_TYPES).toContain(f.type);
@@ -19,8 +19,11 @@ describe('CHECKOUT_SETTINGS', () => {
     expect(CHECKOUT_SETTINGS_KEY).toBe('checkout');
   });
   it('keeps logo_image merchant-only', () => {
-    expect(CHECKOUT_MERCHANT_ONLY_IDS).toEqual(['logo_image']);
+    expect(CHECKOUT_MERCHANT_ONLY_IDS).toEqual(['logo_image', 'background_image', 'background_mode', 'background_overlay']);
     expect(CHECKOUT_THEME_SETTING_IDS).not.toContain('logo_image');
+    expect(CHECKOUT_THEME_SETTING_IDS).not.toContain('background_image');
+    expect(CHECKOUT_THEME_SETTING_IDS).not.toContain('background_mode');
+    expect(CHECKOUT_THEME_SETTING_IDS).not.toContain('background_overlay');
     expect(CHECKOUT_THEME_SETTING_IDS).toHaveLength(16);
   });
   it('limits radius, enums, fonts and the trust note', () => {
@@ -31,6 +34,9 @@ describe('CHECKOUT_SETTINGS', () => {
     expect(CHECKOUT_SETTINGS.layout.options).toEqual(['side', 'stacked', 'split']);
     expect(CHECKOUT_SETTINGS.stepper.options).toEqual(['numbers', 'line', 'none']);
     expect(CHECKOUT_SETTINGS.shipping_estimate.options).toEqual(['on', 'off']);
+    expect(CHECKOUT_SETTINGS.background_image).toMatchObject({ type: 'image', default: '' });
+    expect(CHECKOUT_SETTINGS.background_mode).toMatchObject({ type: 'select', options: ['none', 'cover', 'side_panel'], default: 'none' });
+    expect(CHECKOUT_SETTINGS.background_overlay).toMatchObject({ type: 'range', min: 0, max: 90, step: 5 });
     expect(CHECKOUT_SETTINGS.font.options).toEqual(['default', ...Object.keys(FONTS)]);
     expect(CHECKOUT_SETTINGS.trust_note).toMatchObject({ type: 'textarea', maxLength: 140, localized: true });
   });
@@ -61,7 +67,7 @@ describe('checkoutDefaults', () => {
     expect(d).toEqual({
       color_accent: '#b45309', color_button: '#0f766e', color_button_text: '#ffffff', color_background: '#fafaf9',
       color_surface: '#fafaf9', color_border: '#e5e7eb', color_text: '#1c1917', font: 'Tajawal', radius: 12,
-      button_shape: 'rounded', logo: 'store', logo_image: '', chrome: 'theme', layout: 'side', stepper: 'numbers', shipping_estimate: 'on', trust_note: { ar: '', en: '' },
+      button_shape: 'rounded', logo: 'store', logo_image: '', chrome: 'theme', layout: 'side', stepper: 'numbers', shipping_estimate: 'on', background_image: '', background_mode: 'none', background_overlay: 55, trust_note: { ar: '', en: '' },
     });
   });
   it('falls back without tokens, clamps the radius and squares a zero radius', () => {

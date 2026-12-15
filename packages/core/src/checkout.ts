@@ -33,6 +33,13 @@ export const CHECKOUT_SHIPPING_ESTIMATES = ['on', 'off'] as const;
 export type CheckoutShippingEstimate = (typeof CHECKOUT_SHIPPING_ESTIMATES)[number];
 
 /** `font: "default"` is the theme's own body font. */
+export const CHECKOUT_BACKGROUND_MODES = ['none', 'cover', 'side_panel'] as const;
+export type CheckoutBackgroundMode = (typeof CHECKOUT_BACKGROUND_MODES)[number];
+
+export const CHECKOUT_OVERLAY_MIN = 0;
+export const CHECKOUT_OVERLAY_MAX = 90;
+export const CHECKOUT_OVERLAY_DEFAULT = 55;
+
 export const CHECKOUT_FONT_DEFAULT = 'default';
 export const CHECKOUT_RADIUS_MIN = 0;
 export const CHECKOUT_RADIUS_MAX = 24;
@@ -56,18 +63,21 @@ export interface CheckoutSettings {
   layout: CheckoutLayout;
   stepper: CheckoutStepper;
   shipping_estimate: CheckoutShippingEstimate;
+  background_image: string;
+  background_mode: CheckoutBackgroundMode;
+  background_overlay: number;
   trust_note: { ar: string; en: string };
 }
 export type CheckoutSettingId = keyof CheckoutSettings;
 /** What a theme may set in theme.json `checkout` (every setting but `logo_image`), as the compiler writes it. */
-export type ThemeCheckout = Partial<Omit<CheckoutSettings, 'logo_image'>>;
+export type ThemeCheckout = Partial<Omit<CheckoutSettings, 'logo_image' | 'background_image' | 'background_mode' | 'background_overlay'>>;
 
 /** Every checkout setting, in editor order (the platform's list). */
 export const CHECKOUT_SETTING_IDS: readonly CheckoutSettingId[] = Object.freeze([
-  ...CHECKOUT_COLOR_IDS, 'font', 'radius', 'button_shape', 'logo', 'logo_image', 'chrome', 'layout', 'stepper', 'shipping_estimate', 'trust_note',
+  ...CHECKOUT_COLOR_IDS, 'font', 'radius', 'button_shape', 'logo', 'logo_image', 'chrome', 'layout', 'stepper', 'shipping_estimate', 'background_image', 'background_mode', 'background_overlay', 'trust_note',
 ] as CheckoutSettingId[]);
 /** Settings only the merchant sets (in the builder); theme.json `checkout` may not. */
-export const CHECKOUT_MERCHANT_ONLY_IDS: readonly CheckoutSettingId[] = Object.freeze(['logo_image'] as CheckoutSettingId[]);
+export const CHECKOUT_MERCHANT_ONLY_IDS: readonly CheckoutSettingId[] = Object.freeze(['logo_image', 'background_image', 'background_mode', 'background_overlay'] as CheckoutSettingId[]);
 /** The keys theme.json `checkout` accepts. */
 export const CHECKOUT_THEME_SETTING_IDS: readonly CheckoutSettingId[] = Object.freeze(CHECKOUT_SETTING_IDS.filter((id) => !CHECKOUT_MERCHANT_ONLY_IDS.includes(id)));
 
@@ -94,6 +104,9 @@ export const CHECKOUT_SETTINGS: Readonly<Record<CheckoutSettingId, Field>> = Obj
   layout: { type: 'select', label: { ar: 'شكل صفحة الدفع', en: 'Checkout layout' }, options: [...CHECKOUT_LAYOUTS], default: 'side', group: 'layout' },
   stepper: { type: 'select', label: { ar: 'مؤشر الخطوات', en: 'Progress indicator' }, options: [...CHECKOUT_STEPPERS], default: 'numbers', group: 'layout' },
   shipping_estimate: { type: 'select', label: { ar: 'سطر الشحن في صفحة المنتج', en: 'Shipping line on product page' }, options: [...CHECKOUT_SHIPPING_ESTIMATES], default: 'on', group: 'layout' },
+  background_image: { type: 'image', label: { ar: 'صورة الخلفية', en: 'Background image' }, default: '', group: 'background' },
+  background_mode: { type: 'select', label: { ar: 'شكل الخلفية', en: 'Background style' }, options: [...CHECKOUT_BACKGROUND_MODES], default: 'none', group: 'background' },
+  background_overlay: { type: 'range', label: { ar: 'تعتيم الخلفية', en: 'Background overlay' }, min: CHECKOUT_OVERLAY_MIN, max: CHECKOUT_OVERLAY_MAX, step: 5, default: CHECKOUT_OVERLAY_DEFAULT, group: 'background' },
   trust_note: { type: 'textarea', label: { ar: 'رسالة الثقة', en: 'Trust note' }, maxLength: CHECKOUT_TRUST_NOTE_MAX, localized: true, default: { ar: '', en: '' }, group: 'trust' },
 });
 
@@ -209,6 +222,9 @@ export function checkoutDefaults(tokens: unknown, themeSettings: Record<string, 
     layout: 'side',
     stepper: 'numbers',
     shipping_estimate: 'on',
+    background_image: '',
+    background_mode: 'none',
+    background_overlay: CHECKOUT_OVERLAY_DEFAULT,
     trust_note: { ar: '', en: '' },
   };
 }
