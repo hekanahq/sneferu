@@ -63,8 +63,10 @@ theme panel, the defaults follow those values. `@hekana/sneferu-core` exports
 the same list as `CHECKOUT_SETTINGS` (labels in Arabic and English, options,
 limits) and the defaults as `checkoutDefaults(tokens)`.
 
-The custom logo image (`logo_image`) is the merchant's to upload; a theme
-cannot set it.
+The custom logo image (`logo_image`) and the checkout background
+(`background_image`, `background_mode` of `none`, `cover` or `side_panel`, and
+`background_overlay` from 0 to 90 in steps of 5, default 55) are the merchant's
+to set; a theme cannot set them.
 
 ## What the compiler checks
 
@@ -76,7 +78,7 @@ only the cleaned values.
 | - | - | - |
 | `checkout` is not an object | the block is ignored | SN3049 |
 | A key that is not a checkout setting | dropped | SN3050 |
-| `logo_image` | dropped (merchant-only) | SN3051 |
+| `logo_image`, `background_image`, `background_mode` or `background_overlay` | dropped (merchant-only) | SN3051 |
 | A colour that is not `#rgb` or `#rrggbb` | dropped | SN3052 |
 | A font that is not `"default"` or in the catalogue | dropped | SN3053 |
 | `radius` outside 0–24 or not whole | clamped and rounded; not a number: dropped | SN3054 |

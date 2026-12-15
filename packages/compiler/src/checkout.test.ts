@@ -53,6 +53,11 @@ describe('theme.json checkout', () => {
     expect(r.checkout).toEqual({ logo: 'custom' });
     expect(codes(r.diagnostics)).toEqual(['SN3051']);
   });
+  it('drops the background settings: merchant-only (SN3051)', () => {
+    const r = validateCheckout({ radius: 6, background_image: 'https://cdn.example.com/bg.jpg', background_mode: 'cover', background_overlay: 40 });
+    expect(r.checkout).toEqual({ radius: 6 });
+    expect(codes(r.diagnostics)).toEqual(['SN3051', 'SN3051', 'SN3051']);
+  });
   it('drops unknown keys (SN3050), bad colours (SN3052), unknown fonts (SN3053) and wrong enums (SN3055)', () => {
     const r = validateCheckout({ payment_order: ['cod'], color_text: '#12345', font: 'Comic Sans', button_shape: 'round', logo: 'big', chrome: 'full', radius: 6 });
     expect(r.checkout).toEqual({ radius: 6 });
