@@ -111,3 +111,22 @@ describe('variant-picker', () => {
     expect(s.hidden().value).toBe('V1');
   });
 });
+
+describe('variant-picker announces the photo to show', () => {
+  const opts = [{ name: 'Size', values: ['S', 'M'] }, { name: 'Colour', values: ['Red', 'Blue'], swatches: [{ image: 'red.png' }, { image: 'blue.png' }] }];
+  it('on change uses the variant photo, else the colour photo, and once on first load', async () => {
+    const seen: string[] = [];
+    const s = setup({ productId: 'P1', options: opts, variants: VARS });
+    document.addEventListener('hk:variant-image', (e) => seen.push((e as CustomEvent).detail.image));
+    s.pick('M');
+    expect(seen.at(-1)).toBe('red.png');
+    s.sel('Blue');
+    expect(seen.at(-1)).toBe('blue.png');
+    s.pick('S');
+    s.sel('Red');
+    expect(seen.at(-1)).toBe('https://x.test/a.png');
+    await new Promise((r) => setTimeout(r, 5));
+    expect(seen.at(-1)).toBe('https://x.test/a.png');
+    s.td();
+  });
+});

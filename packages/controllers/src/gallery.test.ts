@@ -65,3 +65,53 @@ describe('gallery', () => {
     td();
   });
 });
+
+describe('gallery follows the variant image', () => {
+  const withImg = (h: string) => h.replace(/><\/figure>/g, '><img src="https://x.test/img.png"></figure>');
+  const image = (src: string, productId = 'P1') =>
+    document.getElementById('wrap')!.dispatchEvent(new CustomEvent('hk:variant-image', { bubbles: true, detail: { productId, image: src } }));
+  it('jumps to the slide with that photo, matching a different size or origin of the same file', () => {
+    document.body.innerHTML = withImg(html());
+    const td = startControllers(document.body, makeHost().host);
+    image('https://x.test/c.png');
+    expect(active()).toEqual([2]);
+    expect(thumb(2).getAttribute('aria-current')).toBe('true');
+    image('https://cdn.test/b.webp');
+    expect(active()).toEqual([1]);
+    td();
+  });
+  it('shows a photo the gallery does not list as one extra slide and replaces it next time', () => {
+    document.body.innerHTML = withImg(html());
+    const td = startControllers(document.body, makeHost().host);
+    image('https://x.test/new1.png');
+    const extra = () => Array.from(document.querySelectorAll<HTMLElement>('[data-hk-extra]'));
+    expect(extra().length).toBe(1);
+    expect(extra()[0]!.classList.contains('sn-active')).toBe(true);
+    expect(active()).toEqual([]);
+    image('https://x.test/new2.png');
+    expect(extra().length).toBe(1);
+    expect(extra()[0]!.getAttribute('data-hk-src')).toBe('https://x.test/new2.png');
+    image('https://x.test/a.png');
+    expect(active()).toEqual([0]);
+    td();
+  });
+  it('ignores another product and the legacy change event still works', () => {
+    document.body.innerHTML = withImg(html());
+    const td = startControllers(document.body, makeHost().host);
+    image('https://x.test/c.png', 'P2');
+    expect(active()).toEqual([0]);
+    document.getElementById('wrap')!.dispatchEvent(new CustomEvent('hk:variant-change', { bubbles: true, detail: { productId: 'P1', variant: { image: 'https://x.test/b.png' } } }));
+    expect(active()).toEqual([1]);
+    td();
+  });
+  it('a stacked gallery scrolls to the photo instead of hiding the others', () => {
+    document.body.innerHTML = withImg(html()).replace('data-hk-controller="gallery"', 'class="sn-gallery-stacked" data-hk-controller="gallery"');
+    const td = startControllers(document.body, makeHost().host);
+    let scrolled = '';
+    slide(2).scrollIntoView = () => { scrolled = slide(2).id; };
+    image('https://x.test/c.png');
+    expect(scrolled).toBe('s2');
+    expect(slide(1).hasAttribute('hidden')).toBe(false);
+    td();
+  });
+});

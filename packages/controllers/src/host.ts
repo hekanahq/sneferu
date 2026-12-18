@@ -152,6 +152,8 @@ export interface ThemeProduct {
 }
 
 export const EVENT_VARIANT_CHANGE = 'hk:variant-change';
+/** The photo the current variant/option selection should show; detail { productId, image }. */
+export const EVENT_VARIANT_IMAGE = 'hk:variant-image';
 export const EVENT_CART_ADDED = 'hk:cart-added';
 /** Internal: variant picker tells an add-to-cart form which variant is selected. */
 /** Fired (bubbling) on an element whose children were replaced, so controllers inside can start. */

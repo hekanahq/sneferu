@@ -32,7 +32,7 @@ import { filters } from './filters';
 import { EVENT_CONTENT_REPLACED } from './host';
 
 export type { CartHost, CartLine, CartText, ContactMessage, ThemeProduct, ThemeVariant, ProductSummary, QuickViewProduct, QuickViewVariant, SuggestLink, SuggestResult, WishlistHost } from './host';
-export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE, EVENT_WISHLIST_CHANGE, EVENT_COMPARE_CHANGE, EVENT_CONTENT_REPLACED } from './host';
+export { EVENT_CART_ADDED, EVENT_VARIANT_CHANGE, EVENT_VARIANT_IMAGE, EVENT_WISHLIST_CHANGE, EVENT_COMPARE_CHANGE, EVENT_CONTENT_REPLACED } from './host';
 export { normalizeSearch, matchRanges } from './search-normalize';
 export { MSG_CHECKOUT_HEIGHT, MSG_CHECKOUT_LINE, MSG_CHECKOUT_READY } from './inline-checkout';
 export { MSG_APP_BLOCK_HEIGHT, MSG_APP_BLOCK_UNAVAILABLE } from './app-block';

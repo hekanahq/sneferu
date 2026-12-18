@@ -1,4 +1,5 @@
-import { EVENT_VARIANT_APPLY, EVENT_VARIANT_CHANGE } from './host';
+import { EVENT_VARIANT_APPLY, EVENT_VARIANT_CHANGE, EVENT_VARIANT_IMAGE } from './host';
+import { imageForSelection } from './variant-image';
 import { all, listen, readConfig, sameProduct, type Ctl } from './dom';
 
 interface V {
@@ -69,9 +70,18 @@ export const variantPicker: Ctl = (el, host, root) => {
     el.dispatchEvent(new CustomEvent(EVENT_VARIANT_CHANGE, { bubbles: true, detail: { productId, variant: v } }));
   };
 
-  const onChange = () => {
+  const announceImage = (vals: Array<string | undefined>, changed: number) => {
+    const image = flat
+      ? variants.find((v) => v.id === vals[0])?.image
+      : imageForSelection(Array.isArray(c.options) ? c.options : undefined, variants, vals, changed);
+    if (typeof image === 'string' && image) el.dispatchEvent(new CustomEvent(EVENT_VARIANT_IMAGE, { bubbles: true, detail: { productId, image } }));
+  };
+
+  const onChange = (e?: Event) => {
     mark();
     const vals = (flat ? groups.slice(0, 1) : groups).map(valueOf);
+    const target = e?.target as Node | null | undefined;
+    announceImage(vals, target ? groups.findIndex((g) => g.contains(target)) : -1);
     if (!vals.length || vals.some((x) => x === undefined)) return;
     apply(
       flat
@@ -80,5 +90,11 @@ export const variantPicker: Ctl = (el, host, root) => {
     );
   };
   mark();
-  return listen(el, 'change', onChange);
+  // First load: bring the gallery to the preselected (?variant= or default) variant once every controller is mounted.
+  const first = setTimeout(() => announceImage((flat ? groups.slice(0, 1) : groups).map(valueOf), -1), 0);
+  const off = listen(el, 'change', onChange);
+  return () => {
+    clearTimeout(first);
+    off();
+  };
 };

@@ -1,4 +1,5 @@
-import { EVENT_VARIANT_CHANGE } from './host';
+import { EVENT_VARIANT_CHANGE, EVENT_VARIANT_IMAGE } from './host';
+import { findSlide } from './variant-image';
 import { all, join, listen, type Ctl } from './dom';
 import { modal } from './modal';
 
@@ -24,7 +25,52 @@ export const gallery: Ctl = (el, _host, root) => {
     if (!stacked) show(i);
   });
   // a stacked gallery shows every image; the thumbnails are plain anchors there
-  if (stacked) return offZoom;
+  const own = () => el.getAttribute('data-hk-product');
+  const forMe = (d: any) => !(own() && d?.productId && String(d.productId) !== own());
+  // A photo the gallery does not list (a variant or colour photo): show it as one extra, replaceable slide at the end.
+  const extraFor = (image: string): number => {
+    slides.filter((s) => s.hasAttribute('data-hk-extra')).forEach((s) => {
+      slides.splice(slides.indexOf(s), 1);
+      s.remove();
+    });
+    const base = slides[0];
+    if (!base) return -1;
+    const x = base.cloneNode(true) as HTMLElement;
+    x.removeAttribute('id');
+    x.classList.remove('sn-active');
+    x.setAttribute('data-hk-extra', '');
+    x.setAttribute('data-hk-slide', String(slides.length));
+    x.setAttribute('data-hk-src', image);
+    const img = x.querySelector('img');
+    if (!img) return -1;
+    img.setAttribute('src', image);
+    for (const a of ['srcset', 'sizes', 'fetchpriority', 'loading', 'width', 'height']) img.removeAttribute(a);
+    const z = x.querySelector('[data-hk-zoom]');
+    if (z) {
+      z.setAttribute('href', image);
+      z.setAttribute('data-hk-zoom', String(slides.length));
+    }
+    base.parentElement?.appendChild(x);
+    slides.push(x);
+    return slides.length - 1;
+  };
+  const goTo = (image: unknown) => {
+    if (typeof image !== 'string' || !image) return;
+    let i = findSlide(slides.map((s) => s.getAttribute('data-hk-src')), image);
+    if (i < 0) i = extraFor(image);
+    if (i < 0) return;
+    if (stacked) slides[i]!.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    else show(i);
+  };
+  const onImage = (e: Event) => {
+    const d = (e as CustomEvent).detail;
+    if (forMe(d)) goTo(d?.image);
+  };
+  const onVariant = (e: Event) => {
+    const d = (e as CustomEvent).detail;
+    if (forMe(d)) goTo(d?.variant?.image);
+  };
+  if (stacked) return join(offZoom, listen(root as unknown as EventTarget, EVENT_VARIANT_IMAGE, onImage), listen(root as unknown as EventTarget, EVENT_VARIANT_CHANGE, onVariant));
   show(0);
 
   const onClick = (e: Event) => {
@@ -42,19 +88,11 @@ export const gallery: Ctl = (el, _host, root) => {
     show(n);
     thumbs[n]?.focus();
   };
-  const onVariant = (e: Event) => {
-    const d = (e as CustomEvent).detail;
-    const own = el.getAttribute('data-hk-product');
-    if (own && d?.productId && String(d.productId) !== own) return;
-    const src = d?.variant?.image;
-    if (typeof src !== 'string') return;
-    const i = slides.findIndex((s) => s.getAttribute('data-hk-src') === src);
-    if (i >= 0) show(i);
-  };
   return join(
     offZoom,
     listen(el, 'click', onClick),
     listen(el, 'keydown', onKey),
+    listen(root as unknown as EventTarget, EVENT_VARIANT_IMAGE, onImage),
     listen(root as unknown as EventTarget, EVENT_VARIANT_CHANGE, onVariant),
   );
 };
