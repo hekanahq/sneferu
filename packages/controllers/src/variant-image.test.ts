@@ -38,6 +38,19 @@ describe('imageForSelection', () => {
     expect(imageForSelection(options, variants, ['M', undefined], 0)).toBeUndefined();
     expect(imageForSelection(undefined, variants, ['M', 'Blue'], 0)).toBeUndefined();
   });
+  it('with only the colour chosen, uses the one photo the variants of that colour share (not when the choice is ambiguous) even when no swatch carries one', () => {
+    const noSwatches = [{ values: ['S', 'M'] }, { values: ['Red', 'Blue'] }];
+    const vs = [
+      { options: ['S', 'Red'], image: 'sred.png' },
+      { options: ['M', 'Red'], image: 'sred.png' },
+      { options: ['S', 'Blue'], image: 'sblue.png' },
+      { options: ['M', 'Blue'], image: 'sblue.png' },
+    ];
+    expect(imageForSelection(noSwatches, vs, [undefined, 'Blue'], 1)).toBe('sblue.png');
+    expect(imageForSelection(noSwatches, vs, ['M', undefined], 0)).toBeUndefined();
+    expect(imageForSelection(noSwatches, vs, [undefined, 'Red'], 1)).toBe('sred.png');
+    expect(imageForSelection(noSwatches, vs, [undefined, undefined], -1)).toBeUndefined();
+  });
   it('prefers the value just changed over the other groups', () => {
     const o = [{ values: ['A'], swatches: [{ image: 'a.png' }] }, { values: ['B'], swatches: [{ image: 'b.png' }] }];
     expect(imageForSelection(o, [], ['A', 'B'], 0)).toBe('a.png');
