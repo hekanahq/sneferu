@@ -46,7 +46,8 @@ const swatchImage = (o: OptionCfg | undefined, value: string | undefined): strin
 };
 
 /**
- * The image to show for the current selection: the full variant's own image; else the image of the option value
+ * The image to show for the current selection: the full variant's own image; else the photo every variant that fits the values
+ * chosen so far agrees on (colour picked, size not yet); else the image of the option value
  * the shopper just changed; else the image of any other selected option value (last group first).
  * `values[i]` is the selected value of option i (undefined while not chosen); `changed` is the option index just touched.
  */
@@ -59,6 +60,15 @@ export function imageForSelection(
   if (values.length && values.every((v) => v !== undefined)) {
     const v = variants.find((x) => x.options.length === values.length && x.options.every((o, i) => o === values[i]));
     if (v && typeof v.image === 'string' && v.image) return v.image;
+  }
+  // Some values still unchosen (a colour picked, the size not yet): the one photo all variants that fit what is chosen share.
+  if (values.some((v) => v !== undefined)) {
+    const photos = new Set(
+      variants
+        .filter((x) => x.options.length === values.length && typeof x.image === 'string' && !!x.image && values.every((v, i) => v === undefined || x.options[i] === v))
+        .map((x) => x.image as string),
+    );
+    if (photos.size === 1) return [...photos][0];
   }
   if (!options) return undefined;
   if (changed >= 0) {
