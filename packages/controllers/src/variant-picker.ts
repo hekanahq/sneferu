@@ -74,7 +74,7 @@ export const variantPicker: Ctl = (el, host, root) => {
     const image = flat
       ? variants.find((v) => v.id === vals[0])?.image
       : imageForSelection(Array.isArray(c.options) ? c.options : undefined, variants, vals, changed);
-    if (typeof image === 'string' && image) el.dispatchEvent(new CustomEvent(EVENT_VARIANT_IMAGE, { bubbles: true, detail: { productId, image } }));
+    if (typeof image === 'string' && image) el.dispatchEvent(new CustomEvent(EVENT_VARIANT_IMAGE, { bubbles: true, detail: { productId, image, user: changed >= 0 } }));
   };
 
   const onChange = (e?: Event) => {

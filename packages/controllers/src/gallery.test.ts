@@ -114,4 +114,37 @@ describe('gallery follows the variant image', () => {
     expect(slide(1).hasAttribute('hidden')).toBe(false);
     td();
   });
+
+  describe('reveal on a tap', () => {
+    const fire = (user?: boolean) => document.getElementById('wrap')!.dispatchEvent(new CustomEvent('hk:variant-image', { bubbles: true, detail: { productId: 'P1', image: 'https://x.test/c.png', user } }));
+    const setup = (top: number, bottom: number) => {
+      document.body.innerHTML = withImg(html());
+      const td = startControllers(document.body, makeHost().host);
+      const g = document.querySelector<HTMLElement>('[data-hk-controller="gallery"]')!;
+      g.getBoundingClientRect = () => ({ top, bottom, height: bottom - top, left: 0, right: 300, width: 300, x: 0, y: top, toJSON() {} }) as DOMRect;
+      let n = 0;
+      g.scrollIntoView = () => { n++; };
+      return { td, count: () => n };
+    };
+    it('scrolls the gallery into view when a tap changes the photo and the gallery is off screen', () => {
+      const { td, count } = setup(-900, -100);
+      fire(true);
+      expect(active()).toEqual([2]);
+      expect(count()).toBe(1);
+      td();
+    });
+    it('does not scroll when the gallery is already on screen, on the first-load announce, or when the photo is unchanged', () => {
+      const a = setup(0, 400);
+      fire(true);
+      expect(a.count()).toBe(0);
+      a.td();
+      const b = setup(-900, -100);
+      fire(false);
+      expect(active()).toEqual([2]);
+      expect(b.count()).toBe(0);
+      fire(true);
+      expect(b.count()).toBe(0);
+      b.td();
+    });
+  });
 });
