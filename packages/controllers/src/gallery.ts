@@ -54,17 +54,30 @@ export const gallery: Ctl = (el, _host, root) => {
     slides.push(x);
     return slides.length - 1;
   };
-  const goTo = (image: unknown) => {
+  // On a phone the picker sits well below the gallery, so a shopper who taps a colour never sees the photo change. Bring the gallery back into view when a tap swapped the photo and less than half of it is on screen.
+  const reveal = () => {
+    const r = el.getBoundingClientRect?.();
+    if (!r || !r.height) return;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const shown = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+    if (shown >= Math.min(r.height, vh) / 2) return;
+    el.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  };
+  const goTo = (image: unknown, user = false) => {
     if (typeof image !== 'string' || !image) return;
     let i = findSlide(slides.map((s) => s.getAttribute('data-hk-src')), image);
     if (i < 0) i = extraFor(image);
     if (i < 0) return;
     if (stacked) slides[i]!.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-    else show(i);
+    else {
+      const changed = !slides[i]!.classList.contains('sn-active');
+      show(i);
+      if (user && changed) reveal();
+    }
   };
   const onImage = (e: Event) => {
     const d = (e as CustomEvent).detail;
-    if (forMe(d)) goTo(d?.image);
+    if (forMe(d)) goTo(d?.image, d?.user === true);
   };
   const onVariant = (e: Event) => {
     const d = (e as CustomEvent).detail;
