@@ -178,6 +178,19 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
       en: 'Products suggested from what is in the cart. Appears only when there are suggestions.',
     },
   },
+  {
+    app: 'product_options',
+    block: 'product-options',
+    path: '/hk2/app-block/product-options/product-options',
+    templates: ['product'],
+    context: 'product',
+    settings: { heading },
+    name: { ar: 'خيارات المنتج', en: 'Product options' },
+    description: {
+      ar: 'يعرض خيارات المنتج الإضافية للزائر قبل الإضافة للسلة. يظهر فقط إذا كان التطبيق مفعّلًا وللمنتج خيارات.',
+      en: 'Shows the extra options of the product before it is added to the cart. Appears only when the app is installed and the product has options.',
+    },
+  },
 ] satisfies AppBlockDef[]);
 
 /** Looks a block up by app and block id. Anything not on the list is `undefined`. */

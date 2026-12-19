@@ -28,6 +28,14 @@ const sample: AppBlockDef = {
 };
 
 describe('app block registry', () => {
+  it('lists Product options on the product page', () => {
+    const d = findAppBlock('product_options', 'product-options')!;
+    expect(d.path).toBe('/hk2/app-block/product-options/product-options');
+    expect(d.context).toBe('product');
+    expect(d.templates).toEqual(['product']);
+    expect(appBlockSectionType(d)).toBe('app-product-options-product-options');
+  });
+
   it('lists Subscriptions subscribe on the product page and is itself valid', () => {
     expect(validateAppBlocks(APP_BLOCKS)).toEqual([]);
     const d = findAppBlock('customer_subscriptions', 'subscribe')!;
