@@ -109,4 +109,38 @@ describe('cart-items', () => {
     expect(q('[data-hk-controller=cart-count]').textContent).toBe('2');
     td();
   });
+  it('shows personalization only when the line has it: escaped text, extra charge, Edit event', () => {
+    document.body.innerHTML = html;
+    const plain = makeHost([line()]);
+    let td = startControllers(document.body, plain.host);
+    expect(document.querySelector('.sn-cart-item-pers')).toBeNull();
+    expect(document.querySelector('.sn-cart-item-edit')).toBeNull();
+    td();
+    document.body.innerHTML = html;
+    const m = makeHost([line({ personalization: { fields: [{ label: 'Name', value: '<img src=x onerror=alert(1)>' }, { label: 'Logo', value: 'logo.png' }, { label: 'Empty', value: '' }], extra: 5000 } })]);
+    td = startControllers(document.body, m.host);
+    const box = q('.sn-cart-item-pers');
+    expect(box.querySelector('img')).toBeNull();
+    expect(box.querySelectorAll('.sn-cart-item-pers-row').length).toBe(2);
+    expect(box.querySelector('.sn-cart-item-pers-value')!.textContent).toBe('<img src=x onerror=alert(1)>');
+    expect(box.querySelector('.sn-cart-item-pers-extra')!.textContent).toBe('Personalization extra: E50');
+    const seen: unknown[] = [];
+    document.addEventListener('hk:cart-personalization-edit', (e) => seen.push((e as CustomEvent).detail));
+    const edit = q('.sn-cart-item-edit');
+    expect(edit.textContent).toBe('Edit personalization');
+    edit.click();
+    expect(seen).toEqual([{ lineId: 'k1' }]);
+    expect(m.calls.remove).toEqual([]);
+    td();
+  });
+
+  it('editable false hides Edit and a zero extra hides the charge', () => {
+    document.body.innerHTML = html;
+    const m = makeHost([line({ personalization: { fields: [{ label: 'Name', value: 'Sara' }], extra: 0, editable: false } })]);
+    const td = startControllers(document.body, m.host);
+    expect(document.querySelector('.sn-cart-item-pers')).not.toBeNull();
+    expect(document.querySelector('.sn-cart-item-edit')).toBeNull();
+    expect(document.querySelector('.sn-cart-item-pers-extra')).toBeNull();
+    td();
+  });
 });

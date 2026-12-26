@@ -35,6 +35,27 @@ export const cartItems: Ctl = (el, host) => {
     if (url) title.setAttribute('href', url);
     li.appendChild(title);
     if (l.variantTitle) li.appendChild(mk('span', 'sn-cart-item-variant', l.variantTitle));
+    const p = l.personalization;
+    const fields = Array.isArray(p?.fields) ? p.fields.filter((f) => f && typeof f.value === 'string' && f.value !== '') : [];
+    if (p && fields.length > 0) {
+      const box = mk('div', 'sn-cart-item-pers');
+      const dl = mk('dl', 'sn-cart-item-pers-list');
+      for (const f of fields) {
+        const row = mk('div', 'sn-cart-item-pers-row');
+        if (f.label) row.appendChild(mk('dt', 'sn-cart-item-pers-label', String(f.label)));
+        row.appendChild(mk('dd', 'sn-cart-item-pers-value', f.value));
+        dl.appendChild(row);
+      }
+      box.appendChild(dl);
+      if (typeof p.extra === 'number' && p.extra > 0) box.appendChild(mk('p', 'sn-cart-item-pers-extra', `${host.t('personalization_extra')}: ${host.format(p.extra)}`));
+      if (p.editable !== false) {
+        const e = mk('button', 'sn-cart-item-edit', host.t('edit_personalization'));
+        e.setAttribute('type', 'button');
+        e.setAttribute('data-hk-act', 'edit');
+        box.appendChild(e);
+      }
+      li.appendChild(box);
+    }
     li.appendChild(mk('span', 'sn-cart-item-price', host.format(l.unitPrice * l.quantity)));
     const q = mk('div', 'sn-cart-item-qty');
     const btn = (act: string, cls: string, text: string, label: string) => {
@@ -76,7 +97,8 @@ export const cartItems: Ctl = (el, host) => {
     if (!b || !l) return;
     const act = b.getAttribute('data-hk-act');
     const down = l.quantity - whole(l.quantityStep);
-    if (act === 'remove' || (act === 'dec' && down < whole(l.minQuantity))) host.remove(l.key);
+    if (act === 'edit') document.dispatchEvent(new CustomEvent('hk:cart-personalization-edit', { detail: { lineId: l.key } }));
+    else if (act === 'remove' || (act === 'dec' && down < whole(l.minQuantity))) host.remove(l.key);
     else if (act === 'dec') host.update(l.key, down);
     else if (act === 'inc') { const n = up(l); if (n !== null) host.update(l.key, n); }
   };
