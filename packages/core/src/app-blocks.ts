@@ -178,6 +178,41 @@ export const APP_BLOCKS: readonly AppBlockDef[] = Object.freeze<AppBlockDef[]>([
       en: 'Products suggested from what is in the cart. Appears only when there are suggestions.',
     },
   },
+  {
+    app: 'product_options',
+    block: 'product-options',
+    path: '/hk2/app-block/product-options/product-options',
+    templates: ['product'],
+    context: 'product',
+    settings: { heading },
+    name: { ar: 'خيارات المنتج', en: 'Product options' },
+    description: {
+      ar: 'يعرض خيارات المنتج الإضافية للزائر قبل الإضافة للسلة. يظهر فقط إذا كان التطبيق مفعّلًا وللمنتج خيارات.',
+      en: 'Shows the extra options of the product before it is added to the cart. Appears only when the app is installed and the product has options.',
+    },
+  },
+  {
+    app: 'product_options',
+    block: 'product-personalization',
+    path: '/hk2/app-block/product-options/product-options',
+    templates: ['product'],
+    context: 'product',
+    settings: {
+      heading,
+      fieldSpacing: { type: 'select', label: { ar: 'المسافة بين الحقول', en: 'Field spacing' }, options: ['compact', 'comfortable', 'spacious'], default: 'comfortable', frame: true },
+      labelPosition: { type: 'select', label: { ar: 'موضع العنوان', en: 'Label position' }, options: ['top', 'inline'], default: 'top', frame: true },
+      inputStyle: { type: 'select', label: { ar: 'شكل الحقل', en: 'Input style' }, options: ['outline', 'filled', 'underline'], default: 'outline', frame: true },
+      radius: { type: 'select', label: { ar: 'الزوايا', en: 'Corner radius' }, options: ['none', 'sm', 'md', 'lg', 'full'], default: 'md', frame: true },
+      accent: { type: 'select', label: { ar: 'لون التمييز', en: 'Accent colour' }, options: ['accent', 'text', 'sale'], default: 'accent', frame: true },
+      swatchSize: { type: 'range', label: { ar: 'حجم الألوان والصور', en: 'Swatch size' }, min: 44, max: 64, step: 4, default: 44, frame: true },
+      messageStyle: { type: 'select', label: { ar: 'شكل رسالة الخطأ', en: 'Message style' }, options: ['text', 'boxed'], default: 'text', frame: true },
+    },
+    name: { ar: 'خيارات تخصيص المنتج', en: 'Product Personalization' },
+    description: {
+      ar: 'يعرض حقول تخصيص المنتج داخل الصفحة (نص، صورة، بريد، هاتف، رابط) مع تحديث السعر. يظهر فقط إذا كان التخصيص مفعّلًا وللمنتج مجموعة منشورة.',
+      en: 'Shows the product personalization fields in the page (text, image, email, phone, link) with a live price. Appears only when personalization is on and the product has a published set.',
+    },
+  },
 ] satisfies AppBlockDef[]);
 
 /** Looks a block up by app and block id. Anything not on the list is `undefined`. */

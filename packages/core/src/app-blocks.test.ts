@@ -28,6 +28,14 @@ const sample: AppBlockDef = {
 };
 
 describe('app block registry', () => {
+  it('lists Product options on the product page', () => {
+    const d = findAppBlock('product_options', 'product-options')!;
+    expect(d.path).toBe('/hk2/app-block/product-options/product-options');
+    expect(d.context).toBe('product');
+    expect(d.templates).toEqual(['product']);
+    expect(appBlockSectionType(d)).toBe('app-product-options-product-options');
+  });
+
   it('lists Subscriptions subscribe on the product page and is itself valid', () => {
     expect(validateAppBlocks(APP_BLOCKS)).toEqual([]);
     const d = findAppBlock('customer_subscriptions', 'subscribe')!;
@@ -77,5 +85,16 @@ describe('app block registry', () => {
     const f = appBlockSectionSettings(sample);
     expect(Object.keys(f)).toEqual(['heading', 'size', 'mode', 'padding_y']);
     expect('frame' in f.size!).toBe(false);
+  });
+});
+
+describe('product personalization block', () => {
+  it('registers a native-hosted block with theme settings', () => {
+    const d = findAppBlock('product_options', 'product-personalization')!;
+    expect(d.templates).toEqual(['product']);
+    expect(d.context).toBe('product');
+    expect(Object.keys(d.settings)).toEqual(expect.arrayContaining(['fieldSpacing', 'labelPosition', 'inputStyle', 'radius', 'accent', 'swatchSize', 'messageStyle']));
+    expect(appBlockFrameQuery(d, appBlockSettings(d, { radius: 'lg', swatchSize: 52 }, 'en'))).toContain('s_radius=lg');
+    expect(d.name.ar).toBe('خيارات تخصيص المنتج');
   });
 });
