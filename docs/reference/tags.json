@@ -3209,7 +3209,8 @@
             "customer_subscriptions",
             "join_us",
             "flash_sales",
-            "upsell"
+            "upsell",
+            "product_options"
           ],
           "responsive": false,
           "label": {
@@ -3230,7 +3231,9 @@
             "sale-banner",
             "frequently-bought",
             "complete-the-look",
-            "cart-upsell"
+            "cart-upsell",
+            "product-options",
+            "product-personalization"
           ],
           "responsive": false,
           "label": {
