@@ -3,7 +3,7 @@ import type { CartHost, CartLine } from './host';
 const T: Record<string, string> = {
   add_to_cart: 'Add to cart', added: 'Added', sold_out: 'Sold out', remove: 'Remove',
   subtotal: 'Subtotal', checkout: 'Checkout', empty: 'Empty', quantity: 'Quantity', close: 'Close',
-  increase: 'Increase quantity', decrease: 'Decrease quantity', add_failed: 'Could not add',
+  increase: 'Increase quantity', decrease: 'Decrease quantity', edit_personalization: 'Edit personalization', personalization_extra: 'Personalization extra', add_failed: 'Could not add',
 };
 
 /** Test double for CartHost; not part of the published bundle. */

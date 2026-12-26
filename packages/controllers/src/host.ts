@@ -13,6 +13,14 @@ export interface CartLine {
   /** The quantity steppers add or take away (a whole number, default 1). */
   quantityStep?: number;
   maxQuantity?: number;
+  /** Shopper personalization on this line. Shown only when present; values are plain text (file names, never storage keys). */
+  personalization?: {
+    fields: { label: string; value: string }[];
+    /** Extra charge for the line in minor units; omitted or 0 hides the row. */
+    extra?: number;
+    /** False hides the Edit button (the product no longer offers personalization). Default true. */
+    editable?: boolean;
+  };
 }
 
 export type CartText =
@@ -27,7 +35,9 @@ export type CartText =
   | 'increase'
   | 'decrease'
   | 'add_failed'
-  | 'close';
+  | 'close'
+  | 'edit_personalization'
+  | 'personalization_extra';
 
 /** What hk-contact-form sends; the same fields and limits as Hekana's store contact endpoint. */
 export interface ContactMessage {
