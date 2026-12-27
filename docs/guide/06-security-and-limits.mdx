@@ -1,3 +1,9 @@
+---
+title: "Security and limits"
+description: "What a Sneferu theme may contain: the element and attribute allow-lists, JavaScript limits, URL rules, escaping, render budgets and include cycles."
+type: reference
+---
+
 # 6. Security and limits
 
 A theme is untrusted input that runs on every store that installs it. Sneferu
@@ -55,7 +61,7 @@ How to write one: [Adding JavaScript to your theme](25-adding-javascript.mdx).
 | Dynamic `style="…{{ }}…"` (SN2009) | classes, `data-*` + CSS, tokens, tag props |
 | `{% if %}` inside an attribute value (SN2020) | `class="btn btn-{{ x }}"` with a select setting, or `{% if %}` around two versions of the element |
 | Embeds (`iframe`, `object`, `embed`) | none. The only frame a theme can place is `hk-inline-checkout`'s, of the store's own checkout |
-| Reading arbitrary data | only the scope in [chapter 4](04-data-and-expressions.mdx) |
+| Reading arbitrary data | only the scope in [Data and expressions](04-data-and-expressions.mdx) |
 
 ## Attributes
 

@@ -124,5 +124,5 @@ uses that version instead; `sneferu.cliPath` points at any other.
 ## Docs
 
 - [Editor setup: VS Code](https://hekana.dev/guide/vscode)
-- [Build your first theme](https://hekana.dev/guide/getting-started)
+- [CLI and preview guide](https://hekana.dev/guide/getting-started)
 - [Tag reference](https://hekana.dev/reference/tags) · [Language](https://hekana.dev/reference/language) · [Diagnostics](https://hekana.dev/reference/diagnostics)

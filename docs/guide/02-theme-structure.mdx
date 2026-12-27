@@ -1,3 +1,9 @@
+---
+title: "Theme structure"
+description: "Every folder and file in a Sneferu theme: theme.json, layout, templates, sections, blocks, snippets, assets, locales and size limits."
+type: reference
+---
+
 # 2. Theme structure
 
 ```
@@ -36,7 +42,7 @@ part of the theme and is checked.
 | `snippets/<name>.snf` | A reusable partial, no schema | `{% render 'name', key: value %}` |
 | `assets/` | CSS, JS, images, fonts: `.css .js .png .jpg .jpeg .webp .avif .gif .svg .woff .woff2 .ttf .otf .ico` | The only folder that may have sub-folders. `assets/*.css` is the theme stylesheet. A `.js` file runs only when an [`<hk-script>`](25-adding-javascript.mdx) loads it. Font files are accepted but not served on the store: use `tokens.fonts` |
 | `locales/<xx>.json` | Flat `{ "key": "text" }` maps, values strings only | Used by `t('key')` and `\| t` |
-| `migrations/*.json` | Settings migrations between theme versions | Accepted, not used yet |
+| `migrations/*.json` | Carry merchants' settings to a new theme version | See [Updating a theme: migrations](21-updating-a-theme-migrations.mdx) |
 
 Section, block and snippet file names may not start with `hk-` (SN3043): that prefix is reserved
 for the default store's own sections, blocks and snippets, which a theme borrows under `hk-<name>`.
@@ -121,7 +127,7 @@ Labels and names (`name`, `description`, every setting `label`, section and bloc
 names) are plain strings. Arabic labels are optional: you may write
 `{ "en": "Accent", "ar": "…" }`, and when `ar` is missing merchants see the `en` label.
 
-How tokens become CSS variables is in [chapter 5](05-styling-and-responsive.mdx).
+How tokens become CSS variables is in [Styling and responsive design](05-styling-and-responsive.mdx).
 
 ## Locales
 

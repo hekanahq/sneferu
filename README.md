@@ -96,7 +96,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 
 ## Developer guide
 
-1. [Getting started](docs/guide/01-getting-started.mdx): install, `init`, `dev`, `validate`, `build`
+1. [CLI and preview guide](docs/guide/01-getting-started.mdx): install, `init`, `dev`, `validate`, `build`
 2. [Theme structure](docs/guide/02-theme-structure.mdx): every folder and file, `theme.json`, limits
 3. [Sections and blocks](docs/guide/03-sections-and-blocks.mdx): `<hk-schema>`, field types, settings coercion, blocks
 4. [Data and expressions](docs/guide/04-data-and-expressions.mdx): scope, lookups, filters, truthiness, loops

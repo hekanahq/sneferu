@@ -1,58 +1,35 @@
+---
+title: "Publish a theme"
+description: "Push a theme version with sneferu push, try it on your dev store, and what Hekana checks and reviews before merchants can install it."
+type: how-to
+---
+
 # 7. Publish a theme
 
+Push your theme, try it on your own dev store, then Hekana reviews it.
+A merchant can install it once it is approved.
+
+```bash
+npx sneferu login
+npx sneferu push ./my-theme --package my-theme --dev-store
+```
+
 <Callout kind="warning">
-  **Status: early access.** A store only uses a Sneferu theme when the platform
-  switch (`HK2_ENABLED`) and the store's own `hk2Themes` feature flag are both on.
-  Developers push with their own developer key and test on their own dev store;
-  themes from outside developers are reviewed by Hekana before merchants can use
-  them.
+  **Early access.** You push with your own developer key and test on your own
+  dev store. Hekana reviews every theme from an outside developer before
+  merchants can use it.
 </Callout>
 
 ## Sign in
 
-Sign in once with `npx sneferu login`, or set `HEKANA_TOKEN` to a
-developer key. Getting a key, turning on your dev store and using a key in CI are
-covered in [Get an API key](09-get-an-api-key.mdx). You need a Hekana account:
-if you do not have one, create it at
-[dashboard.hekana.com/signup](https://dashboard.hekana.com/signup), then sign in at
-[hekana.dev/login](https://hekana.dev/login) and turn on developer access on
-[hekana.dev/account](https://hekana.dev/account). In short:
+Run `npx sneferu login` once and approve the code in your browser. In CI, set
+`HEKANA_TOKEN` to a developer key instead. [Get an API key](09-get-an-api-key.mdx)
+explains both, and how to get an account and a dev store.
 
-```bash
-npx sneferu login
-```
-
-```
-Open https://hekana.dev/device?code=BCDF-GHJK
-Code: BCDF-GHJK
-Waiting for approval in the browser…
-Logged in as you@example.com. Key hk_dev_Ab12Cd34… saved to /home/you/.config/sneferu/credentials.json
-```
-
-1. The CLI asks Hekana for a one-time code, prints it with a link, and tries to
-   open the link in your browser (if it cannot, open it yourself).
-2. On hekana.dev/device (sign in there first if you are not), check that the
-   code matches the one in your terminal, and press Approve. Deny if you did not start this login.
-3. The CLI receives a new developer key and saves it. The key is shown only to
-   the CLI, never printed; the terminal shows its prefix (`hk_dev_Ab12Cd34…`).
-
-The code is valid for 10 minutes and works once. If it expires, run `login`
-again.
-
-The key is saved to `~/.config/sneferu/credentials.json` (or
-`$XDG_CONFIG_HOME/sneferu/credentials.json`), readable only by you (file mode
-`0600`, folder `0700`), together with the API URL you logged in to. Each login
-creates a new key, named `CLI login (sneferu-cli on <host>) <date>`; you can see
-and revoke your keys on [hekana.dev/account/keys](https://hekana.dev/account/keys). The CLI keeps one
-saved key: when `login` saves a new one, it revokes the key it replaces if that
-key was saved for the same API. A key can only push
-themes and publish them on your dev store.
-
-| Command | Does |
-| - | - |
-| `login [--api-url <url>]` | device login as above; revokes the previously saved key for the same API. `--api-url` (or `HEKANA_API_URL`) for staging or local; default `https://api.hekana.com/api/v1` |
-| `whoami` | prints your email, the key prefix and your dev store URL |
-| `logout` | revokes the saved key on Hekana, then deletes the file. If Hekana cannot be reached the file is still deleted and the CLI says so: revoke the key on hekana.dev/account/keys |
+`npx sneferu whoami` prints the account and dev store you are using.
+`npx sneferu logout` revokes the saved key on Hekana, then deletes it from your
+computer. If Hekana cannot be reached, the CLI says so: revoke the key on
+[hekana.dev/account/keys](https://hekana.dev/account/keys).
 
 ## Push a version
 
@@ -67,7 +44,7 @@ npx sneferu push ./my-theme --package my-theme
 | Input | Rule |
 | - | - |
 | `--package <slug>` | required; 2-63 lower-case letters, digits, `-`; must equal `theme.json` `id`. The first push of a slug makes it yours. A slug owned by someone else is refused, and so are the reserved slugs: `starter`, `hekana`, `default`, `admin`, `official`, `theme`, `themes`, `test`, `demo`, `preview`, and anything starting with `hekana-` |
-| `--dev-store` | optional; after the push, install and publish the version on your dev store (see below). Developer key only |
+| `--dev-store` | optional; after the push, install and publish the version on your dev store (see below) |
 | `HEKANA_TOKEN` | optional; overrides the saved key. Sent as `Authorization: Bearer …`. Never commit it |
 | `HEKANA_API_URL` | optional; overrides the URL saved by `login`, default `https://api.hekana.com/api/v1`. Must be `https://`; plain `http://` only for `localhost` / `127.0.0.1`. The saved key is never sent to another host: with a different host and no `HEKANA_TOKEN`, `push` stops and says so |
 
@@ -80,10 +57,7 @@ What `push` does, in order:
 1. Checks the slug, the token and the URL. Nothing is sent if any is wrong.
 2. Compiles the theme locally as a pre-flight. A theme with errors is **not
    pushed**: you get the same diagnostics as `validate` and `✖ not pushed`.
-3. Uploads the **source files** (`theme.json`, templates, locales, assets). A
-   developer key (`hk_dev_…`) uploads to
-   `POST {HEKANA_API_URL}/developer/themes/<slug>/versions`; a Hekana platform
-   admin token to `POST {HEKANA_API_URL}/admin/hk2/packages/<slug>/versions`.
+3. Uploads the **source files** (`theme.json`, templates, locales, assets).
    `dist/`, `node_modules/`, `.git/` and any `*.sneferu.json` artifact are never
    uploaded. Keep build output in `dist/`; another `--out` folder inside the theme
    would be uploaded and rejected as an unknown file location.
@@ -105,9 +79,7 @@ Published on your dev store: https://devstore-1a2b3c4d.hekana.com
 
 `--dev-store` installs the version you just pushed on your dev store and
 publishes it, so you can see it with the dev store's sample data right away. It
-works while the version is still `in_review`, and only on your own dev store. It needs a
-developer key from `login`; an admin `HEKANA_TOKEN` is refused before anything is
-uploaded. If the push succeeds but publishing fails, the CLI prints the pushed
+works while the version is still `in_review`, and only on your own dev store. If the push succeeds but publishing fails, the CLI prints the pushed
 version and the reason, and exits with an error.
 
 ## What the server does
@@ -119,8 +91,7 @@ version and the reason, and exits with an error.
 - **Stores an immutable version.** `<slug>@<version>` can be pushed once. Pushing
   the same `version` again is `409 HK2_VERSION_EXISTS`: bump `version` in
   `theme.json` and push again.
-- **Reviews outside themes.** Hekana-owned packages are approved automatically
-  (status `approved`). A version pushed with a developer key starts as
+- **Reviews the version.** It starts as
   `in_review` and stays that way until Hekana reviews it. It then becomes
   `approved`, which makes it installable by merchants, or `rejected`, with a note
   from the reviewer explaining why. Only approved versions are offered to
@@ -161,7 +132,7 @@ sneferu open preview arcade       # share, then open the preview link
 sneferu delete arcade 0.2.0       # a version still in review; asks first, or pass --yes
 ```
 
-`list` shows `THEME`, `VERSION`, `STATUS` (`in_review`, `published`, `rejected`), the push date and the version id, and prints the reviewer's note under the table when there is one. A version is named by its number or its id.
+`list` shows `THEME`, `VERSION`, `STATUS` (`in_review`, `approved`, `rejected`), the push date and the version id, and prints the reviewer's note under the table when there is one. A version is named by its number or its id.
 
 `share` makes a link that shows the theme on a sample store. It is read only, not indexed by search engines, and stops working after 7 days; you can revoke it from your account page. `delete` only works on a version that nobody has reviewed yet, and cannot be undone.
 
@@ -172,34 +143,13 @@ sneferu delete arcade 0.2.0       # a version still in review; asks first, or pa
 - Use semantic versions: patch (`1.0.1`) for fixes, minor (`1.1.0`) for new
   sections or settings, major (`2.0.0`) when you remove or rename sections or
   settings that stores may be using.
-- Bump `version` in `theme.json` before every push. There is no overwrite and no
-  delete; a version, once pushed, stays exactly as it was.
-- A store stays on the version it installed until it installs a newer one.
+- Bump `version` in `theme.json` before every push. A pushed
+  version is never overwritten. You can [delete](#list-share-open-and-delete) one
+  only while it is still in review.
+- A new version reaches stores only after it is approved.
 - Keep setting keys stable across versions. Merchants' saved values are keyed by
-  setting name; a renamed key starts again from its default.
-
-## Install and publish on a merchant store (admin endpoints for now)
-
-All under `{HEKANA_API_URL}`, with a platform admin bearer token (developers use
-`--dev-store` instead):
-
-| Step | Endpoint | Effect |
-| - | - | - |
-| List packages | `GET /admin/hk2/packages` | every theme package |
-| List versions | `GET /admin/hk2/packages/<slug>/versions` | versions with status and hash |
-| Install | `POST /admin/hk2/merchants/<merchantId>/install/<versionId>` | pins the version on the store as a **draft**; shoppers see no change |
-| Publish | `POST /admin/hk2/merchants/<merchantId>/publish` | makes the draft live; each publish is kept as a rollback point |
-| Deactivate | `POST /admin/hk2/merchants/<merchantId>/deactivate` | the store goes back to its legacy theme |
-
-Install and publish need the store's `hk2Themes` flag on (set in the admin
-console). Every page type (home, product, collection, search, cart, content
-page, 404) is rendered by the Sneferu theme; a type the theme has no template
-for uses the SDK's default store.
-
-The merchant-side endpoints (`/hk2/install/<versionId>`, `/hk2/installation/draft`,
-`/hk2/installation/publish`, `/hk2/publications/<id>/rollback`,
-`/hk2/deactivate`) exist for the builder, which will give merchants the same
-flow with settings editing, preview and rollback.
+  setting name; a renamed key starts again from its default,
+  unless a [migration](21-updating-a-theme-migrations.mdx) carries the value over.
 
 ## Checklist before a push
 
