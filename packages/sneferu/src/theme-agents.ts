@@ -42,7 +42,7 @@ or \`sneferu <command>\` after \`npm i -g sneferu\` (\`sneferu\` is the short na
 | \`blocks/*.snf\` | Repeatable items inside a section (a menu link, a slide, a question) |
 | \`snippets/*.snf\` | Partials for \`{% render 'name', key: value %}\`; no schema |
 | \`locales/ar.json\`, \`locales/en.json\` | Flat \`{ "key": "text" }\` maps for small interface words, read with \`t('key')\` |
-| \`assets/\` | \`*.css\` (the stylesheet) and images. Only images are served on the store |
+| \`assets/\` | \`*.css\` (the stylesheet), images and \`*.js\` modules. The store serves images, and the scripts an \`<hk-script>\` loads |
 
 This AGENTS.md, CLAUDE.md, README, LICENSE, CHANGELOG, a top-level \`docs/\`
 folder, \`package.json\`, lock files and dot-folders are not part of the theme:
@@ -54,13 +54,22 @@ The compiler enforces most of these; \`validate\` names the rule you broke.
 
 1. **Only the allowed markup.** Plain HTML from the allow-list and the \`hk-*\`
    tags in the tag reference, with the props listed there (an unknown prop is
-   SN2004). No \`<script>\`, \`<style>\`, \`<link>\`, \`<iframe>\`, \`<form>\`, no
+   SN2004). No inline \`<script>\`, \`<style>\`, \`<link>\`, \`<iframe>\`, \`<form>\`, no
    \`on*\` attributes, no \`{{ }}\` inside \`style="…"\`, no \`style\` on \`hk-*\` tags.
-2. **No JavaScript and no form controls.** Behaviour comes from tags:
-   \`hk-search-form\` (the only form), \`hk-variant-picker\`, \`hk-add-to-cart\`,
+2. **Tags first, then your own script. No form controls.** Behaviour comes from
+   tags: \`hk-search-form\`, \`hk-newsletter-form\` and \`hk-contact-form\` (the
+   only forms), \`hk-variant-picker\`, \`hk-add-to-cart\`,
    \`hk-cart-count\`, \`hk-cart-items\`, \`hk-cart-summary\`, \`hk-cart-drawer\`,
-   \`hk-product-gallery\`. Open menus and questions with \`<details>\`, carousels
-   with CSS scroll-snap.
+   \`hk-product-gallery\`, \`hk-carousel\`, \`hk-menu-drawer\`. Open menus and
+   questions with \`<details>\`. Only for what no tag does, write an ES module in
+   \`assets/\` and load it with \`<hk-script src="assets/name.js" />\`:
+   - all scripts together at most 100 KB gzipped (SN3086);
+   - they never run on checkout, payment, order, account or login pages, so the
+     page must work without them;
+   - no inline \`<script>\` (SN2001) and no \`on*\` attributes (SN2002): use
+     \`addEventListener\`. No \`<button>\` in a template: make it in the script;
+   - other hosts only when \`allowedScriptHosts\` in \`theme.json\` lists them.
+   Full guide: https://hekana.dev/guide/adding-javascript.
 3. **Nothing visible is written into a template.** Headings and paragraphs are
    \`text\`/\`textarea\` settings with \`"localized": true\` and \`{ "ar": …, "en": … }\`
    defaults; links and images are \`link\`/\`image\` settings; repeated items are
@@ -105,7 +114,7 @@ The compiler enforces most of these; \`validate\` names the rule you broke.
 
 ## Start from an example
 
-\`npx sneferu init --list\` lists the templates; six complete example stores
+\`npx sneferu init --list\` lists the templates; complete example stores
 are at https://github.com/hekanahq/sneferu/tree/main/examples/themes. Copy patterns
 from them before inventing new ones.
 `;

@@ -12,5 +12,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm smoke:cjs
+      - name: sneferu validate on every complete example theme
+        run: pnpm docs:validate-themes
       - run: pnpm typecheck
       - run: pnpm test

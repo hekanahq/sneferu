@@ -1,4 +1,10 @@
-# Overview
+---
+title: "Themes overview"
+description: "Sneferu is the theme language and SDK for Hekana stores: what a section looks like and where to start."
+type: explanation
+---
+
+# Themes overview
 
 {/* The examples on the hekana.dev landing page, under the hero. Rendered by
        apps/platform/app/hekana-dev/page.tsx in the Hekana repo. */}
@@ -74,42 +80,15 @@ More complete sections, each with a picture: the [Cookbook](guide/08-cookbook.md
 
 ## Quick start
 
-Three commands take you from an empty folder to a theme on a store. You need
-Node.js 20 or newer; `npx` downloads the CLI the first time.
-
-### 1. Create a theme
-
 ```bash
 npx sneferu init my-theme
 ```
 
-Copies the starter theme into a new folder, `my-theme`, and names the theme
-after the folder. `npm create sneferu my-theme` does the same.
+The [Quickstart](https://hekana.dev/quickstart) goes on from here: preview the
+theme, change it, check it and build it, in about five minutes. You need Node.js
+20 or newer.
 
-### 2. Preview it
-
-<Example>
-
-```bash
-npx sneferu dev ./my-theme
-```
-
-<Result url="127.0.0.1:4100">
-  <Shot src="images/starter-dev@2x.webp" alt="The starter theme in the dev preview: the hero, then the first sample product cards" caption="The top of the page straight after init, 1080 px wide." />
-</Result>
-
-</Example>
-
-Open `http://127.0.0.1:4100`. The preview fills the theme with sample products
-and reloads every time you save a file.
-
-### 3. Push a version
-
-```bash
-npx sneferu push ./my-theme --package my-theme
-```
-
-Checks the theme, compiles it and uploads it to Hekana as a new version. Sign in
-first with `npx sneferu login`; any Hekana account can
-[get an API key](guide/09-get-an-api-key.mdx). Add `--dev-store` to publish the
-version on your free dev store. See [Push and publish](guide/07-publishing.mdx).
+- [CLI and preview guide](guide/01-getting-started.mdx): every command, the
+  templates and the preview.
+- [Theme structure](guide/02-theme-structure.mdx): what every file is for.
+- [Publish a theme](guide/07-publishing.mdx): your dev store, then review.

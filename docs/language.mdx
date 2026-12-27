@@ -1,3 +1,9 @@
+---
+title: "Sneferu language reference"
+description: "The Sneferu template language: grammar, directives, scope, filters, lookups, allowed elements, limits, file roles and field types."
+type: reference
+---
+
 # Sneferu language reference
 
 A theme is a folder of `.snf` templates (the older `.sneferu` extension still works) (HTML with `hk-*` tags, `{{ }}` output and `{% %}` directives), a `theme.json` manifest, locale files and assets. `sneferu build` compiles it to one JSON artifact; the runtime renders that artifact to HTML. Templates cannot run code: the only way to produce output is the grammar below.

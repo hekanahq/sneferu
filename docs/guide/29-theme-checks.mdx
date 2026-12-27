@@ -1,3 +1,9 @@
+---
+title: "Theme checks"
+description: "Sneferu theme checks run the same way on the command line (sneferu check), in the VS Code extension and when you publish."
+type: reference
+---
+
 # 29. Theme checks
 
 `sneferu check` reads a theme the way a reviewer would and reports what is wrong with it: images with no description, headings out of order, text that is hard to read, touch targets that are too small, translations that are missing, blocks nobody uses and more. It does not render anything and it needs no network.
@@ -21,7 +27,7 @@ Options: `--only A,B` runs just those checks, `--disable A,B` skips them, `--fai
 
 ## Levels
 
-A finding is an `error`, a `warning`, `info` or a `hint`. Most checks start as warnings, so a new theme passes `sneferu check`; raise the ones you care about to errors in the config (below), and use `--fail-on warning` in CI to hold the line. A Theme Store submission is held to a stricter bar: see [Publishing](07-publishing.mdx).
+A finding is an `error`, a `warning`, `info` or a `hint`. Most checks start as warnings, so a new theme passes `sneferu check`; raise the ones you care about to errors in the config (below), and use `--fail-on warning` in CI to hold the line. A Theme Store submission is held to a stricter bar: see [Publish a theme](07-publishing.mdx).
 
 ## The config file
 

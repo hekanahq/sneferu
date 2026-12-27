@@ -1,3 +1,9 @@
+---
+title: "Theme fixtures"
+description: "Sample data for the preview: the fixtures that ship with a theme, your own data.json, local pictures and the built-in sample store."
+type: how-to
+---
+
 # 24. Theme fixtures
 
 A fixture is sample store data that ships with your theme: products, collections, menus, pages, the store name and logo, in Arabic and English. `sneferu dev` renders your theme with it, so every page has something real to show before you have a store.
@@ -106,8 +112,76 @@ fixtures/products.json en.products.mug.price error SN6004 must be a whole number
 
 ## Fixtures, the store and data.json
 
-Three sources can feed `sneferu dev`, from the weakest to the strongest: your dev store (`dev --store <slug>`, see [Getting started](01-getting-started.mdx)), the fixtures in `fixtures/`, and `.sneferu-dev/data.json`. Each one replaces the one before it key by key (a product, a collection, a menu or a page with the same handle), and anything it does not mention is left as it was.
+Three sources can feed `sneferu dev`, from the weakest to the strongest: your dev store (`dev --store <slug>`, see [CLI and preview guide](01-getting-started.mdx)), the fixtures in `fixtures/`, and `.sneferu-dev/data.json`. Each one replaces the one before it key by key (a product, a collection, a menu or a page with the same handle), and anything it does not mention is left as it was.
 
 ## Overriding with data.json
 
-`.sneferu-dev/data.json` still works. It is applied on top of the fixtures, key by key: a product, collection or menu in `data.json` replaces the fixture with the same handle, and the store fields are merged. Use it for private experiments you do not want in the theme folder.
+`.sneferu-dev/data.json` is applied on top of the fixtures, key by key: a product,
+collection or menu in it replaces the fixture with the same handle, and the store
+fields are merged. Use it for private experiments you do not want in the theme.
+
+Create the file in the theme folder, or pass another one with `--data <file>`.
+Folders starting with a dot are never part of the theme and are never pushed.
+
+```json title=".sneferu-dev/data.json"
+{
+  "store": { "name": "Pages" },
+  "collections": {
+    "ebooks": {
+      "title": "E-books",
+      "products": [
+        { "title": "Notes on design", "url": "/products/notes", "price": 9900,
+          "compare_at": null, "image": { "url": "https://example.com/notes.png" } }
+      ]
+    }
+  }
+}
+```
+
+| Key | Effect |
+| - | - |
+| `store` | merged over the store, e.g. `store.name` |
+| `collections` | added to the collections; a handle you list (even `featured`) replaces the one before it |
+| `products` | added to the `product('handle')` lookups, keyed by handle, each with its page at `/products/<handle>` |
+| `menus` | menus by handle, `{ "handle", "title", "items": [{ "title", "url", "children"? }] }`; they replace the `main` and `footer` of the fixtures |
+
+### Local images in sample data
+
+`hk-image` renders only `https://` and store-relative (`/…`) URLs, in `sneferu dev`
+and on a store alike. So that sample data can use pictures you have on disk, the
+dev server also accepts a **relative file path** in any image value of
+`data.json`:
+
+```json title=".sneferu-dev/data.json"
+{ "products": { "notes": { "title": "Notes", "price": 9900, "image": { "url": "images/notes.webp" } } } }
+```
+
+The path is looked up next to `data.json` first (so put pictures in
+`.sneferu-dev/images/`), then from the theme folder. A file found inside the theme
+folder is served under `/__dev-images/<path>` and shown. Only `.png`, `.jpg`,
+`.jpeg`, `.webp`, `.gif`, `.avif` and `.svg` files inside the theme folder are
+served, and only by `sneferu dev`: nothing about `hk-image` or a published theme
+changes, and these files are not part of the package.
+
+A value that would be dropped (an `http://` URL, a `//host/…` URL, a path with no
+file behind it, a path outside the theme folder) is not hidden: `sneferu dev`
+prints a warning naming it, once per value.
+
+For different text per language, split the file by locale:
+`{ "ar": { "store": … }, "en": { "store": … } }`. The file is read on every
+request: save it and reload the page. A file that is not valid JSON shows an
+error page naming the file.
+
+## Without fixtures
+
+A theme that has no fixture of a kind gets the CLI's built-in sample for it:
+
+| Data | Sample value |
+| - | - |
+| `store.name` | `Sample store` |
+| Currency | EGP, so `money` prints `EGP 520.00` |
+| `collection('featured')`, `'new'`, `'gift-cards'`, `'subscriptions'` | 4 to 6 products each, with `title`, `url` (`/products/<handle>`, or `/en/products/<handle>` in English), `price` (piastres), `compare_at`, `image.url` |
+| `product('sample-1')` | the first of those products |
+
+Any other collection is empty and any other product is nothing, which is a good
+way to check your empty states.

@@ -1,11 +1,18 @@
+---
+title: "Cart and controllers"
+description: "Add a variant picker, add to cart and a cart drawer to a Sneferu theme with @hekana/sneferu-controllers, with no script to write, and style the cart page."
+type: how-to
+---
+
 # 17. Cart and controllers
 
-Themes cannot ship JavaScript. The behaviour of a store (picking a variant,
-adding to the cart, the cart drawer) comes from a small client runtime,
+You do not write JavaScript for the cart. Picking a variant, adding to the cart
+and the cart drawer come from a small client runtime,
 [`@hekana/sneferu-controllers`](https://www.npmjs.com/package/@hekana/sneferu-controllers),
 that the platform loads. The commerce tags print the markup and a
 `data-hk-controller` hook; the controllers upgrade it. With no JavaScript the
-markup still works as links and plain forms.
+markup still works as links and plain forms. For behaviour these tags do not
+give you, see [Adding JavaScript](25-adding-javascript.mdx).
 
 | Tag | What it prints | Controller |
 | - | - | - |

@@ -1,9 +1,17 @@
+---
+title: "Tutorial: build a digital products store theme"
+description: "Tutorial: build a Sneferu theme for a digital products store, from a design mockup to a live Hekana store, with the Bento example theme."
+type: tutorial
+---
+
 # 11. Tutorial: build a digital products store theme
 
 This tutorial builds **Bento**, a home page for a shop that sells printables,
 templates and e-books as digital files, from a design mockup to a live store.
-It uses only the CLI and the parts of Sneferu described in the earlier
-chapters. The finished theme is live at
+It uses only the CLI and what
+[Theme structure](02-theme-structure.mdx),
+[Sections and blocks](03-sections-and-blocks.mdx) and
+[Styling and responsive design](05-styling-and-responsive.mdx) explain. The finished theme is live at
 [demo-bento.hekana.com](https://demo-bento.hekana.com) (Arabic) and
 [demo-bento.hekana.com/en](https://demo-bento.hekana.com/en) (English).
 
@@ -184,7 +192,7 @@ collection is `featured`. To preview with this store's own products, write
 
 That is the start of the `"en"` block; an `"ar"` block before it has the same
 products with Arabic titles, so `?locale=ar` previews in Arabic. The folder starts with a dot, so it is never
-part of the theme and never pushed. ([Getting started](01-getting-started.mdx)
+part of the theme and never pushed. ([CLI and preview guide](01-getting-started.mdx)
 has the details; it needs the CLI from Sneferu main after #16.)
 
 ## 3. Tokens
@@ -525,7 +533,7 @@ The three digital themes were first built on Sneferu 0.2; version 2.0 (Sneferu
 
 | Limit | What the three themes do |
 | - | - |
-| no carousel and no JavaScript | menus and questions use `<details>`; Creator's covers row is scroll-snap with anchor dots |
+| these themes were made before [`hk-carousel`](17-cart-and-controllers.mdx#countdown-and-carousel) and [`hk-script`](25-adding-javascript.mdx) | menus and questions use `<details>`; Creator's covers row is scroll-snap with anchor dots | A new theme can use the tag or ship a script
 | images in `assets/` are served, but these themes bundle none | art comes from products, inline SVG, or an `image` setting with an `https://` default |
 | `url()` cannot link to the other language | `<hk-locale-switch />` links to the same page in the other language (since Sneferu 0.4) |
 | `money` prints two decimals unless the theme sets `"money": { "format": "whole" }` | these themes keep two decimals (`EGP 69.00`) |

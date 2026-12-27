@@ -1,8 +1,15 @@
+---
+title: "Security and limits"
+description: "What a Sneferu theme may contain: the element and attribute allow-lists, JavaScript limits, URL rules, escaping, render budgets and include cycles."
+type: reference
+---
+
 # 6. Security and limits
 
 A theme is untrusted input that runs on every store that installs it. Sneferu
-is built so that a theme **cannot** run code, read data it was not given, or
-make one page slow for everyone. The compiler enforces the rules below, and the
+is built so that a theme **cannot** run code on Hekana's servers, read data it
+was not given, or make one page slow for everyone. It can ship JavaScript for
+the browser, inside [fixed limits](#javascript). The compiler enforces the rules below, and the
 runtime checks the compiled artifact again before rendering it (SN9xxx), so a
 hand-edited artifact cannot bypass them.
 
@@ -25,21 +32,36 @@ Never allowed: `script`, `style`, `iframe`, `object`, `embed`, `base`, `link`,
 `template`, `slot`, `portal`.
 
 Form controls (`button`, `input`, `select`, `textarea`) are not on the list.
-Form controls exist only through `hk-search-form` (see
-[Icons and search](14-icons-and-search.mdx#search-form)), which renders a fixed
-GET form to the store's search page.
+Form controls come only from tags that print a fixed form: `hk-search-form` (see
+[Icons and search](14-icons-and-search.mdx#search-form)), `hk-newsletter-form`,
+`hk-contact-form` and the cart tags (see
+[Cart and controllers](17-cart-and-controllers.mdx)).
+
+## JavaScript
+
+A theme can ship its own JavaScript: ES modules in `assets/`, loaded with `<hk-script>`.
+
+| Rule | Limit |
+| - | - |
+| Loading | only `<hk-script src="assets/name.js" />`. An inline `<script>` is SN2001 and an `on*` attribute is SN2002 |
+| Size | all of the theme's own scripts together, 100 KB gzipped (SN3086). `scriptBudgetKb` in `theme.json` can lower it, never raise it |
+| Other hosts | only `https` hosts listed in `allowedScriptHosts`, at most 10 (SN3083) |
+| Pages | never on checkout, payment, order, gift card, account, login or registration pages. The server leaves the scripts out |
+
+How to write one: [Adding JavaScript to your theme](25-adding-javascript.mdx).
 
 ## What a theme cannot do (yet)
 
 | Not available | Instead |
 | - | - |
-| JavaScript: no `<script>`, no `on*` handlers | Interactive parts come from platform tags. `.js` files are accepted in `assets/` but nothing can load them in this release |
-| Forms and inputs | `hk-search-form` for a search box, `hk-button` for links that look like buttons, and the cart tags (`hk-variant-picker`, `hk-add-to-cart`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`, see [Cart and controllers](17-cart-and-controllers.mdx)). Checkout is the store's own page, or `hk-inline-checkout` (a frame of it) |
+| Inline JavaScript: `<script>`, `on*` handlers | a file in `assets/` loaded with `<hk-script>` ([Adding JavaScript](25-adding-javascript.mdx)). Many interactive parts need none: use the [interaction tags](30-interaction-tags.mdx) |
+| JavaScript on checkout, payment, order, account and login pages | none. Those pages are Hekana's; brand the checkout with [`checkout` in `theme.json`](23-checkout-branding.mdx) |
+| Your own forms and inputs | `hk-search-form` for a search box, `hk-newsletter-form` and `hk-contact-form` for email and messages, `hk-button` for links that look like buttons, and the cart tags (`hk-variant-picker`, `hk-add-to-cart`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`, see [Cart and controllers](17-cart-and-controllers.mdx)). Checkout is the store's own page, or `hk-inline-checkout` (a frame of it) |
 | Inline `<style>` or `<link rel="stylesheet">` | `assets/*.css` |
 | Dynamic `style="…{{ }}…"` (SN2009) | classes, `data-*` + CSS, tokens, tag props |
 | `{% if %}` inside an attribute value (SN2020) | `class="btn btn-{{ x }}"` with a select setting, or `{% if %}` around two versions of the element |
 | Embeds (`iframe`, `object`, `embed`) | none. The only frame a theme can place is `hk-inline-checkout`'s, of the store's own checkout |
-| Reading arbitrary data | only the scope in [chapter 4](04-data-and-expressions.mdx) |
+| Reading arbitrary data | only the scope in [Data and expressions](04-data-and-expressions.mdx) |
 
 ## Attributes
 
@@ -114,8 +136,8 @@ The output is stable: sanitising it again gives the same HTML.
 `<hk-custom-html html="{{ … }}" css="{{ … }}" />` is the merchant's own markup and style block. The platform adds
 a **Custom HTML** section (`custom-html`) to every theme's editor, without the theme being edited or re-published,
 on `index`, `product`, `collection`, `search`, `page` and `404` (not `cart`, and never in a group). A theme may
-also place the tag itself. Themes never ship JavaScript, and this block does not change that: no script, no event
-handlers, no form controls.
+also place the tag itself. The merchant's HTML cannot carry JavaScript: no script, no event
+handlers, no form controls. A theme's own scripts are files loaded with [`<hk-script>`](#javascript).
 
 Both props are sanitised on the server. Like rich text, the HTML is **rebuilt**: nothing from the input is copied
 except text (decoded once, escaped again) and attribute values that passed their own check.

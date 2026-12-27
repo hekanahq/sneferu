@@ -1,3 +1,9 @@
+---
+title: "Build themes with AI agents"
+description: "Build Sneferu themes with AI coding agents: the AGENTS.md that sneferu init writes, the llms.txt docs, prompts to copy and how to review the result."
+type: how-to
+---
+
 # 22. Build themes with AI agents
 
 An AI coding agent (Claude Code, Codex, Cursor, Copilot and others) can build a
@@ -39,8 +45,8 @@ The theme's `AGENTS.md` is short and imperative. It lists:
    `push --dev-store` only when you ask for it.
 2. **The files**: what `theme.json`, the layout, templates, groups, sections,
    blocks, snippets, locales and assets are for.
-3. **The rules** the compiler enforces (allowed markup, no JavaScript, no form
-   controls, safe links) and the ones it cannot (everything merchant-editable,
+3. **The rules** the compiler enforces (allowed markup, JavaScript only through
+   `<hk-script>`, no form controls, safe links) and the ones it cannot (everything merchant-editable,
    both text directions, accessible sizes and contrast).
 4. **What done means**: `validate` clean, `format --check` clean, every page
    type checked in every locale at a desktop and a phone width.

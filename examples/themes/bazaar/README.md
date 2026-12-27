@@ -28,8 +28,8 @@ snippets/product-card       card: image, sale badge, title, option chips, price
 
 ## The offer banner
 
-There is no theme JavaScript, so a live countdown is not possible. The banner shows an
-editable "offer ends" label and a date text in a yellow slab, both settings of
+This theme shows no live countdown (the [`hk-countdown`](../../../docs/guide/17-cart-and-controllers.mdx#countdown-and-carousel) tag
+can add one). The banner shows an editable "offer ends" label and a date text in a yellow slab, both settings of
 `deals-hero`; clear the date to hide it.
 
 ```

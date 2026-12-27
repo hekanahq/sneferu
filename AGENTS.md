@@ -20,7 +20,8 @@ Docs: [hekana.dev](https://hekana.dev). Every page in one file:
 A theme is a folder: `.snf` templates (HTML with `hk-*` tags, `{{ }}` output
 and `{% if %}` / `{% for %}` / `{% render %}`), a `theme.json` manifest, locale
 files and CSS. Hekana compiles the source on its servers and renders every page
-of the store through it. A theme cannot run JavaScript.
+of the store through it. A theme can ship JavaScript, as ES modules in
+`assets/` loaded with `<hk-script>`.
 
 ### Workflow
 
@@ -73,12 +74,15 @@ The compiler enforces most of these, and `validate` names the one you broke.
    [docs/reference/tags.json](docs/reference/tags.json)). No `<script>`,
    `<style>`, `<link>`, `<iframe>` (use `hk-video` and `hk-map`), `<form>`, no
    `on*` attributes, no `{{ }}` inside `style="…"`, no `style` on `hk-*` tags.
-2. **No JavaScript, no form controls.** Behaviour comes from tags:
+2. **Tags first, then your own script. No form controls.** Behaviour comes from tags:
    `hk-search-form`, `hk-newsletter-form` and `hk-contact-form` (the only forms), `hk-variant-picker`, `hk-combined-listing`, `hk-add-to-cart`,
    `hk-cart-count`, `hk-cart-items`, `hk-cart-summary`, `hk-cart-drawer`,
    `hk-product-gallery`, `hk-pagination`, `hk-locale-switch`, `hk-countdown`,
    `hk-carousel`, `hk-menu-drawer` (the phone menu). Dropdowns and questions
-   open with `<details>`.
+   open with `<details>`. Only for what no tag does, load an ES module with
+   `<hk-script src="assets/name.js" />`: all scripts together at most 100 KB
+   gzipped (SN3086), and they never run on checkout, payment, order, account or
+   login pages. See [Adding JavaScript](https://hekana.dev/guide/adding-javascript).
 3. **Every page type.** A shippable theme has `templates/index`, `product`,
    `collection`, `search`, `cart`, `page` and `404`, and places the
    `announcement`, `header` and `footer` groups in `layout/theme.snf`. A
@@ -109,7 +113,7 @@ The compiler enforces most of these, and `validate` names the one you broke.
 7. **Fonts and assets.** Fonts come from `tokens.fonts`, from the
    [catalogue](https://hekana.dev/guide/styling-and-responsive#fonts) (Cairo,
    IBM Plex Sans Arabic, Tajawal, Almarai, Readex Pro and others cover Arabic).
-   Font and script files in `assets/` are not served. Bundled images go through
+   Font files in `assets/` are not served; a `.js` file is, when an `<hk-script>` loads it. Bundled images go through
    `asset_url('file.webp')`, at most 2 MB each, compressed (WebP or AVIF).
 8. **Images.** Product images through `hk-image`, `hk-product-card`,
    `hk-product-gallery` or `| img: <width>`, which carry `srcset`. Every image
@@ -138,7 +142,7 @@ The compiler enforces most of these, and `validate` names the one you broke.
 | Symptom | Fix |
 | - | - |
 | SN2004 unknown property | The prop is not on that tag. Check the tag reference; style with `class` and CSS instead |
-| SN2001 element not allowed | `button`, `input`, `form`, `script`, `style` are not allowed. Use `hk-button` (a link), `hk-search-form`, `hk-add-to-cart` |
+| SN2001 element not allowed | `button`, `input`, `form`, `script`, `style` are not allowed. Use `hk-button` (a link), `hk-search-form`, `hk-add-to-cart`; load a script with `<hk-script>` |
 | SN2009 `{{ }}` in `style` | Use a class, a `data-*` attribute plus CSS, a tag prop or a token |
 | SN2020 `{% if %}` inside an attribute value | Directives wrap elements, not attribute values. Use `class="btn btn-{{ block.settings.style }}"` with a select setting, or put the `{% if %}` around two versions of the element |
 | A link on an English page goes to the Arabic page | Wrap it: `href="{{ url(section.settings.link) }}"` |
