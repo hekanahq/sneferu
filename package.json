@@ -16,6 +16,7 @@
     "release": "node scripts/sync-short-names.mjs --check && pnpm build && changeset publish && node scripts/sync-short-names.mjs --publish",
     "docs:tags": "pnpm --filter @hekana/sneferu-core build && tsx scripts/gen-tag-docs.ts",
     "docs:filters": "tsx scripts/gen-filter-docs.ts",
+    "docs:validate-themes": "node scripts/validate-examples.mjs",
     "docs:shots": "pnpm build && tsx scripts/docs-shots.ts",
     "gen:default-theme": "tsx scripts/gen-default-theme.ts"
   },
