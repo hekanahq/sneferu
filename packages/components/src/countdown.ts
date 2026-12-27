@@ -37,7 +37,7 @@ const UNITS = [['d', 'days', 'showDays'], ['h', 'hours', null], ['m', 'minutes',
 /**
  * A countdown to an end time. The page prints the boxes with dashes; the platform script fills in
  * the days, hours, minutes and seconds every second, and shows the ended text (or hides the
- * countdown) when the time is up. Themes cannot run JavaScript, so this is how a theme counts down.
+ * countdown) when the time is up. It needs no theme script.
  */
 export const hkCountdown: HkTag = {
   name: 'hk-countdown', version: 1, category: 'ui',

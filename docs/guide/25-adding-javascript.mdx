@@ -5,9 +5,9 @@ a size guide, a sticky bar. Scripts are plain ES modules in `assets/`, loaded wi
 `<hk-script>`, and they talk to the store through one small, versioned API,
 `window.hekana`.
 
-Scripts are opt-in and fenced. Read [the rules](#the-rules) before you start: there
-is no JavaScript on the checkout, there is a size budget, and a script that fails
-never breaks the page.
+Scripts are opt-in and fenced. Read [the rules](#the-rules) before you start: they
+never run on checkout, payment, order, account or sign-in pages, all of a theme's
+scripts together may be 100 KB gzipped, and a script that fails never breaks the page.
 
 Everything the built-in components already do (the cart drawer, the variant
 picker, the carousel, the countdown) needs no script. Reach for JavaScript only
@@ -61,9 +61,9 @@ Imports of `https://` URLs are left as they are and checked against
 
 ## The rules
 
-**Where scripts do not run.** Never on the checkout or payment pages, on order
-confirmation with a payment, on login and registration, or on any page with a card
-or wallet field. On those pages the platform renders no `<hk-script>`, does not
+**Where scripts do not run.** Never on checkout, payment, order, gift card, account,
+affiliate, login or registration pages, or on any page that shows the checkout form
+(`hk-inline-checkout`). On those pages the platform renders no `<hk-script>`, does not
 install `window.hekana`, and does not allow your hosts in its content security
 policy. This is enforced on the server; there is nothing a theme can do to change it.
 Add `?hk_safe=1` to any store URL to see the page without theme scripts, and a store
@@ -210,15 +210,17 @@ In a template, `{% if request.design_mode %}` is true only while the theme edito
 Template, in a section:
 
 ```sneferu
-<div class="photo-slider" data-photo-slider>
-  <img src="{{ asset_url('slide-1.jpg') }}" alt="" />
-  <img src="{{ asset_url('slide-2.jpg') }}" alt="" />
-  <img src="{{ asset_url('slide-3.jpg') }}" alt="" />
-  <button type="button" data-prev aria-label="{{ 'previous' | t }}"></button>
-  <button type="button" data-next aria-label="{{ 'next' | t }}"></button>
+<div class="photo-slider" data-photo-slider data-previous="{{ t('previous') }}" data-next="{{ t('next') }}">
+  <img src="{{ asset_url('slide-1.jpg') }}" alt="" width="1200" height="800" />
+  <img src="{{ asset_url('slide-2.jpg') }}" alt="" width="1200" height="800" />
+  <img src="{{ asset_url('slide-3.jpg') }}" alt="" width="1200" height="800" />
 </div>
 <hk-script src="assets/photo-slider.js" load="visible" />
 ```
+
+`<button>` is not allowed in a template (SN2001), so the script makes the two buttons. Without the script the
+visitor sees the pictures one under another and no dead buttons. Add `previous` and `next` to every file in
+`locales/`.
 
 `assets/photo-slider.js`:
 
@@ -226,21 +228,23 @@ Template, in a section:
 const slider = (root) => {
   const slides = [...root.querySelectorAll('img')];
   if (slides.length < 2) return () => {};
-  const rtl = hekana.direction === 'rtl';
   let i = 0;
   const show = (n) => {
     i = (n + slides.length) % slides.length;
     slides.forEach((s, k) => { s.hidden = k !== i; });
   };
-  const step = (d) => show(i + (rtl ? -d : d));
-  const next = root.querySelector('[data-next]');
-  const prev = root.querySelector('[data-prev]');
-  const onNext = () => step(1);
-  const onPrev = () => step(-1);
-  next.addEventListener('click', onNext);
-  prev.addEventListener('click', onPrev);
+  const step = (d) => show(i + d);
+  const button = (label, d) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.addEventListener('click', () => step(d));
+    root.append(b);
+    return b;
+  };
+  const buttons = [button(root.dataset.previous, -1), button(root.dataset.next, 1)];
   show(0);
-  return () => { next.removeEventListener('click', onNext); prev.removeEventListener('click', onPrev); };
+  return () => { buttons.forEach((b) => b.remove()); slides.forEach((s) => { s.hidden = false; }); };
 };
 
 const live = new WeakMap();

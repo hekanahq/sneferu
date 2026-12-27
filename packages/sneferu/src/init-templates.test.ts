@@ -59,6 +59,10 @@ describe('sneferu init --template', () => {
       const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
       expect(agents).toContain('npx sneferu');
       expect(agents).toContain('https://hekana.dev/llms-full.txt');
+      // themes can ship JavaScript: the file must say how, and never that they cannot
+      expect(agents).toContain('<hk-script src="assets/name.js" />');
+      expect(agents).toContain('100 KB gzipped');
+      expect(agents).not.toMatch(/no javascript|cannot (run|ship) javascript/i);
       expect(readFileSync(join(dir, 'CLAUDE.md'), 'utf8')).toContain('@AGENTS.md');
       expect(loadTheme(dir).map((f) => f.path).filter((p) => /agents|claude/i.test(p))).toEqual([]);
       expect(runValidate(dir).ok).toBe(true);

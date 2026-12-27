@@ -42,7 +42,7 @@ developer. Reserved slugs: `starter`, `hekana`, `default`, `admin`, `official`, 
 | [`@hekana/sneferu-compiler`](https://www.npmjs.com/package/@hekana/sneferu-compiler) | Compiles a theme folder into one artifact; theme migrations |
 | [`@hekana/sneferu-runtime`](https://www.npmjs.com/package/@hekana/sneferu-runtime) | Renders a compiled artifact with store data |
 | [`@hekana/sneferu-components`](https://www.npmjs.com/package/@hekana/sneferu-components) | The built-in `hk-*` components and icons |
-| [`@hekana/sneferu-controllers`](https://www.npmjs.com/package/@hekana/sneferu-controllers) | Variant picker, add to cart and cart drawer, with no theme JavaScript |
+| [`@hekana/sneferu-controllers`](https://www.npmjs.com/package/@hekana/sneferu-controllers) | Variant picker, add to cart and cart drawer, with no script to write |
 | [`@hekana/sneferu-templates-default`](https://www.npmjs.com/package/@hekana/sneferu-templates-default) | The default theme `init` starts from |
 | [`@hekana/sneferu-check`](packages/check) | The theme checks, shared by the CLI and the editor |
 | [`@hekana/prettier-plugin-sneferu`](https://www.npmjs.com/package/@hekana/prettier-plugin-sneferu) | Prettier plugin for `.snf` / `.sneferu` files |
@@ -112,7 +112,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 14. [Icons and search](docs/guide/14-icons-and-search.mdx): `hk-icon` with the bundled Lucide set, icons in buttons, right-to-left mirroring; `hk-search-form`, the only form a theme can render
 15. [Images and assets](docs/guide/15-images-and-assets.mdx): which assets the store serves, `asset_url()`, images in CSS, SVG rules, responsive images with `srcset`
 16. [Page types](docs/guide/16-page-types.mdx): `product`, `collection`, `search`, `cart`, `page` and `404` templates, alternates such as `product.codes`, and the objects each one has in scope (`product`, `collection`, `paginate`, `search`, `page`, `request`, `localization`)
-17. [Cart and controllers](docs/guide/17-cart-and-controllers.mdx): `@hekana/sneferu-controllers`, the variant picker, add to cart and the cart drawer, with no theme JavaScript
+17. [Cart and controllers](docs/guide/17-cart-and-controllers.mdx): `@hekana/sneferu-controllers`, the variant picker, add to cart and the cart drawer, with no script to write
 18. [Header, footer and section groups](docs/guide/18-section-groups.mdx): shared groups placed in the layout and edited once for the whole store
 19. [Make everything editable](docs/guide/19-make-everything-editable.mdx): where every word, link, image and colour of a theme comes from
 20. [Menus](docs/guide/20-menus.mdx): `menu('main')` and the `menu` setting: the store's navigation in the header and footer, with the active link marked

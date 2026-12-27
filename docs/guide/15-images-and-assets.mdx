@@ -6,16 +6,17 @@ phone.
 
 ## What the store serves
 
-Only **images** in `assets/` are served on a live store:
+A live store serves **images** and the **scripts your theme loads** from `assets/`:
 
 | Served | Not served |
 | - | - |
-| `.png`, `.jpg`/`.jpeg`, `.webp`, `.avif`, `.gif`, `.svg` | `.js`, `.woff`/`.woff2`/`.ttf`/`.otf`, `.ico` |
+| `.png`, `.jpg`/`.jpeg`, `.webp`, `.avif`, `.gif`, `.svg` | `.woff`/`.woff2`/`.ttf`/`.otf`, `.ico` |
+| a `.js` file that an `<hk-script>` loads (see [Adding JavaScript](25-adding-javascript.mdx)) | any other `.js` file (warning SN3088) |
 
 Theme CSS (`assets/*.css`) is compiled into the page, so it is not served as a
-file either. Fonts, scripts and icons in `assets/` still pass `sneferu
-validate` so existing themes keep compiling, but each one produces the warning
-[SN3034](../diagnostics.mdx): `asset 'assets/app.js' is not served on the
+file either. Fonts and `.ico` files in `assets/` still pass `sneferu
+validate`, but each one produces the warning
+[SN3034](../diagnostics.mdx): `asset 'assets/brand.woff2' is not served on the
 store (only images and scripts loaded by <hk-script> are)`. When you push, the server repeats the warning as
 `HK2_ASSET_NOT_SERVED`. Use `tokens.fonts` for fonts and `hk-icon` or inline
 SVG for icons.
