@@ -102,7 +102,7 @@ repo's [AGENTS.md](AGENTS.md) has the full workflow. Prompts to start from:
 4. [Data and expressions](docs/guide/04-data-and-expressions.mdx): scope, lookups, filters, truthiness, loops
 5. [Styling and responsive](docs/guide/05-styling-and-responsive.mdx): tokens, theme CSS, breakpoints, RTL
 6. [Security and limits](docs/guide/06-security-and-limits.mdx): allow-list, URLs, render budgets
-7. [Publishing](docs/guide/07-publishing.mdx): `sneferu push`, versions, dev store, review
+7. [Publish a theme](docs/guide/07-publishing.mdx): `sneferu push`, versions, dev store, review
 8. [Cookbook](docs/guide/08-cookbook.mdx): announcement bar, hero, feature row, product grid, subscription plans, each with a picture of the result
 9. [Get an API key](docs/guide/09-get-an-api-key.mdx): developer access, `sneferu login`, `HEKANA_TOKEN` for CI
 10. [Format your theme](docs/guide/10-format-your-theme.mdx): `sneferu format`, `@hekana/prettier-plugin-sneferu`, VS Code format on save
