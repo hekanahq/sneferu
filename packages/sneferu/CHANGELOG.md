@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.14.2
+
+### Patch Changes
+
+- 2f30234: Add the merchant-only checkout background settings `background_image` (image), `background_mode` (`none`, `cover` or `side_panel`, default `none`) and `background_overlay` (0 to 90, step 5, default 55). They are in `CHECKOUT_SETTING_IDS`, the editor schema and the defaults, and a theme.json `checkout` block that sets them is dropped (SN3051), like `logo_image`.
+- ddd9c64: Add the `shipping_estimate` checkout setting (`on` or `off`, default `on`): the platform's switch for the shipping line on the product page and the cart estimate. It is in `CHECKOUT_SETTING_IDS`, the editor schema, the defaults, and theme.json `checkout` validation, so the SDK and the platform list the same ids in the same order.
+- f346929: The AGENTS.md that `sneferu init` writes no longer says themes cannot ship JavaScript. It explains `<hk-script>`, the 100 KB gzipped budget and the pages where scripts never run, and lists the newsletter and contact form tags.
+- Updated dependencies [2f30234]
+- Updated dependencies [ddd9c64]
+- Updated dependencies [a7fb23c]
+- Updated dependencies [7d7fa8c]
+- Updated dependencies
+  - @hekana/sneferu-core@0.14.2
+  - @hekana/sneferu-compiler@0.14.2
+  - @hekana/sneferu-controllers@0.14.2
+  - @hekana/sneferu-check@0.14.2
+  - @hekana/sneferu-components@0.14.2
+  - @hekana/sneferu-runtime@0.14.2
+  - @hekana/sneferu-templates-default@0.14.2
+  - @hekana/prettier-plugin-sneferu@0.14.2
+
 ## 0.14.1
 
 ### Patch Changes

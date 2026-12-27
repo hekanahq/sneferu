@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.2
+
+### Patch Changes
+
+- a7fb23c: The product gallery follows the variant and colour photo: picking a colour (or a full variant) with a photo brings it up, matching the same file under another size or origin, showing it as an extra slide when the gallery does not list it, scrolling to it in a stacked gallery, and applying the preselected variant on first load.
+- 7d7fa8c: The gallery also follows a colour picked before the size: it shows the one photo every variant of that colour shares, even when the colour swatch itself carries no image.
+- Register the `product-options` and `product-personalization` app blocks. A cart line shows its personalization and an Edit button.
+
 ## 0.14.1
 
 ## 0.14.0

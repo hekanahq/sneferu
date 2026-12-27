@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.2
+
+### Patch Changes
+
+- Updated dependencies [2f30234]
+- Updated dependencies [ddd9c64]
+  - @hekana/sneferu-compiler@0.14.2
+
 ## 0.14.1
 
 ### Patch Changes
