@@ -87,6 +87,7 @@ product.id  product.handle  product.title  product.url
 product.price  product.compare_at  product.price_min  product.price_max   (minor units: piastres)
 product.available                  false when every variant is sold out
 product.image  product.images      image objects { url, srcset?, alt?, width?, height? }
+product.video                      { url } of the product's video, or absent / null
 product.description                sanitised HTML: print with <hk-rich-text>
 product.excerpt  product.kind  product.digital_kind  product.tags  product.category
 product.options                    [{ name, values: [string] }]
@@ -145,6 +146,24 @@ image.
 ```html
 <hk-product-gallery product="{{ product }}" layout="thumbs-side" zoom="true" />
 ```
+
+### Product video
+
+When `product.video.url` is set (`https:` or a path on the store; MP4, WebM or
+MOV), the gallery adds it as the last slide and the last thumbnail, so image
+positions and the first image's loading priority do not change. The player has
+controls, never plays by itself and downloads nothing before the shopper presses
+play. The first image is its poster and gives it its shape (square when the image
+has no `width` and `height`). Moving to another image pauses it, and the
+full-screen view shows images only. In the `stacked` layout it is the last block.
+It is left out when the product has no image, and with `thumbnails="false"` in
+the other two layouts, where nothing could open it.
+
+The classes are `sn-gallery-video` on the slide (with a `<video>` inside),
+`sn-gallery-thumb-video` on its thumbnail link and `sn-gallery-play` on the play
+mark. A theme that rounds or tints `.sn-gallery-main img` may want the same on
+`.sn-gallery-video video`. The thumbnail and player label is the `product_video`
+locale key.
 
 ## Pagination and language switch
 

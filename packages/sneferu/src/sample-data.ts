@@ -1,6 +1,7 @@
 import { defaultUrl, type RenderContext } from '@hekana/sneferu-runtime';
 import { pickVariant, srcsetOf } from '@hekana/sneferu-components';
 import { devUrl, PAGES } from './dev-routes';
+import { SAMPLE_VIDEO_PATH } from './sample-video';
 
 /** Sample catalogue for `sneferu dev`, in the language the page renders in. */
 const TITLES = {
@@ -85,6 +86,7 @@ export const sampleProduct = (locale: 'ar' | 'en', i: number, responsive = false
     price_min: Math.min(...prices),
     price_max: Math.max(...prices),
     image: images[0]!,
+    ...(i === 1 ? { video: { url: SAMPLE_VIDEO_PATH } } : {}),
     images,
     available: variants.some((v) => v.available),
     /** Sanitised HTML: print it with <hk-rich-text html="{{ product.description }}" />. */

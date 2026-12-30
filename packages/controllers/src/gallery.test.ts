@@ -148,3 +148,57 @@ describe('gallery follows the variant image', () => {
     });
   });
 });
+
+describe('gallery with a video', () => {
+  const withVideo = (layout = '') => `<div id="wrap"><div class="${layout}" data-hk-controller="gallery" data-hk-product="P1">
+ <div class="sn-gallery-main">
+  <figure id="v0" data-hk-slide="0" data-hk-src="https://x.test/a.png"><a data-hk-zoom="0" href="https://x.test/a.png"><img src="https://x.test/a.png"></a></figure>
+  <figure id="v1" data-hk-slide="1" data-hk-src="https://x.test/b.png"><a data-hk-zoom="1" href="https://x.test/b.png"><img src="https://x.test/b.png"></a></figure>
+  <figure id="v2" data-hk-slide="2" data-hk-video><video src="https://x.test/a.mp4"></video></figure></div>
+ <ul><li><a href="#v0" data-hk-thumb="0" aria-current="true">1</a></li><li><a href="#v1" data-hk-thumb="1">2</a></li><li><a href="#v2" data-hk-thumb="2">3</a></li></ul>
+ <dialog data-hk-lightbox><p class="sn-lightbox-count"></p><button data-hk-prev></button><button data-hk-next></button><div><div class="sn-lightbox-stage"><img alt=""></div></div></dialog></div></div>`;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const click = (s: string) => $(s).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  const image = (url: string) => $('#v0').dispatchEvent(new CustomEvent('hk:variant-change', { bubbles: true, detail: { productId: 'P1', variant: { image: url } } }));
+  const start = (layout = '') => {
+    document.body.innerHTML = withVideo(layout);
+    let paused = 0;
+    $<HTMLVideoElement>('video').pause = () => { paused++; };
+    return { td: startControllers(document.body, makeHost().host), paused: () => paused };
+  };
+
+  it('opens from its thumbnail and pauses when left, by thumbnail, arrow or variant photo', () => {
+    const { td, paused } = start();
+    click('[data-hk-thumb="2"]');
+    expect($('#v2').classList.contains('sn-active')).toBe(true);
+    const before = paused();
+    click('[data-hk-thumb="0"]');
+    expect(paused()).toBe(before + 1);
+    click('[data-hk-thumb="2"]');
+    $('[data-hk-thumb="2"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    expect($('#v1').classList.contains('sn-active')).toBe(true);
+    expect(paused()).toBe(before + 2);
+    click('[data-hk-thumb="2"]');
+    image('https://x.test/a.png');
+    expect($('#v0').classList.contains('sn-active')).toBe(true);
+    expect(paused()).toBe(before + 3);
+    td();
+  });
+
+  it('is not part of the full-screen view, including after a variant photo from outside the gallery', () => {
+    const { td } = start();
+    image('https://x.test/z.png');
+    const extra = $('[data-hk-extra]');
+    expect(extra.nextElementSibling).toBe($('#v2'));
+    expect(document.querySelector('[data-hk-thumb][aria-current]')).toBeNull();
+    click('[data-hk-extra] [data-hk-zoom]');
+    expect($('.sn-lightbox-count').textContent).toBe('3 / 3');
+    expect($<HTMLImageElement>('.sn-lightbox-stage img').src).toBe('https://x.test/z.png');
+    click('[data-hk-next]');
+    expect($('.sn-lightbox-count').textContent).toBe('1 / 3');
+    click('[data-hk-prev]');
+    $('dialog').dispatchEvent(new Event('close'));
+    expect(extra.classList.contains('sn-active')).toBe(true);
+    td();
+  });
+});

@@ -3,7 +3,7 @@ import { tagIcon } from './icon';
 import { passthrough } from './attrs';
 import { pickVariant, srcsetOf } from './image-src';
 import { COMMERCE_STRINGS, str } from './strings';
-import { imagesOf, productId, productObject } from './product-view';
+import { imagesOf, productId, productObject, videoOf } from './product-view';
 
 const L = (ar: string, en: string) => ({ ar, en });
 const LAYOUTS = ['thumbs-below', 'thumbs-side', 'stacked'] as const;
@@ -27,6 +27,13 @@ export const GALLERY_CSS = [
 ].join('');
 
 /** The full-screen view `zoom` adds: a dark modal with the image, previous/next, a count and a zoom toggle. */
+/** Added only to a gallery that has a video. */
+export const GALLERY_VIDEO_CSS = [
+  '.sn-gallery-video video{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:var(--hk-radius,0);background:var(--hk-color-surface,transparent)}',
+  '.sn-gallery-thumbs a.sn-gallery-thumb-video{position:relative}',
+  '.sn-gallery-play{position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;pointer-events:none}',
+].join('');
+
 export const LIGHTBOX_CSS = [
   '.sn-gallery-zoom{display:block;cursor:zoom-in}',
   '.sn-lightbox{position:fixed;inset:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0;border:0;background:rgb(0 0 0/.92);color:#fff;overflow:hidden}',
@@ -81,9 +88,26 @@ export const hkProductGallery: HkTag = {
         + '</figure>';
     }).join('');
     const label = str(c, 'image');
-    const thumbs = images.length > 1 && p.thumbnails !== false
+    // The video is the last slide and thumbnail, so image numbers do not move. Without thumbnails
+    // only the stacked layout can show it, so the other layouts leave it out.
+    const video = layout === 'stacked' || p.thumbnails !== false ? videoOf(prod) : null;
+    let videoSlide = '';
+    let videoThumb = '';
+    if (video) {
+      (c.cssOnce ?? c.css)(GALLERY_VIDEO_CSS);
+      const { ref, width, height } = images[0]!;
+      if (width && height) c.css(`.sn-${c.id} .sn-gallery-video video{aspect-ratio:${width}/${height}}`);
+      const n = images.length;
+      const name = str(c, 'product_video');
+      videoSlide = `<figure class="sn-gallery-slide sn-gallery-video" id="${gid}-${n}" data-hk-slide="${n}" data-hk-video>`
+        + `<video src="${escapeAttr(video.url)}" controls playsinline preload="none" poster="${escapeAttr(pickVariant(ref, 960))}" aria-label="${escapeAttr(title ? `${name}: ${title}` : name)}"></video></figure>`;
+      videoThumb = `<li><a class="sn-gallery-thumb-video" href="#${gid}-${n}" data-hk-thumb="${n}" aria-label="${escapeAttr(name)}">`
+        + `<img src="${escapeAttr(pickVariant(ref, 160))}" width="80" height="80" alt="" loading="lazy" decoding="async">`
+        + `<span class="sn-gallery-play">${tagIcon(c, 'play', 18, 2)}</span></a></li>`;
+    }
+    const thumbs = (images.length > 1 || video) && p.thumbnails !== false
       ? `<ul class="sn-gallery-thumbs">${images.map((im, n) => `<li><a href="#${gid}-${n}" data-hk-thumb="${n}" aria-label="${escapeAttr(`${label} ${n + 1}`)}"${n === 0 ? ' aria-current="true"' : ''}>`
-        + `<img src="${escapeAttr(pickVariant(im.ref, 160))}" width="80" height="80" alt="" loading="lazy" decoding="async"></a></li>`).join('')}</ul>`
+        + `<img src="${escapeAttr(pickVariant(im.ref, 160))}" width="80" height="80" alt="" loading="lazy" decoding="async"></a></li>`).join('')}${videoThumb}</ul>`
       : '';
     const btn = (cls: string, attr: string, key: string, icon: string) =>
       `<button type="button"${cls ? ` class="${cls}"` : ''} ${attr} aria-label="${escapeAttr(str(c, key))}">${tagIcon(c, icon, 22, 2)}</button>`;
@@ -97,6 +121,6 @@ export const hkProductGallery: HkTag = {
         + '</dialog>'
       : '';
     const x = passthrough(p);
-    return `<div class="sn-${c.id} sn-gallery sn-gallery-${layout}${x.cls}"${x.attrs} data-hk-controller="gallery" data-hk-product="${escapeAttr(productId(prod))}"><div class="sn-gallery-main">${slides}</div>${thumbs}${lightbox}</div>`;
+    return `<div class="sn-${c.id} sn-gallery sn-gallery-${layout}${x.cls}"${x.attrs} data-hk-controller="gallery" data-hk-product="${escapeAttr(productId(prod))}"><div class="sn-gallery-main">${slides}${videoSlide}</div>${thumbs}${lightbox}</div>`;
   },
 };

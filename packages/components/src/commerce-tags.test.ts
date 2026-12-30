@@ -398,3 +398,55 @@ describe('hk-variant-picker swatches', () => {
     expect(cfg.options[1]!.swatches).toHaveLength(2);
   });
 });
+
+describe('hk-product-gallery video', () => {
+  const clip = { url: 'https://cdn.x/a.mp4' };
+  const sized = (n: number) => ({ url: `https://cdn.x/${n}.png`, width: 800, height: 600 });
+  const two = (extra: Record<string, unknown> = {}) => ({ id: 'p1', title: 'Card', images: [sized(1), sized(2)], ...extra });
+  const gallery = (p: unknown, props: Record<string, unknown> = {}, o: Parameters<typeof run>[2] = {}) => run('hk-product-gallery', { product: p, ...props }, o);
+
+  it('prints the same bytes as before for a product without a video', () => {
+    const before = '<div class="sn-c1 sn-gallery sn-gallery-thumbs-below" data-hk-controller="gallery" data-hk-product="p1"><div class="sn-gallery-main"><figure class="sn-gallery-slide sn-active" id="hk-g-c1-0" data-hk-slide="0" data-hk-src="https://cdn.x/1.png"><img src="https://cdn.x/1.png" width="800" height="600" alt="Card" decoding="async" fetchpriority="high"></figure><figure class="sn-gallery-slide" id="hk-g-c1-1" data-hk-slide="1" data-hk-src="https://cdn.x/2.png"><img src="https://cdn.x/2.png" width="800" height="600" alt="Card" decoding="async" loading="lazy"></figure></div><ul class="sn-gallery-thumbs"><li><a href="#hk-g-c1-0" data-hk-thumb="0" aria-label="Image 1" aria-current="true"><img src="https://cdn.x/1.png" width="80" height="80" alt="" loading="lazy" decoding="async"></a></li><li><a href="#hk-g-c1-1" data-hk-thumb="1" aria-label="Image 2"><img src="https://cdn.x/2.png" width="80" height="80" alt="" loading="lazy" decoding="async"></a></li></ul></div>';
+    const plain = gallery(two());
+    expect(plain.html).toBe(before);
+    for (const video of [null, undefined, {}, { url: '' }, { url: 'javascript:alert(1)' }, { url: '//evil.test/a.mp4' }, { url: 'http://cdn.x/a.mp4' }, 'https://cdn.x/a.mp4']) {
+      expect(gallery(two({ video }))).toEqual(plain);
+    }
+    expect(plain.css).not.toContain('video');
+  });
+
+  it('adds the video as the last slide and thumbnail, never autoplaying', () => {
+    const { html, css } = gallery(two({ video: clip }));
+    expect(html).toContain('</figure><figure class="sn-gallery-slide sn-gallery-video" id="hk-g-c1-2" data-hk-slide="2" data-hk-video><video src="https://cdn.x/a.mp4" controls playsinline preload="none" poster="https://cdn.x/1.png" aria-label="Product video: Card"></video></figure></div>');
+    expect(html).toContain('<li><a class="sn-gallery-thumb-video" href="#hk-g-c1-2" data-hk-thumb="2" aria-label="Product video"><img src="https://cdn.x/1.png" width="80" height="80" alt="" loading="lazy" decoding="async"><span class="sn-gallery-play"><svg ');
+    expect(html).not.toMatch(/autoplay|<source|video\/quicktime/);
+    expect(html.match(/fetchpriority="high"/g)).toHaveLength(1);
+    expect(css).toContain('.sn-gallery-video video{display:block;width:100%');
+    expect(css).toContain('.sn-c1 .sn-gallery-video video{aspect-ratio:800/600}');
+  });
+
+  it('shows thumbnails for one image and a video, and a square frame when the image has no size', () => {
+    const { html, css } = gallery({ id: 'p1', title: 'Card', images: [{ url: '/1.png' }], video: { url: '/uploads/a.mov' } });
+    expect(html.match(/data-hk-thumb=/g)).toHaveLength(2);
+    expect(html).toContain('<video src="/uploads/a.mov" controls playsinline preload="none" poster="/1.png"');
+    expect(css).toContain('aspect-ratio:1/1');
+    expect(css).not.toContain('.sn-c1 .sn-gallery-video');
+  });
+
+  it('keeps the video out of the full-screen view', () => {
+    const { html } = gallery(two({ video: clip }), { zoom: true });
+    expect(html.match(/data-hk-zoom="/g)).toHaveLength(2);
+    expect(html).toContain('<div class="sn-lightbox-stage"><img src="https://cdn.x/1.png"');
+  });
+
+  it('puts it last when stacked, and leaves it out where nothing could open it', () => {
+    expect(gallery(two({ video: clip }), { layout: 'stacked', thumbnails: false }).html).toContain('data-hk-video>');
+    expect(gallery(two({ video: clip }), { thumbnails: false })).toEqual(gallery(two(), { thumbnails: false }));
+    expect(gallery({ id: 'p1', images: [], video: clip }).html).toBe('');
+  });
+
+  it('labels it in Arabic, and takes the theme locale word first', () => {
+    expect(gallery(two({ video: clip }), {}, { locale: 'ar' }).html).toContain('aria-label="فيديو المنتج: Card"');
+    expect(gallery(two({ video: clip }), {}, { t: { product_video: 'Demo' } }).html).toContain('aria-label="Demo: Card"');
+  });
+});
