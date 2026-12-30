@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0
+
+### Patch Changes
+
+- Updated dependencies [765146c]
+  - @hekana/sneferu-core@0.15.0
+  - @hekana/sneferu-templates-default@0.15.0
+
 ## 0.14.2
 
 ### Patch Changes
