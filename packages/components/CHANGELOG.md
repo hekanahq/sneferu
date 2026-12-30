@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.15.0
+
+### Minor Changes
+
+- 765146c: `hk-product-gallery` shows an optional product video (`product.video.url`) as its last slide and thumbnail: controls, no autoplay, the first image as poster, paused when the shopper moves on. A product without a video renders the same HTML as before. `sneferu dev` gives one sample product a short generated video.
+
+  `hk-video` now plays `.mov` files.
+
+### Patch Changes
+
+- Updated dependencies [765146c]
+  - @hekana/sneferu-core@0.15.0
+
 ## 0.14.2
 
 ### Patch Changes
