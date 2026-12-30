@@ -13,7 +13,7 @@ describe('sample data', () => {
   it('products have the theme product shape (spec A3)', () => {
     for (const locale of ['ar', 'en'] as const) {
       for (const p of sampleProducts(locale)) {
-        expect(Object.keys(p).sort()).toEqual(['available', 'category', 'compare_at', 'description', 'digital_kind', 'excerpt', 'handle', 'has_variants', 'id', 'image', 'images', 'kind', 'max_quantity', 'min_quantity', 'options', 'price', 'price_max', 'price_min', 'quantity_step', 'selected_variant', 'tags', 'title', 'url', 'variants']);
+        expect(Object.keys(p).filter((k) => k !== 'video').sort()).toEqual(['available', 'category', 'compare_at', 'description', 'digital_kind', 'excerpt', 'handle', 'has_variants', 'id', 'image', 'images', 'kind', 'max_quantity', 'min_quantity', 'options', 'price', 'price_max', 'price_min', 'quantity_step', 'selected_variant', 'tags', 'title', 'url', 'variants']);
         expect(sanitizeRichText(p.description)).toBe(p.description);
         expect(p.description).toContain('<strong>');
         expect(p.excerpt.length).toBeLessThanOrEqual(200);
@@ -24,6 +24,7 @@ describe('sample data', () => {
         for (const t of p.tags) expect(t.length).toBeLessThanOrEqual(40);
       }
     }
+    expect(sampleProducts('en').filter((p) => 'video' in p).map((p) => p.handle)).toEqual(['sample-2']);
     expect(sampleProduct('en', 0).category).toEqual({ handle: 'gift-cards', title: 'Gift cards', url: '/en/category/gift-cards' });
     expect(sampleProduct('ar', 4)).toMatchObject({ digital_kind: 'manual', category: { handle: 'subscriptions', url: '/category/subscriptions' } });
     expect(sampleProduct('en', 1).category).toBeNull();

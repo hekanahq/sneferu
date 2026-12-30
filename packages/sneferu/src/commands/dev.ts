@@ -19,6 +19,7 @@ import { appBlockPlaceholder, checkoutEmbedPlaceholder, devPage } from '../dev-p
 import { controllersBundle, devHostScript } from '../dev-controllers';
 import { fetchStoreData, type StoreSample } from '../store-data';
 import { RELATED_COLLECTION, plainNotFound, relatedProducts, resolveDevRoute, splitLocale } from '../dev-routes';
+import { SAMPLE_VIDEO_PATH, sampleVideo } from '../sample-video';
 
 const TYPES: Record<string, string> = { '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 
@@ -144,6 +145,11 @@ export async function startDev(dir: string, port: number, opts: { data?: string;
       }
       // WHATWG URL folds %2e%2e dot-segments, so take the raw path for assets
       const rawPath = (req.url ?? '/').split(/[?#]/)[0] ?? '/';
+      if (rawPath === SAMPLE_VIDEO_PATH) {
+        const video = sampleVideo(req.headers.range);
+        res.writeHead(video.status, video.headers).end(video.body);
+        return;
+      }
       if (rawPath.startsWith('/__assets/')) {
       const bundled = bundledScripts.get(`assets/${rawPath.slice('/__assets/'.length)}`);
       if (bundled) { res.writeHead(200, { 'content-type': 'text/javascript' }).end(bundled); return; }

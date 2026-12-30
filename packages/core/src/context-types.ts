@@ -27,6 +27,8 @@ export interface ThemeProduct {
   id: string; title: string; handle: string; url: string;
   price: number; compare_at: number | null; price_min: number; price_max: number; available: boolean;
   image: ThemeImage | null; images: ThemeImage[];
+  /** An optional product video; absent or null when the product has none. */
+  video?: { url: string } | null;
   /** Sanitised HTML; print it with <hk-rich-text>. */
   description: string; excerpt: string;
   kind: 'physical' | 'digital'; digital_kind: 'code' | 'file' | 'manual' | null;

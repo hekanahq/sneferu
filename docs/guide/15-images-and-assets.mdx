@@ -142,7 +142,8 @@ load lazily: the frame waits until it is near the screen.
 
 `src` takes a YouTube link (`watch?v=`, `youtu.be/`, `shorts/`, `live/`, `embed/`), a Vimeo
 link (`vimeo.com/<id>`, an unlisted `vimeo.com/<id>/<hash>`, `player.vimeo.com/video/<id>`) or a
-video file (`https:` or a store path ending in `.mp4`, `.m4v`, `.webm`, `.ogg` or `.ogv`). Only
+video file (`https:` or a store path ending in `.mp4`, `.m4v`, `.webm`, `.mov`, `.ogg` or `.ogv`;
+a `.mov` plays only where the browser supports its codec, and H.264 is the safe one). Only
 the video's id is read from a YouTube or Vimeo link; the player address is rebuilt from it, on
 `www.youtube-nocookie.com` for YouTube and with do-not-track for Vimeo. Any other address
 prints nothing.

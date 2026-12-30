@@ -23,6 +23,7 @@ export const COMMERCE_STRINGS: S = {
   zoom: { ar: 'تكبير', en: 'Zoom' },
   previous_image: { ar: 'الصورة السابقة', en: 'Previous image' },
   next_image: { ar: 'الصورة التالية', en: 'Next image' },
+  product_video: { ar: 'فيديو المنتج', en: 'Product video' },
   image: { ar: 'صورة', en: 'Image' },
   pagination: { ar: 'التنقل بين الصفحات', en: 'Pagination' },
   previous_page: { ar: 'الصفحة السابقة', en: 'Previous page' },

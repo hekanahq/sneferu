@@ -16,6 +16,12 @@ export const productId = (p: Record<string, unknown>): string => str(p.id);
 
 export interface NormImage { url: string; ref: unknown; alt: string; width: number | null; height: number | null }
 /** Up to 12 safe images: `images`, else the single `image`. */
+/** The product's video address, when it has a safe one (`https:` or a path on the store). */
+export function videoOf(p: Record<string, unknown>): { url: string } | null {
+  const url = isObj(p.video) ? toStr(p.video.url).trim() : '';
+  return url.length <= 2048 && safeImageSrc(url) ? { url } : null;
+}
+
 export function imagesOf(p: Record<string, unknown>): NormImage[] {
   const raw = Array.isArray(p.images) && p.images.length ? p.images : p.image ? [p.image] : [];
   const out: NormImage[] = [];

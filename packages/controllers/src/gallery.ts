@@ -11,7 +11,7 @@ export const gallery: Ctl = (el, _host, root) => {
     slides.forEach((s, n) => {
       s.classList.toggle('sn-active', n === i);
       if (n === i) s.removeAttribute('hidden');
-      else s.setAttribute('hidden', '');
+      else { s.setAttribute('hidden', ''); s.querySelector('video')?.pause(); }
     });
     thumbs.forEach((t, n) => {
       if (n === i) t.setAttribute('aria-current', 'true');
@@ -21,8 +21,8 @@ export const gallery: Ctl = (el, _host, root) => {
   const idx = (t: Element | null) => (t ? thumbs.indexOf(t as HTMLElement) : -1);
   const rtl = () => (el.closest('[dir]')?.getAttribute('dir') || document.documentElement.getAttribute('dir')) === 'rtl';
   const stacked = el.classList.contains('sn-gallery-stacked');
-  const offZoom = lightbox(el, slides, rtl, (i) => {
-    if (!stacked) show(i);
+  const offZoom = lightbox(el, slides, rtl, (s) => {
+    if (!stacked) show(slides.indexOf(s));
   });
   // a stacked gallery shows every image; the thumbnails are plain anchors there
   const own = () => el.getAttribute('data-hk-product');
@@ -48,9 +48,9 @@ export const gallery: Ctl = (el, _host, root) => {
     const z = x.querySelector('[data-hk-zoom]');
     if (z) {
       z.setAttribute('href', image);
-      z.setAttribute('data-hk-zoom', String(slides.length));
+      z.setAttribute('data-hk-zoom', String(stills(slides).length));
     }
-    base.parentElement?.appendChild(x);
+    base.parentElement?.insertBefore(x, base.parentElement.querySelector('[data-hk-video]'));
     slides.push(x);
     return slides.length - 1;
   };
@@ -116,7 +116,10 @@ export const gallery: Ctl = (el, _host, root) => {
  * left), the zoom button or a click on the image doubles it and lets the shopper pan, and closing
  * leaves the gallery on the image last seen.
  */
-function lightbox(el: HTMLElement, slides: HTMLElement[], rtl: () => boolean, done: (i: number) => void): () => void {
+/** The image slides: a video has no full-screen view. */
+const stills = (slides: HTMLElement[]) => slides.filter((s) => !s.hasAttribute('data-hk-video'));
+
+function lightbox(el: HTMLElement, slides: HTMLElement[], rtl: () => boolean, done: (slide: HTMLElement) => void): () => void {
   const dlg = el.querySelector<HTMLDialogElement>('dialog[data-hk-lightbox]');
   const img = dlg?.querySelector<HTMLImageElement>('.sn-lightbox-stage img');
   const stage = img?.parentElement;
@@ -130,11 +133,12 @@ function lightbox(el: HTMLElement, slides: HTMLElement[], rtl: () => boolean, do
     if (on) stage.scrollTo?.({ left: ((stage.scrollWidth - stage.clientWidth) / 2) * (rtl() ? -1 : 1), top: (stage.scrollHeight - stage.clientHeight) / 2 });
   };
   const show = (i: number) => {
-    at = (i + slides.length) % slides.length;
-    const s = slides[at]!;
+    const pics = stills(slides);
+    at = (i + pics.length) % pics.length;
+    const s = pics[at]!;
     img.src = s.getAttribute('data-hk-src') || '';
     img.alt = s.querySelector('img')?.getAttribute('alt') || '';
-    if (count) count.textContent = slides.length > 1 ? `${at + 1} / ${slides.length}` : '';
+    if (count) count.textContent = pics.length > 1 ? `${at + 1} / ${pics.length}` : '';
     zoom(false);
   };
   const m = modal(dlg, {
@@ -145,7 +149,7 @@ function lightbox(el: HTMLElement, slides: HTMLElement[], rtl: () => boolean, do
     },
     onClose: () => {
       zoom(false);
-      done(at);
+      done(stills(slides)[at]!);
     },
   });
   return join(

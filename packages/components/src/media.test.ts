@@ -43,6 +43,12 @@ describe('hk-video', () => {
     expect(render('hk-video', { src: '/assets/a.webm', autoplay: true, loop: true }).html).toContain('controls playsinline autoplay muted loop aria-label="Video"');
   });
 
+  it('plays a .mov file without a type that would make a browser skip it', () => {
+    const { html } = render('hk-video', { src: 'https://cdn.example.com/a.mov' });
+    expect(html).toContain('<video src="https://cdn.example.com/a.mov" controls playsinline preload="none"');
+    expect(html).not.toContain('quicktime');
+  });
+
   it('prints nothing for anything that is not a supported video', () => {
     for (const src of ['javascript:alert(1)', 'data:video/mp4;base64,AAAA', 'https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ', 'https://example.com/page', '//evil.com/a.mp4', 'http://example.com/a.mp4', '', undefined, 5])
       expect(render('hk-video', { src }).html, String(src)).toBe('');

@@ -39,6 +39,7 @@ describe('parseVideoUrl', () => {
     ['https://cdn.example.com/media/intro.mp4', 'video/mp4'],
     ['https://cdn.example.com/media/intro.webm?v=2', 'video/webm'],
     ['https://cdn.example.com/a.OGV', 'video/ogg'],
+    ['https://cdn.example.com/media/intro.MOV', 'video/quicktime'],
     ['/assets/intro.mp4', 'video/mp4'],
   ])('accepts the video file %s', (url, type) => {
     expect(parseVideoUrl(url)).toEqual({ provider: 'file', url, type });
@@ -59,7 +60,7 @@ describe('parseVideoUrl', () => {
     'https://www.youtube.com/playlist?list=PL123', 'https://www.youtube.com/embed/dQw4w9WgXcQ/extra',
     'https://vimeo.com/76979871/NOTHEX!', 'https://vimeo.com/0', 'https://vimeo.com/abc', 'https://vimeo.com/1/2/3',
     'https://player.vimeo.com/video/76979871?h=zz', 'https://cdn.example.com/intro.mp4.html', 'https://cdn.example.com/intro',
-    'https://cdn.example.com/intro.mov', 'https://cdn.example.com/a b.mp4', 'https://cdn.example.com/a.mp4\u0000',
+    'https://cdn.example.com/intro.avi', 'https://cdn.example.com/a b.mp4', 'https://cdn.example.com/a.mp4\u0000',
     'https://x.com/a\n.mp4', `https://x.com/${'a'.repeat(2100)}.mp4`,
   ])('rejects %s', (url) => {
     expect(parseVideoUrl(url)).toBeNull();
