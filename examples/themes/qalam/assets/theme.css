@@ -287,3 +287,11 @@
   .ql-bundle-art { padding: 8px; }
   .sn-cart-list .sn-cart-item { grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: 12px; padding: 12px; }
 }
+
+/* The drawer sits inside the header, whose colour scheme gives links `color: inherit`: and a primary header repaints .sn-btn: keep the button's own colours. */
+[data-hk-theme='qalam'] .sn-cart-summary .sn-cart-checkout,
+[data-hk-theme='qalam'] .sn-cart-summary .sn-cart-checkout:hover {
+  background: var(--ql-k);
+  border-color: var(--ql-k);
+  color: var(--ql-y);
+}

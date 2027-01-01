@@ -66,8 +66,8 @@
           "ar": "عنوان الإجمالي"
         },
         "default": {
-          "ar": "الإجمالي",
-          "en": "Subtotal"
+          "ar": "الإجمالي بدون الشحن",
+          "en": "Total excluding shipping"
         },
         "maxLength": 30,
         "localized": true
