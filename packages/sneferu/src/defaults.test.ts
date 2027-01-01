@@ -111,7 +111,9 @@ describe('the example themes are complete stores of their own', () => {
       expect(a.manifest).toMatchObject({ version: (JSON.parse(readFileSync(join(dir, 'theme.json'), 'utf8')) as { version: string }).version });
       // 1.2.0 stores saved the SDK's borrowed hk-* page sections; the migration carries them to this theme's own
       const m = (artifact as unknown as { migrations?: { from: string; to: string; sections?: { rename?: Record<string, string> } }[] }).migrations ?? [];
-      expect(m.map((x) => `${x.from}>${x.to}`)).toEqual(['1.2.0>2.0.2', '2.0.0>2.0.2', '2.0.1>2.0.2']);
+      expect(m.map((x) => `${x.from}>${x.to}`).slice(0, 3)).toEqual(['1.2.0>2.0.2', '2.0.0>2.0.2', '2.0.1>2.0.2']);
+      // later releases renamed nothing: their steps are empty and lead to the current version
+      for (const x of m.slice(3)) expect(x).toEqual({ from: x.from, to: (a.manifest as unknown as { version: string }).version });
       for (const to of Object.values(m[0]!.sections?.rename ?? {})) expect(Object.keys(artifact!.sections), `${name} migration target ${to}`).toContain(to);
       for (const t of own) expect(readdirSync(join(dir, 'templates')), `${name} templates`).toContain(`${t}.snf`);
       // nothing is filled in from the SDK's default store: the theme overrides every page type and group
