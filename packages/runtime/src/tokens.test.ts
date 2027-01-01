@@ -25,3 +25,15 @@ describe('a theme on-colour token wins over the derived one', () => {
     expect(themeTokenCss({ id: 'own', tokens: { colors: { accent: '#E9946C' } } })).toContain('--hk-color-on-accent:#111111');
   });
 });
+
+describe('--hk-radius-chosen is only the radius the merchant set', () => {
+  const theme = { id: 'own', tokens: { radius: { md: '2px' } } };
+  it('a theme default alone does not set it', () => {
+    expect(themeTokenCss(theme, { token_radius: 2 })).not.toContain('--hk-radius-chosen');
+  });
+  it('the merchant choice does, including zero, clamped to the slider', () => {
+    expect(themeTokenCss(theme, { token_radius: 0 }, 0)).toContain('--hk-radius-chosen:0px');
+    expect(themeTokenCss(theme, { token_radius: 99 }, 99)).toContain('--hk-radius-chosen:32px');
+    expect(themeTokenCss(theme, {}, 'nope')).not.toContain('--hk-radius-chosen');
+  });
+});
