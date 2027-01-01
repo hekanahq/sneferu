@@ -45,7 +45,7 @@ describe('starter theme end to end', () => {
     expect(r.html).toContain('Shop now');
     expect(r.html).toContain('PlayStation gift card');
     expect(r.html.match(/class="sf-card sf-card-plain"/g)).toHaveLength(6);
-    expect(r.html).toContain('EGP 520.00');
+    expect(r.html).toContain('EGP <bdi>520</bdi>');
   });
 
   it('prints the main and footer menus in the header and footer, else the group links', () => {
@@ -103,7 +103,7 @@ describe('starter theme end to end', () => {
     expect(r.html).toContain('dir="rtl"');
     expect(r.html).toContain('تسوّق الآن');
     expect(r.html.match(/class="sf-card sf-card-plain"/g)).toHaveLength(6);
-    expect(r.html).toContain('520.00 ج.م');
+    expect(r.html).toContain('<bdi>520</bdi> ج.م');
     expect(r.css).toContain('@media (max-width:639px)');
   });
 
