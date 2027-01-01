@@ -395,3 +395,9 @@
   .kn-header-bar > a:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
   .kn-header-bar > a:first-of-type img { max-width: 100%; height: auto; object-fit: contain; }
 }
+
+/* The drawer sits inside the header, whose colour scheme gives links `color: inherit`: keep the button's own text colour. */
+[data-hk-theme='konafa'] .sn-cart-summary .sn-cart-checkout,
+[data-hk-theme='konafa'] .sn-cart-summary .sn-cart-checkout:hover {
+  color: var(--hk-color-background);
+}
