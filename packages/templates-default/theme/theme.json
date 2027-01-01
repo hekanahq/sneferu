@@ -1,13 +1,14 @@
 {
   "id": "starter",
   "name": "Starter",
-  "version": "0.1.0",
+  "version": "0.6.1",
   "author": "Hekana",
   "description": "A complete store to start from: header, footer, every page type, tokens you can edit",
   "category": "general",
   "engine": "hk2",
   "engineCompatibility": "^2.0.0",
   "defaultLocale": "en",
+  "money": { "format": "whole" },
   "locales": ["en", "ar"],
   "settings": {},
   "tokens": {

@@ -1,13 +1,14 @@
 {
   "id": "license",
   "name": "License",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "author": "Hekana",
   "description": "A complete dark store for software licences, subscriptions and digital tools: deep navy, blue plan cards and one lime accent, with its own product, collection, cart, search, 404 and page designs.",
   "category": "digital",
   "engine": "hk2",
   "engineCompatibility": "^2.0.0",
   "defaultLocale": "ar",
+  "money": { "format": "whole" },
   "locales": ["ar", "en"],
   "settings": {},
   "tokens": {

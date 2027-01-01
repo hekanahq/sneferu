@@ -2,20 +2,20 @@
 
 exports[`production render is unchanged by the inspect code path > arcade: inspect off renders the pinned bytes 1`] = `
 {
-  "ar /": "b5697c2d1ed7e4d8",
+  "ar /": "d9a964b5f601f44c",
   "ar /cart": "7ff989e4cfcc7aee",
   "ar /no-such-page": "5af4e4903d86ea28",
   "ar /pages/about": "c1409bd6650bd9b8",
-  "ar /products": "608a2d7fe949321e",
-  "ar /products/sample-1": "bc88d089807aa2da",
+  "ar /products": "240e898eb4ffc846",
+  "ar /products/sample-1": "ab4fb2ee6041bde3",
   "ar /search?q=a": "fb57a0b85a69db4b",
-  "en /": "305b1377c1c0fb33",
+  "en /": "74b6f7ef8cb9194f",
   "en /cart": "41d90aee4d7d9e3c",
   "en /no-such-page": "398d9096c5c1e5e1",
   "en /pages/about": "0a8c5b1d0df52004",
-  "en /products": "f028151cc9deccfc",
-  "en /products/sample-1": "68803cc8d04b80a9",
-  "en /search?q=a": "9b94e9448c1b4d1f",
+  "en /products": "d1563c2652ebfd0f",
+  "en /products/sample-1": "8de12da47b03b768",
+  "en /search?q=a": "119069ffb3f8ad8d",
 }
 `;
 
@@ -40,20 +40,20 @@ exports[`production render is unchanged by the inspect code path > henna: inspec
 
 exports[`production render is unchanged by the inspect code path > starter: inspect off renders the pinned bytes 1`] = `
 {
-  "ar /": "d26213ad766e723c",
+  "ar /": "ba1f88ed697011ef",
   "ar /cart": "fc8ada0713457046",
   "ar /no-such-page": "8b77c27f7cf4259f",
   "ar /pages/about": "1012f46c3853778d",
-  "ar /products": "97bff197bf600422",
-  "ar /products/sample-1": "312f2ebff5b1c5dd",
+  "ar /products": "9697f3e6cb97ddda",
+  "ar /products/sample-1": "273c1549a467f772",
   "ar /search?q=a": "dc3c44d9e234f50c",
-  "en /": "335071ee352f949d",
+  "en /": "6bb0c763e9856499",
   "en /cart": "1c297b0ebc61fa28",
   "en /no-such-page": "7c61583c59fdf2a2",
   "en /pages/about": "c9c86691fca2b97f",
-  "en /products": "c114b4c716fd5420",
-  "en /products/sample-1": "76fa85a0a309cb7c",
-  "en /search?q=a": "2696daa898102d73",
+  "en /products": "9d03fe485b4059f2",
+  "en /products/sample-1": "b0da6bf8cd3d550a",
+  "en /search?q=a": "e76de59e2801ea2a",
 }
 `;
 

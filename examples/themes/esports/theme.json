@@ -1,13 +1,14 @@
 {
   "id": "esports",
   "name": "Esports",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "author": "Hekana",
   "description": "A complete bold gaming top-up store: black and deep green, a lime accent, diagonal cuts, a wide hero, top-up cards with ribbons, and its own product, collection, search, cart, 404 and content pages.",
   "category": "gaming",
   "engine": "hk2",
   "engineCompatibility": "^2.0.0",
   "defaultLocale": "ar",
+  "money": { "format": "whole" },
   "locales": ["ar", "en"],
   "settings": {},
   "tokens": {

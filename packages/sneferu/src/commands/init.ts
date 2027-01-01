@@ -89,6 +89,8 @@ export function runInit(target: string, opts: { force?: boolean; template?: stri
   let named = out.replace(/("name"\s*:\s*)"[^"]*"/, (_m, k: string) => `${k}${JSON.stringify(title)}`);
   // the starter's description is generic; an example keeps its own
   if (template === 'starter') named = named.replace(/("description"\s*:\s*)"[^"]*"/, (_m, k: string) => `${k}"A Sneferu theme."`);
+  // a new theme starts at its own first version, not at the starter's published one
+  if (template === 'starter') named = named.replace(/("version"\s*:\s*)"[^"]*"/, (_m, k: string) => `${k}"0.1.0"`);
   const parsed = JSON.parse(named) as { name?: string; description?: string };
   if (parsed.name !== title || (template === 'starter' && parsed.description !== 'A Sneferu theme.')) throw new Error('could not set the theme name in theme.json');
   writeFileSync(join(dir, 'theme.json'), named);
