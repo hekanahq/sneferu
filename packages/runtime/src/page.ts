@@ -318,6 +318,6 @@ function render(artifact: ArtifactLike, opts: RenderOptions): RenderResult {
   return {
     html, controllers: [...env.controllers], diagnostics: env.diagnostics,
     css: (ownsPage || usedDefaults) && typeof artifact.defaults?.css === 'string' ? `${artifact.defaults.css}\n${css}` : css,
-    tokenCss: themeTokenCss(manifestLike, settings), fontCss: themeFontCss(manifestLike, locale, opts.fontBase ?? '', settings),
+    tokenCss: themeTokenCss(manifestLike, settings, isObj(opts.ctx.settings) ? opts.ctx.settings.token_radius : undefined), fontCss: themeFontCss(manifestLike, locale, opts.fontBase ?? '', settings),
   };
 }

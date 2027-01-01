@@ -32,8 +32,9 @@ const int = (v: unknown, min: number, max: number, d: number): number => {
  * (`--hk-space-1..6`), the content width and the button variables (`--hk-btn-bg|fg|border`), mapped onto the
  * platform's `--color-*` names too. `settings` are the resolved theme settings (`token_*`); without them, or for
  * a setting that is missing, the manifest's tokens apply. Unsafe keys or values are skipped.
+ * `chosenRadius` is the radius the merchant set themselves (never a theme default), as `--hk-radius-chosen`.
  */
-export function themeTokenCss(manifest: { id: string; tokens?: unknown }, settings?: Record<string, unknown>): string {
+export function themeTokenCss(manifest: { id: string; tokens?: unknown }, settings?: Record<string, unknown>, chosenRadius?: unknown): string {
   const decl: string[] = [];
   const s = isObj(settings) ? settings : {};
   const tokens = isObj(manifest.tokens) ? manifest.tokens : {};
@@ -58,6 +59,8 @@ export function themeTokenCss(manifest: { id: string; tokens?: unknown }, settin
     const r = int(s.token_radius, 0, 32, 8);
     decl.push(`--hk-radius-sm:${Math.round(r / 2)}px`, `--hk-radius:${r}px`, `--hk-radius-lg:${Math.round(r * 1.5)}px`);
   }
+  const chosen = int(chosenRadius, 0, 32, -1);
+  if (chosen >= 0) decl.push(`--hk-radius-chosen:${chosen}px`);
   if (s.token_spacing !== undefined) {
     const k = (TOKEN_SPACINGS as readonly string[]).includes(String(s.token_spacing)) ? (s.token_spacing as (typeof TOKEN_SPACINGS)[number]) : 'comfortable';
     SPACING_STEPS.forEach((px, i) => decl.push(`--hk-space-${i + 1}:${Math.round(px * SPACING_SCALE[k])}px`));
