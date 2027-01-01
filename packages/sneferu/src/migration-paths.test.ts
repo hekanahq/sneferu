@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { applyMigrations, type Migration } from '../../core/src/migrations';
+import { applyMigrations, type Migration } from '@hekana/sneferu-core';
 
 // A theme that has migrations must have one that leads out of the version before this one. Without it the
 // update planner answers "missing-path" and no store is moved, although nothing in the theme would stop it.
