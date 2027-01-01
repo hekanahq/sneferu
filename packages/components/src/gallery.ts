@@ -28,7 +28,12 @@ export const GALLERY_CSS = [
   // specificity (`:where`), so any theme rule wins. A square fills the box at every column width:
   // the limit is never below the column (48vw in two columns, 100vw stacked on a phone).
   ':where(.sn-gallery-slide){border-radius:var(--hk-radius-chosen,16px);overflow:hidden}',
-  ':where(.sn-gallery-slide) :where(img){max-height:min(680px,max(82vh,48vw));object-fit:contain;background:var(--hk-color-soft,rgb(127 127 127/.08))}',
+  ':where(.sn-gallery-slide) :where(img){max-height:min(680px,max(82vh,48vw));object-fit:contain}',
+  // The ground beside the photo is a faint neutral, so it follows whatever page is behind it (a
+  // merchant's black store keeps the light default of --hk-color-soft). Not `:where`: most themes
+  // set `.sn-gallery-main img{background:var(--hk-color-soft)}`, and this has to beat that. A theme
+  // rule with two classes still wins.
+  '.sn-gallery-slide img{background:rgb(127 127 127/.1)}',
   // an image with no resized versions is never stretched past its own pixels
   ':where(.sn-gallery-slide) :where(img:not([srcset])){object-fit:scale-down}',
   '@media (max-width:899px) and (orientation:portrait){:where(.sn-gallery-slide) :where(img){max-height:max(58vh,100vw)}}',
@@ -39,9 +44,9 @@ export const GALLERY_CSS = [
 /** The full-screen view `zoom` adds: a dark modal with the image, previous/next, a count and a zoom toggle. */
 /** Added only to a gallery that has a video. */
 export const GALLERY_VIDEO_CSS = [
-  '.sn-gallery-video video{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain}',
+  '.sn-gallery-video video{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;background:rgb(127 127 127/.1)}',
   // the same limit as a photo's; in here so a product without a video gets no video CSS
-  ':where(.sn-gallery-slide) :where(video){max-height:min(680px,max(82vh,48vw));background:var(--hk-color-soft,rgb(127 127 127/.08))}',
+  ':where(.sn-gallery-slide) :where(video){max-height:min(680px,max(82vh,48vw))}',
   '@media (max-width:899px) and (orientation:portrait){:where(.sn-gallery-slide) :where(video){max-height:max(58vh,100vw)}}',
   '.sn-gallery-thumbs a.sn-gallery-thumb-video{position:relative}',
   '.sn-gallery-play{position:absolute;inset:0;margin:auto;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;pointer-events:none}',
